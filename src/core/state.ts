@@ -1,6 +1,7 @@
 // App state and the Rust/WASM solve step; no DOM access.
 
 import { belady_scan, compare_all } from '../pkg/hyprpage_engine.js';
+import { DEFAULT_APPS } from './apps';
 import type { BeladyReport, CompareAll, ExplainMode, Labels, PolicyId, Simulation, Step, Theme, TraceTab, ViewId, DistroChoice, WallpaperId } from './types';
 
 export interface AppState {
@@ -24,10 +25,12 @@ export interface AppState {
   theme: Theme;
   wallpaper: WallpaperId;
   distro: DistroChoice;
+  apps: number[];
   belady: BeladyReport | null;
   beladyOpen: boolean;
   view: ViewId;
   editing: boolean;
+  editingApps: boolean;
   // Predict mode: steps up to `revealed` have been shown and may be revisited.
   predict: boolean;
   score: Map<number, boolean>;
@@ -57,10 +60,12 @@ export const state: AppState = {
   theme: 'dark',
   wallpaper: 'ridges',
   distro: 'arch',
+  apps: [...DEFAULT_APPS],
   belady: null,
   beladyOpen: false,
   view: 'simulate',
   editing: false,
+  editingApps: false,
   predict: false,
   score: new Map(),
   pendingMiss: false,

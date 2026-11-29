@@ -1,5 +1,6 @@
 // Saved preferences: their allowed values, defaults and order of precedence.
 
+import { parseApps } from './apps.ts';
 import { isPolicy } from './presets.ts';
 import { KEY } from './storage.ts';
 import type { DistroChoice, ExplainMode, Labels, PolicyId, Theme, WallpaperId } from './types';
@@ -17,6 +18,8 @@ export interface Prefs {
   speedMs: number;
   wallpaper: WallpaperId;
   distro: DistroChoice;
+  // Catalog index of the app on each of pages 0 to 7.
+  apps: number[];
 }
 
 // A stored value when it is one of the allowed ones, else the fallback.
@@ -39,5 +42,6 @@ export function loadPrefs(
     speedMs: SPEEDS.includes(speed) ? speed : 800,
     wallpaper: oneOf(read(KEY.wallpaper), WALLPAPERS, 'ridges'),
     distro: oneOf(read(KEY.distro), DISTROS, 'arch'),
+    apps: parseApps(read(KEY.apps)),
   };
 }

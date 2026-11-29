@@ -19,8 +19,26 @@ const QUEUE_HINT: Record<PolicyId, string> = {
 let timelineKey = '';
 let shownCursor = -1;
 
-// Static dock buttons, rendered once.
-export function renderDock(): void {
+let dockApps: number[] | null = null;
+
+// One drop-down per page, built once so a choice keeps keyboard focus.
+export function buildAppsEditor(): void {
+  const options = CATALOG.map((name, i) => `<option value="${i}">${name}</option>`).join('');
+  const fields = DEFAULT_APPS.map(
+    (_, page) => `<label class="field"><span class="muted">page ${page}</span><select id="app-${page}" data-page="${page}">${options}</select></label>`,
+  ).join('');
+  $('appsEditor').insertAdjacentHTML('afterbegin', fields);
+}
+
+// Dock buttons and the editor, redrawn only when the choice changes.
+function renderDock(): void {
+  $('appsEditor').hidden = !state.editingApps;
+  const edit = document.querySelector('[data-action="edit-apps"]')!;
+  edit.classList.toggle('on', state.editingApps);
+  edit.setAttribute('aria-expanded', String(state.editingApps));
+  if (dockApps === state.apps) return;
+  dockApps = state.apps;
+  state.apps.forEach((app, page) => ($<HTMLSelectElement>(`app-${page}`).value = String(app)));
   $('dock').innerHTML = DEFAULT_APPS.map((_, page) => {
     const app = appOf(page);
     const name = CATALOG[app];
@@ -215,6 +233,7 @@ function renderCounts(): void {
 export function renderSimulate(): void {
   const sim = currentSim();
   const st = currentStep();
+  renderDock();
   renderTimeline(sim);
   $('stepLbl').textContent = `step ${state.cursor} / ${sim.reference.length}`;
   renderExplain(sim, st);

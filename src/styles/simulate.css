@@ -300,6 +300,17 @@
   color: var(--cyan);
 }
 
+/* The editor takes its own line under the dock. */
+.apps-editor {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  background: var(--panel);
+}
+
 /* App icons sit on the text line, in the dock and in the frames. */
 .icon {
   width: 14px;

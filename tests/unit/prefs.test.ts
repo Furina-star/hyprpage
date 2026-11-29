@@ -17,6 +17,7 @@ test('empty storage gives the defaults', () => {
     speedMs: 800,
     wallpaper: 'ridges',
     distro: 'arch',
+    apps: [0, 1, 2, 3, 4, 5, 6, 7],
   });
 });
 

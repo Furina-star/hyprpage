@@ -8,6 +8,7 @@ export const KEY = {
   speed: 'hyprpage.speed',
   wallpaper: 'hyprpage.wallpaper',
   distro: 'hyprpage.distro',
+  apps: 'hyprpage.apps',
   guide: 'hyprpage.guideSeen',
 };
 

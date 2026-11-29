@@ -3,7 +3,8 @@
 import { version } from '../package.json';
 import './styles/index.css';
 import init, { default_policy } from './pkg/hyprpage_engine.js';
-import { applyRefs, dockRef, go, guess, loadPreset, onChange, pickVictim, reset, setFrames, setPolicy, stop, togglePlay, togglePredict } from './core/actions';
+import { DEFAULT_APPS, assignApp, shuffleApps } from './core/apps';
+import { applyRefs, dockRef, go, guess, loadPreset, onChange, pickVictim, reset, setApps, setFrames, setPolicy, showApps, stop, togglePlay, togglePredict } from './core/actions';
 import { toCsv, toMarkdown } from './core/export';
 import { loadPrefs } from './core/prefs';
 import { POLICIES, PRESETS, isPolicy } from './core/presets';
@@ -15,7 +16,7 @@ import { render } from './views/app';
 import { $ } from './views/dom';
 import { closeGuide, initGuide, nextGuide, openGuide } from './views/guide';
 import { bindSettings, closeSettings, openSettings, settingsOpen, showTab } from './views/settings';
-import { renderDock } from './views/simulate';
+import { buildAppsEditor } from './views/simulate';
 
 // Text currently in the references field.
 const refsText = () => $<HTMLInputElement>('refs').value;
@@ -135,7 +136,18 @@ function onClick(e: MouseEvent): void {
     case 'prefs-reset':
       resetStore();
       Object.assign(state, savedPrefs());
+      showApps(state.apps);
       render();
+      break;
+    case 'edit-apps':
+      state.editingApps = !state.editingApps;
+      render();
+      break;
+    case 'shuffle-apps':
+      setApps(shuffleApps(state.apps, Math.random));
+      break;
+    case 'reset-apps':
+      setApps([...DEFAULT_APPS]);
       break;
     case 'edit-refs':
       state.editing = !state.editing;
@@ -252,6 +264,10 @@ function bind(): void {
     writeStore(KEY.speed, String(state.speedMs));
   });
   bindSettings(render);
+  $('appsEditor').addEventListener('change', (e) => {
+    const s = e.target as HTMLSelectElement;
+    setApps(assignApp(state.apps, Number(s.dataset.page), Number(s.value)));
+  });
   // EAT inputs only refresh the Analyze view.
   for (const id of EAT_INPUTS) $(id).addEventListener('input', renderAnalyze);
 }
@@ -268,6 +284,7 @@ function savedPrefs() {
 // Apply the saved preferences and start on the default policy.
 function restorePreferences(): void {
   Object.assign(state, savedPrefs());
+  showApps(state.apps);
   state.policy = state.defaultPolicy;
 }
 
@@ -277,7 +294,7 @@ async function main(): Promise<void> {
   restorePreferences();
   $('preset').innerHTML =
     PRESETS.map((p) => `<option value="${p.id}">${p.label}</option>`).join('') + '<option value="custom" disabled>Custom</option>';
-  renderDock();
+  buildAppsEditor();
   $('appVersion').textContent = version;
   onChange(render);
   bind();

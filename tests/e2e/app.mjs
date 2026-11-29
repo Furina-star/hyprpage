@@ -849,6 +849,60 @@ await open(`${URL_}?default=nope`);
 check('unknown ?default= is ignored', (await text('#tabs .tab.active')).includes('LRU'), await text('#tabs .tab.active'));
 await send('Emulation.clearDeviceMetricsOverride');
 
+// App picker: names follow the choice everywhere, results never change.
+await fresh();
+const hidden = (sel) => ev(`!document.querySelector(${JSON.stringify(sel)})?.offsetParent`);
+const textOr = (sel) => ev(`document.querySelector(${JSON.stringify(sel)})?.textContent.trim() ?? 'missing'`);
+const picked = () => ev(`[...document.querySelectorAll('#appsEditor select')].map((s) => Number(s.value)).join()`);
+const dockNames = () => ev(`[...document.querySelectorAll('#dock .dock-app')].map((b) => b.title.replace(/.*\\((.*)\\)/, '$1')).join()`);
+const DEFAULT_NAMES = 'kitty,nvim,firefox,vesktop,spotify,obs,btop,thunar';
+check('apps panel starts hidden', await hidden('#appsEditor'));
+await ev(`document.querySelector('[data-action="edit-apps"]')?.click()`);
+check('edit apps opens the panel', !(await hidden('#appsEditor')));
+const shape = await ev(`[...document.querySelectorAll('#appsEditor select')].map((s) => s.options.length).join()`);
+check('8 pages with 16 apps each', shape === Array(8).fill(16).join(), shape);
+await apply('0 1 2 3');
+for (let i = 0; i < 4; i++) await key('ArrowRight');
+const appsBefore = await textOr('#sofar');
+await ev(`document.getElementById('app-0')?.focus()`);
+await choose('app-0', '9');
+const renamed = [
+  (await dockNames()).split(',')[0],
+  await ev(`document.querySelector('#timeline .chip').title`),
+  await textOr('#swap'),
+];
+check('new name in dock, timeline and swap', renamed[0] === 'chromium' && renamed[1].endsWith('0:chromium') && renamed[2].includes('0:chromium'), renamed.join(' | '));
+check('results do not change', (await textOr('#sofar')) === appsBefore, await textOr('#sofar'));
+check('focus stays on the drop-down', (await ev('document.activeElement.id')) === 'app-0');
+await view('table');
+check('table shows the new name', (await textOr('#view-table')).includes('chromium'));
+await view('simulate');
+await key('ArrowLeft');
+check('frame card shows the new name', (await textOr('#frames')).includes('chromium'), await textOr('#frames'));
+await choose('app-0', '1');
+check('picking a used app swaps', (await picked()) === '1,9,2,3,4,5,6,7', await picked());
+await reload();
+check('choice survives a reload', (await dockNames()).startsWith('nvim,chromium,firefox'), await dockNames());
+await ev(`document.querySelector('[data-action="edit-apps"]')?.click()`);
+await ev(`document.querySelector('[data-action="shuffle-apps"]')?.click()`);
+const shuffled = await picked();
+check('shuffle gives eight new distinct apps', shuffled !== '1,9,2,3,4,5,6,7' && new Set(shuffled.split(',')).size === 8, shuffled);
+await ev(`document.querySelector('[data-action="reset-apps"]')?.click()`);
+check('reset apps restores the names', (await dockNames()) === DEFAULT_NAMES, await dockNames());
+await click('[data-action="labels"][data-v="raw"]');
+await key('ArrowRight');
+const namesShown = await ev(`document.querySelector('#frames').textContent + [...document.querySelectorAll('#timeline .chip')].map((c) => c.title).join() + document.getElementById('swap').textContent`);
+check('raw labels show no app names', !DEFAULT_NAMES.split(',').some((n) => namesShown.includes(n)), namesShown);
+await phone(390, 800);
+check('panel does not scroll sideways on a phone', (await noOverflow()) && !(await hidden('#appsEditor')));
+await send('Emulation.clearDeviceMetricsOverride');
+await choose('app-0', '15');
+await ev(`document.querySelector('[data-action="prefs-reset"]').click()`);
+check('reset preferences restores the apps', (await dockNames()) === DEFAULT_NAMES, await dockNames());
+await ev(`localStorage.setItem('hyprpage.apps', '0,0,0')`);
+await reload();
+check('a corrupt stored choice gives the defaults', (await dockNames()) === DEFAULT_NAMES, await dockNames());
+
 // Only the font files the page can use are built.
 const fonts = readdirSync(new URL('../../dist/assets/', import.meta.url)).filter((f) => /\.woff2?$/.test(f));
 check('only the used font files ship', fonts.length === 6 && fonts.every((f) => /^jetbrains-mono-(latin|greek)-(400|600|700)-normal-.*\.woff2$/.test(f)), `${fonts.length} files`);

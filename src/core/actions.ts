@@ -1,8 +1,10 @@
 // Every change to the simulation (stepping, playback, inputs); each one asks for a re-render.
 
+import { useApps } from './apps';
 import { framesFull, judge, record, type Guess } from './predict';
 import { MAX_FRAMES, MAX_REFS, MIN_FRAMES, PRESETS, parseRefs } from './presets';
 import { currentSim, currentStep, solve, state } from './state';
+import { KEY, writeStore } from './storage';
 import type { PolicyId } from './types';
 
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -158,6 +160,21 @@ export function applyRefs(text: string): void {
   state.preset = PRESETS.find((p) => p.refs.join() === parsed.join())?.id ?? 'custom';
   clearPredict();
   solve();
+  changed();
+}
+
+// Show a page-to-app choice; names are labels only, so nothing is solved again.
+export function showApps(apps: number[]): void {
+  state.apps = apps;
+  useApps(apps);
+  // Timeline and table rebuild their names when the version moves.
+  state.version++;
+}
+
+// Choose the apps and remember them.
+export function setApps(apps: number[]): void {
+  showApps(apps);
+  writeStore(KEY.apps, apps.join(','));
   changed();
 }
 
