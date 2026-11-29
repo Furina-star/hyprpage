@@ -132,6 +132,8 @@ function onClick(e: MouseEvent): void {
       closeSettings();
       openGuide();
       $('guide').scrollIntoView({ block: 'nearest' });
+      // A keyboard user would otherwise be left back on the settings button.
+      if (e.detail === 0) $('guideNext').focus();
       break;
     case 'prefs-reset':
       resetStore();

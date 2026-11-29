@@ -48,6 +48,8 @@ export function showTab(id: string): void {
     const on = tab.dataset.v === id;
     tab.classList.toggle('on', on);
     tab.setAttribute('aria-selected', String(on));
+    // One tab stop for the whole list; the arrow keys move within it.
+    tab.tabIndex = on ? 0 : -1;
     $(`tab-${tab.dataset.v}`).hidden = !on;
   }
   dialog().querySelector('.dlg-body')!.scrollTop = 0;
@@ -65,8 +67,21 @@ export function closeSettings(): void {
   dialog().close();
 }
 
+// Left, Right, Home and End move between the tabs, as a tab list is expected to.
+function onTabKey(e: KeyboardEvent): void {
+  const tabs = [...dialog().querySelectorAll<HTMLElement>('[role="tab"]')];
+  const at = tabs.indexOf(e.target as HTMLElement);
+  const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: tabs.length - 1 }[e.key];
+  if (at < 0 || to === undefined) return;
+  e.preventDefault();
+  const next = tabs[(to + tabs.length) % tabs.length];
+  showTab(next.dataset.v!);
+  next.focus();
+}
+
 // Apply and remember a drop-down choice, then ask for a redraw.
 export function bindSettings(redraw: () => void): void {
+  dialog().querySelector<HTMLElement>('[role="tablist"]')!.addEventListener('keydown', onTabKey);
   for (const s of SELECTS)
     $(s.id).addEventListener('change', (e) => {
       const value = (e.target as HTMLSelectElement).value;
