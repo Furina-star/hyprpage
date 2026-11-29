@@ -4,7 +4,7 @@ import { eat_demand, eat_tlb } from '../pkg/hyprpage_engine.js';
 import { pct } from '../core/export';
 import { POLICIES, upper } from '../core/presets';
 import { currentSim, state } from '../core/state';
-import { $, bar } from './dom';
+import { $, bar, keepFocus } from './dom';
 
 // Read a numeric input, falling back when blank or invalid.
 function num(id: string, fallback: number): number {
@@ -66,7 +66,9 @@ function renderScore(): void {
   }).join('');
   // A plain line, not a button: OPT needs the future, so it cannot be run as a policy.
   const hits = sims.fifo.reference.length - opt;
-  $('score').innerHTML = `${rows}<div class="orow">OPT ${opt}M/${hits}H · theoretical best</div>`;
+  keepFocus($('score'), () => {
+    $('score').innerHTML = `${rows}<div class="orow">OPT ${opt}M/${hits}H · theoretical best</div>`;
+  });
 }
 
 // Draw final totals, scoreboard, access times and Belady results.

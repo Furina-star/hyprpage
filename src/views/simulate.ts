@@ -114,15 +114,38 @@ function renderPredict(sim: Simulation): void {
       ? 'Which frame will be evicted? Pick its card.'
       : `Request ${state.cursor + 1}: ${name}. Hit or miss?`;
   }
+  // The guess buttons vanish at the end; keyboard focus moves to what comes next.
+  if (done && $('guessBtns').contains(document.activeElement)) focusReset();
+
   const score = $('predictScore');
   score.hidden = !on;
   score.textContent = `score ${scoreText(state.score)}`;
+}
+
+// Reset is the only way on after a finished quiz.
+function focusReset(): void {
+  document.querySelector<HTMLElement>('.playback [data-action="reset"]')!.focus();
+}
+
+// Keyboard focus follows the question: to the victim buttons, then back to Hit.
+function followPick(was: Element | null): void {
+  if (!(was instanceof HTMLElement)) return;
+  const { action, v } = was.dataset;
+  if (state.pendingMiss) {
+    if (action !== 'victim' && !(action === 'guess' && v === 'miss')) return;
+    const slot = action === 'victim' ? v : '0';
+    $('frames').querySelector<HTMLElement>(`[data-action="victim"][data-v="${slot}"]`)?.focus();
+  } else if (action === 'victim') {
+    if ($('guessBtns').hidden) focusReset();
+    else document.querySelector<HTMLElement>('[data-action="guess"][data-v="hit"]')!.focus();
+  }
 }
 
 // VRAM cards for the current step.
 function renderFrames(sim: Simulation, st: Step | null): void {
   const frames = st ? st.frames : Array(sim.frame_count).fill(null);
   $('queue').textContent = `queue [${st ? st.order_queue.join(' ') : ''}] ${QUEUE_HINT[state.policy]}`;
+  const was = document.activeElement;
   $('frames').innerHTML = (frames as Step['frames'])
     .map((f, i) => {
       if (!f)
@@ -147,6 +170,7 @@ function renderFrames(sim: Simulation, st: Step | null): void {
       );
     })
     .join('');
+  followPick(was);
 }
 
 // Which page moved between swap and VRAM on this step.

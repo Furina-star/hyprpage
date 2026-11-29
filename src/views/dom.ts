@@ -21,6 +21,15 @@ export function plainWithApps(text: string, labels: Labels): string {
   return text.replace(/\b([Pp]age) (\d+)/g, (_, w, d) => `${w} ${d} (${appName(Number(d))})`);
 }
 
+// Rebuild markup without losing keyboard focus: refocus the control with the same action and value.
+export function keepFocus(box: HTMLElement, draw: () => void): void {
+  const at = document.activeElement;
+  const had = at instanceof HTMLElement && box.contains(at) ? at.dataset : null;
+  const want = had?.action ? `[data-action="${had.action}"][data-v="${had.v}"]` : null;
+  draw();
+  if (want) box.querySelector<HTMLElement>(want)?.focus();
+}
+
 // Mark the pressed option of a segmented control.
 export function markOn(action: string, value: string): void {
   for (const b of document.querySelectorAll<HTMLElement>(`[data-action="${action}"]`))

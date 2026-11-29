@@ -395,6 +395,24 @@ await reload();
 const stolen = await ev(`const b = document.querySelector('[data-action="predict"]'); b.focus(); !b.dispatchEvent(new KeyboardEvent('keydown', {key: ' ', bubbles: true, cancelable: true}))`);
 check('Space is left to the focused button', !stolen && (await text('#playBtn')) === '▶ Play');
 
+// Keyboard focus survives rebuilds and follows the Predict question.
+await reload();
+const focused = () => ev(`const a = document.activeElement; (a.dataset.action ?? a.tagName) + ':' + (a.dataset.v ?? '') + (a.closest('#score') ? '@score' : '')`);
+await press('#tabs [data-v="lru"]');
+check('focus stays on the policy tab', (await focused()) === 'policy:lru', await focused());
+await view('analyze');
+await press('#score [data-v="lfu"]');
+check('focus stays on the scoreboard row', (await focused()) === 'policy:lfu@score', await focused());
+await view('simulate');
+await press('[data-action="predict"]');
+for (let k = 0; k < 4; k++) await press('[data-action="guess"][data-v="miss"]');
+check('a pending miss focuses the first victim', (await focused()) === 'victim:0', await focused());
+await press('[data-action="victim"][data-v="1"]');
+check('after the pick focus returns to Hit', (await focused()) === 'guess:hit', await focused());
+for (let k = 0; k < 8; k++) await press('[data-action="guess"][data-v="hit"]');
+await sleep(200);
+check('a finished run leaves focus on Reset', (await focused()) === 'reset:', await focused());
+
 check('no console errors', errors.length === 0, errors.join(' | '));
 console.log(results.join('\n'));
 const failed = results.filter((r) => r.startsWith('FAIL')).length;

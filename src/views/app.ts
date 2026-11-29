@@ -3,7 +3,7 @@
 import { POLICIES, PRESETS, upper } from '../core/presets';
 import { state } from '../core/state';
 import { renderAnalyze } from './analyze';
-import { $, markOn } from './dom';
+import { $, keepFocus, markOn } from './dom';
 import { renderSimulate } from './simulate';
 import { renderTable } from './table';
 
@@ -17,11 +17,13 @@ function renderPolicies(): void {
   const key = `${state.policy}|${state.defaultPolicy}`;
   if (key === tabsKey) return;
   tabsKey = key;
-  $('tabs').innerHTML = POLICIES.map(
-    (p, i) =>
-      `<button class="btn tab${p === state.policy ? ' active' : ''}" data-action="policy" data-v="${p}">` +
-      `${i + 1}:${upper(p)}${p === state.defaultPolicy ? '*' : ''}</button>`,
-  ).join('');
+  keepFocus($('tabs'), () => {
+    $('tabs').innerHTML = POLICIES.map(
+      (p, i) =>
+        `<button class="btn tab${p === state.policy ? ' active' : ''}" data-action="policy" data-v="${p}">` +
+        `${i + 1}:${upper(p)}${p === state.defaultPolicy ? '*' : ''}</button>`,
+    ).join('');
+  });
   const pinned = state.policy === state.defaultPolicy;
   const pin = $('pinBtn');
   pin.textContent = pinned ? `★ ${upper(state.policy)} is default` : `☆ pin ${upper(state.policy)} default`;
