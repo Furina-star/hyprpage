@@ -56,6 +56,7 @@ export function render(): void {
   $('themeBtn').textContent = state.theme === 'dark' ? 'Dark (T)' : 'Light (T)';
   markOn('view', state.view);
   markOn('labels', state.labels);
+  $('predictBtn').classList.toggle('on', state.predict);
   renderPolicies();
   renderSetup();
   for (const id of Object.keys(VIEWS)) $(`view-${id}`).hidden = id !== state.view;

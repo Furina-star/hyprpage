@@ -1,7 +1,8 @@
 // Every change to the simulation (stepping, playback, inputs); each one asks for a re-render.
 
+import { framesFull, judge, record, type Guess } from './predict';
 import { MAX_FRAMES, MAX_REFS, MIN_FRAMES, PRESETS, parseRefs } from './presets';
-import { solve, state } from './state';
+import { currentSim, currentStep, solve, state } from './state';
 import type { PolicyId } from './types';
 
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -29,7 +30,21 @@ function tick(): void {
   changed();
 }
 
+// Forget guesses: the run they answered is gone or restarted.
+function clearPredict(): void {
+  state.score.clear();
+  state.pendingMiss = false;
+  state.revealed = 0;
+}
+
+// A changed input starts a new quiz; while predicting, nothing unanswered may stay on screen.
+function newRun(): void {
+  clearPredict();
+  if (state.predict) state.cursor = 0;
+}
+
 export function togglePlay(): void {
+  if (state.predict) return;
   if (state.playing) stop();
   else {
     if (state.cursor >= state.refs.length) state.cursor = 0;
@@ -39,13 +54,61 @@ export function togglePlay(): void {
   changed();
 }
 
+// While predicting, stepping cannot pass the last answered step.
 export function go(cursor: number): void {
-  state.cursor = Math.max(0, Math.min(state.refs.length, cursor));
+  const max = state.predict ? state.revealed : state.refs.length;
+  state.cursor = Math.max(0, Math.min(max, cursor));
+  state.pendingMiss = false;
   changed();
 }
 
+export function reset(): void {
+  stop();
+  clearPredict();
+  go(0);
+}
+
+export function togglePredict(): void {
+  stop();
+  state.predict = !state.predict;
+  state.pendingMiss = false;
+  if (state.predict) state.revealed = state.cursor;
+  changed();
+}
+
+// Score the guess for the next step, then show that step.
+function answer(g: Guess): void {
+  const step = currentSim().steps[state.cursor];
+  record(state.score, step.step, judge(step, g));
+  state.cursor++;
+  state.revealed = state.cursor;
+  state.pendingMiss = false;
+  changed();
+}
+
+// Guessing is possible only on the newest step, with requests left.
+const canGuess = () => state.predict && state.cursor === state.revealed && state.cursor < state.refs.length;
+
+// "Miss" with full frames waits for the victim, even when the truth is a hit.
+export function guess(hit: boolean): void {
+  if (!canGuess()) return;
+  state.pendingMiss = false;
+  if (!hit && framesFull(currentStep()?.frames ?? [])) {
+    state.pendingMiss = true;
+    changed();
+    return;
+  }
+  answer({ hit, victimSlot: null });
+}
+
+export function pickVictim(slot: number): void {
+  if (canGuess() && state.pendingMiss) answer({ hit: false, victimSlot: slot });
+}
+
 export function setPolicy(p: PolicyId): void {
+  if (p === state.policy) return;
   state.policy = p;
+  newRun();
   changed();
 }
 
@@ -53,6 +116,7 @@ export function setFrames(f: number): void {
   const next = Math.max(MIN_FRAMES, Math.min(MAX_FRAMES, f));
   if (next === state.frames) return;
   state.frames = next;
+  newRun();
   solve();
   changed();
 }
@@ -66,6 +130,7 @@ export function loadPreset(id: string): void {
   state.frames = p.frames;
   state.cursor = 0;
   state.refsError = null;
+  clearPredict();
   solve();
   changed();
 }
@@ -83,12 +148,15 @@ export function applyRefs(text: string): void {
   state.refs = parsed;
   state.cursor = 0;
   state.preset = PRESETS.find((p) => p.refs.join() === parsed.join())?.id ?? 'custom';
+  clearPredict();
   solve();
   changed();
 }
 
 // Dock click: append the app's page and jump straight to that step.
 export function dockRef(page: number): void {
+  // The dock jumps to the end of the run, which would give every answer away.
+  if (state.predict) return;
   if (state.refs.length >= MAX_REFS) {
     state.refsError = `max ${MAX_REFS} references, press Reset or edit the list`;
     changed();

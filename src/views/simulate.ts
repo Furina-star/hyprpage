@@ -1,5 +1,6 @@
 // Simulate view: timeline, explanation, VRAM frames, playback state and running counts.
 
+import { scoreText } from '../core/predict';
 import { APPS, POLICIES, appGlyph, appName, pageLabel, upper } from '../core/presets';
 import { currentSim, currentStep, state } from '../core/state';
 import { pct } from '../core/export';
@@ -46,6 +47,7 @@ function renderTimeline(sim: Simulation): void {
     chip.classList.toggle('hit', past && hit);
     chip.classList.toggle('miss', past && !hit);
     chip.classList.toggle('now', i + 1 === state.cursor);
+    chip.classList.toggle('ask', state.predict && i === state.revealed && state.cursor === state.revealed);
     if (i + 1 === state.cursor) now = chip;
   });
   // Follow the cursor only when it moved, so manual scrolling is not undone.
@@ -62,15 +64,19 @@ function renderExplain(sim: Simulation, st: Step | null): void {
   let html: string;
   if (!st) {
     html = plain
-      ? `<p>${sim.reference.length} requests, ${sim.frame_count} frames, ${upper(state.policy)}. Press Next ▶ to see the first decision.</p>`
+      ? `<p>${sim.reference.length} requests, ${sim.frame_count} frames, ${upper(state.policy)}. ${state.predict && state.cursor === state.revealed ? 'Decide what the first request does.' : 'Press Next ▶ to see the first decision.'}</p>`
       : `<pre>READY policy=${state.policy} frames=${sim.frame_count} refs=[${sim.reference.join(',')}]</pre>`;
   } else if (plain) {
     html = `<p><b class="verdict">${st.is_hit ? 'HIT.' : 'MISS.'}</b> ${esc(plainWithApps(st.plain_reason, state.labels))}</p>`;
   } else {
+    // The queue line names the next victim, so Predict mode leaves it out.
     const next = st.next_evict_slot === null ? '-' : `f${st.next_evict_slot}`;
-    html = `<pre>[t${String(st.step).padStart(2, '0')}] ${esc(st.tech_reason)}\nqueue=[${st.order_queue.join(',')}] next_evict=${next}</pre>`;
+    const queue = state.predict ? '' : `\nqueue=[${st.order_queue.join(',')}] next_evict=${next}`;
+    html = `<pre>[t${String(st.step).padStart(2, '0')}] ${esc(st.tech_reason)}${queue}</pre>`;
   }
-  $('explain').innerHTML = html;
+  const right = st && state.predict ? state.score.get(st.step) : undefined;
+  const feedback = right === undefined ? '' : `<span class="judge ${right ? 'ok' : 'no'}">${right ? 'Right.' : 'Wrong.'}</span> `;
+  $('explain').innerHTML = feedback + html;
   $('say').className = `say ${st ? (st.is_hit ? 'hit' : 'miss') : 'idle'}`;
   markOn('explain', state.explain);
 }
@@ -85,6 +91,29 @@ function renderNextUp(sim: Simulation, st: Step | null): void {
     text = `Next: ${name}, ${loaded ? 'already loaded' : 'not loaded'}.`;
   }
   $('nextUp').textContent = text;
+}
+
+// Predict mode swaps Next for Hit/Miss on the newest step and hides every give-away.
+function renderPredict(sim: Simulation): void {
+  const on = state.predict;
+  const page = sim.reference[state.cursor];
+  const asking = on && state.cursor === state.revealed && page !== undefined;
+  for (const id of ['nextUp', 'queue', 'dockRow', 'playBtn', 'speedField', 'playKey']) $(id).hidden = on;
+  document.querySelector<HTMLElement>('.playback [data-action="next"]')!.hidden = asking;
+  $('guessBtns').hidden = !asking;
+  document.querySelector('[data-action="guess"][data-v="miss"]')!.classList.toggle('on', state.pendingMiss);
+
+  const prompt = $('predictPrompt');
+  prompt.hidden = !asking;
+  if (asking) {
+    const name = state.labels === 'apps' ? `${appName(page)} (${page})` : `page ${page}`;
+    prompt.textContent = state.pendingMiss
+      ? 'Which frame will be evicted? Pick its card.'
+      : `Request ${state.cursor + 1}: ${name}. Hit or miss?`;
+  }
+  const score = $('predictScore');
+  score.hidden = !on;
+  score.textContent = `score ${scoreText(state.score)}`;
 }
 
 // VRAM cards for the current step.
@@ -102,15 +131,16 @@ function renderFrames(sim: Simulation, st: Step | null): void {
         cls.push(kind);
         tags.push(`<span class="tag ${kind}">${kind.toUpperCase()}</span>`);
       }
-      if (st && i === st.next_evict_slot) {
+      if (!state.predict && st && i === st.next_evict_slot) {
         cls.push('victim');
         tags.push('<span class="tag victim">first in line to evict</span>');
       }
+      const pick = state.pendingMiss ? `<button class="btn pick" data-action="victim" data-v="${i}">evict F${i}</button>` : '';
       const app = state.labels === 'apps' ? `${appGlyph(f.page_id)} ${appName(f.page_id)}` : `page ${f.page_id}`;
       return (
         `<div class="card ${cls.join(' ')}" data-slot="${i}"><div class="card-head">F${i}<span class="tags">${tags.join('')}</span></div>` +
         `<div class="card-id">${f.page_id}</div><div class="card-app">${esc(app)}</div>` +
-        `<div class="card-meta">in: t${f.loaded_at} · used: t${f.last_used_at} · freq: ${f.freq}</div></div>`
+        `<div class="card-meta">in: t${f.loaded_at} · used: t${f.last_used_at} · freq: ${f.freq}</div>${pick}</div>`
       );
     })
     .join('');
@@ -150,6 +180,7 @@ export function renderSimulate(): void {
   $('stepLbl').textContent = `step ${state.cursor} / ${sim.reference.length}`;
   renderExplain(sim, st);
   renderNextUp(sim, st);
+  renderPredict(sim);
   renderFrames(sim, st);
   renderTransfer(st);
   renderCounts();

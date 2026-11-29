@@ -21,6 +21,7 @@
           <button class="btn" data-action="view" data-v="analyze">Analyze</button>
           <button class="btn" data-action="view" data-v="table">Table</button>
         </nav>
+        <button id="predictBtn" class="btn" data-action="predict" title="Guess each step before it is shown">Predict</button>
         <span class="spacer"></span>
         <div class="seg" role="group" aria-label="Labels">
           <button class="btn" data-action="labels" data-v="apps">Apps+ID</button>
@@ -58,11 +59,13 @@
         <div class="timeline-row">
           <div id="timeline" class="timeline" aria-label="Reference string timeline"></div>
           <span id="stepLbl" class="muted">step 0 / 0</span>
+          <span id="predictScore" hidden></span>
         </div>
         <div id="say" class="say idle">
           <div class="say-text">
             <div id="explain" class="explain" aria-live="polite"></div>
             <div id="nextUp" class="next-up"></div>
+            <div id="predictPrompt" class="prompt" hidden></div>
           </div>
           <div class="seg mini" role="group" aria-label="Explanation style">
             <button class="btn" data-action="explain" data-v="plain">Plain English</button>
@@ -76,7 +79,11 @@
           <button class="btn" data-action="prev" title="Previous (← / h)">◀ Prev</button>
           <button id="playBtn" class="btn" data-action="play" title="Play / Pause (Space)">▶ Play</button>
           <button class="btn primary" data-action="next" title="Next (→ / l)">Next ▶</button>
-          <label class="field">
+          <div id="guessBtns" class="seg" role="group" aria-label="Your guess" hidden>
+            <button class="btn guess" data-action="guess" data-v="hit">Hit</button>
+            <button class="btn guess" data-action="guess" data-v="miss">Miss</button>
+          </div>
+          <label id="speedField" class="field">
             <span class="muted">speed</span>
             <select id="speed">
               <option value="1600">0.5×</option>
@@ -86,7 +93,7 @@
             </select>
           </label>
         </div>
-        <div class="dock">
+        <div id="dockRow" class="dock">
           <span class="muted" title="Click an app to add its page to the references">open an app</span>
           <div id="dock" class="dock-apps"></div>
         </div>
@@ -173,7 +180,7 @@
     </main>
 
     <footer id="status" class="status">
-      <span class="keys">1-4 policy · Space play · ←/→ h/l step · r reset · t theme</span>
+      <span class="keys">1-4 policy · <span id="playKey">Space play · </span>←/→ h/l step · r reset · t theme</span>
       <span id="solveTime"></span>
     </footer>
     <script type="module" src="/src/main.ts"></script>

@@ -141,6 +141,64 @@ check('next-up at the end', (await next()) === 'Run complete. Open Analyze for t
 await click('#tabs .tab:nth-child(3)');
 await click('#timeline [data-step="4"]');
 
+// Predict mode: nothing about the next step may show before it is answered.
+const visible = (sel) => ev(`!!document.querySelector(${JSON.stringify(sel)})?.offsetParent`);
+const maybeClick = (sel) => ev(`document.querySelector(${JSON.stringify(sel)})?.click()`);
+const guess = (v) => maybeClick(`[data-action="guess"][data-v="${v}"]`);
+const picks = () => ev(`document.querySelectorAll('[data-action="victim"]').length`);
+const score_ = () => ev(`document.getElementById('predictScore')?.textContent ?? 'no #predictScore'`);
+await click('#tabs .tab:nth-child(1)');
+await click('[data-action="reset"]');
+await maybeClick('[data-action="predict"]');
+await key('ArrowRight');
+await key('l');
+await key(' ');
+await click('#timeline [data-step="5"]');
+check('predict blocks skipping ahead', (await text('#stepLbl')) === 'step 0 / 12', await text('#stepLbl'));
+const leaks = [];
+for (const sel of ['#dock', '#nextUp', '#queue', '#playBtn', '#speed', '[data-action="next"]'])
+  if (await visible(sel)) leaks.push(sel);
+const keysHint = await text('.keys');
+check('predict hides what gives the answer', leaks.length === 0, leaks.join());
+check('predict key hints drop Space', !(await ev(`document.querySelector('.keys').innerText`)).includes('Space'), keysHint);
+await guess('miss');
+check('predict first guess scores', (await score_()) === 'score 1 / 1', await score_());
+check('predict says right', (await text('#explain')).startsWith('Right.'), await text('#explain'));
+await guess('miss');
+await guess('miss');
+await guess('miss');
+check('predict asks for a victim when full', (await picks()) === 3 && (await text('#stepLbl')) === 'step 3 / 12', `${await picks()}`);
+await shot('predict-victim');
+await click('[data-action="explain"][data-v="tech"]');
+check('predict hides next_evict in technical text', !(await text('#explain')).includes('next_evict'), await text('#explain'));
+await click('[data-action="explain"][data-v="plain"]');
+await maybeClick('[data-action="victim"][data-v="1"]');
+check('predict wrong frame scores wrong', (await score_()) === 'score 3 / 4', await score_());
+check('predict says wrong', (await text('#explain')).startsWith('Wrong.'), await text('#explain'));
+await shot('predict-wrong');
+await click('[data-action="prev"]');
+await maybeClick('[data-action="next"]');
+check('predict does not score a step twice', (await score_()) === 'score 3 / 4' && (await text('#stepLbl')) === 'step 4 / 12', await score_());
+await click('#dock [data-v="5"]');
+check('predict ignores the dock', (await text('#stepLbl')) === 'step 4 / 12', await text('#stepLbl'));
+await guess('miss');
+const pendingP = await picks();
+await click('#tabs .tab:nth-child(2)');
+check('policy change drops the pending victim and score', pendingP === 3 && (await picks()) === 0 && (await score_()) === 'score 0 / 0' && (await text('#stepLbl')) === 'step 0 / 12', `${pendingP} ${await score_()} ${await text('#stepLbl')}`);
+for (let k = 0; k < 4; k++) await guess('miss');
+const pendingF = await picks();
+await click('[data-action="frames-inc"]');
+check('frame change drops the pending victim and score', pendingF === 3 && (await picks()) === 0 && (await score_()) === 'score 0 / 0', `${pendingF} ${await score_()}`);
+await click('[data-action="frames-dec"]');
+for (let k = 0; k < 4; k++) await guess('miss');
+const pendingR = await picks();
+await apply('7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3');
+check('refs change drops the pending victim and score', pendingR === 3 && (await picks()) === 0 && (await score_()) === 'score 0 / 0', `${pendingR} ${await score_()}`);
+await maybeClick('[data-action="predict"]');
+check('predict off restores controls', (await visible('#dock')) && (await visible('#nextUp')) && (await visible('[data-action="next"]')) && !(await visible('#predictScore')));
+await click('#tabs .tab:nth-child(3)');
+await click('#timeline [data-step="4"]');
+
 // Matrix follows and drives the cursor.
 await view('table');
 check('matrix active column = cursor', (await text('.matrix th.active')) === '4');

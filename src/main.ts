@@ -2,7 +2,7 @@
 
 import './styles/index.css';
 import init, { default_policy } from './pkg/hyprpage_engine.js';
-import { applyRefs, dockRef, go, loadPreset, onChange, setFrames, setPolicy, stop, togglePlay } from './core/actions';
+import { applyRefs, dockRef, go, guess, loadPreset, onChange, pickVictim, reset, setFrames, setPolicy, stop, togglePlay, togglePredict } from './core/actions';
 import { toCsv, toMarkdown } from './core/export';
 import { POLICIES, PRESETS, isPolicy } from './core/presets';
 import { currentSim, scanBelady, state } from './core/state';
@@ -111,7 +111,7 @@ function onClick(e: MouseEvent): void {
       setFrames(state.frames + 1);
       break;
     case 'reset':
-      step(0);
+      reset();
       break;
     case 'prev':
       step(state.cursor - 1);
@@ -121,6 +121,15 @@ function onClick(e: MouseEvent): void {
       break;
     case 'play':
       togglePlay();
+      break;
+    case 'predict':
+      togglePredict();
+      break;
+    case 'guess':
+      guess(v === 'hit');
+      break;
+    case 'victim':
+      pickVictim(Number(v));
       break;
     case 'dock':
       dockRef(Number(v));
@@ -162,6 +171,8 @@ function onKey(e: KeyboardEvent): void {
   const k = e.key;
   if (k >= '1' && k <= '4') setPolicy(POLICIES[Number(k) - 1]);
   else if (k === ' ') {
+    // In Predict mode Space keeps its native job: pressing the focused guess button.
+    if (state.predict) return;
     e.preventDefault();
     togglePlay();
   } else if (k === 'ArrowLeft' || k === 'h') {
@@ -170,7 +181,7 @@ function onKey(e: KeyboardEvent): void {
   } else if (k === 'ArrowRight' || k === 'l') {
     e.preventDefault();
     step(state.cursor + 1);
-  } else if (k === 'r') step(0);
+  } else if (k === 'r') reset();
   else if (k === 't' || k === 'T') toggleTheme();
 }
 

@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "wasm": "PATH=\"$HOME/.cargo/bin:$PATH\" wasm-pack build engine --release --target web --out-dir ../src/pkg --out-name hyprpage_engine --no-pack",
-    "test": "cargo test --manifest-path engine/Cargo.toml",
+    "test": "cargo test --manifest-path engine/Cargo.toml && node --test tests/unit/*.test.ts",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",

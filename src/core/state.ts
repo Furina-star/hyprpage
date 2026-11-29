@@ -24,6 +24,11 @@ export interface AppState {
   beladyOpen: boolean;
   view: ViewId;
   editing: boolean;
+  // Predict mode: steps up to `revealed` have been shown and may be revisited.
+  predict: boolean;
+  score: Map<number, boolean>;
+  pendingMiss: boolean;
+  revealed: number;
   // Bumped by every solve, so views know when to rebuild.
   version: number;
 }
@@ -49,6 +54,10 @@ export const state: AppState = {
   beladyOpen: false,
   view: 'simulate',
   editing: false,
+  predict: false,
+  score: new Map(),
+  pendingMiss: false,
+  revealed: 0,
   version: 0,
 };
 

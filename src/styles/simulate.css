@@ -51,8 +51,21 @@
   background: var(--red);
 }
 
-#stepLbl {
+#stepLbl,
+#predictScore {
   white-space: nowrap;
+}
+
+#predictScore {
+  color: var(--yellow);
+  font-weight: 700;
+}
+
+/* The request waiting for a guess. */
+.chip.ask {
+  background: var(--tint-on);
+  color: var(--blue);
+  font-weight: 700;
 }
 
 /* Explanation */
@@ -102,6 +115,29 @@
 
 .say.miss .verdict {
   color: var(--red);
+}
+
+.prompt {
+  margin-top: 6px;
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.judge {
+  font-weight: 700;
+}
+
+.judge.ok {
+  color: var(--green);
+}
+
+.judge.no {
+  color: var(--yellow);
+}
+
+/* The feedback sits on the same line as the explanation. */
+.explain .judge + p {
+  display: inline;
 }
 
 /* Frame cards */
@@ -194,6 +230,22 @@
 .playback .btn {
   min-height: 34px;
   padding: 4px 16px;
+}
+
+.btn.guess {
+  min-width: 88px;
+}
+
+.btn.pick {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+  background: var(--bg-hl);
+}
+
+.btn.pick:hover {
+  background: var(--blue);
+  color: var(--on-accent);
 }
 
 .dock,
