@@ -33,12 +33,14 @@ await new Promise((r) => ws.addEventListener('open', r));
 let id = 0;
 const pending = new Map();
 const errors = [];
+const requests = [];
 ws.addEventListener('message', (e) => {
   const m = JSON.parse(e.data);
   if (m.id && pending.has(m.id)) {
     pending.get(m.id)(m);
     pending.delete(m.id);
   }
+  if (m.method === 'Network.requestWillBeSent') requests.push(m.params.request.url);
   if (m.method === 'Runtime.exceptionThrown')
     errors.push(m.params.exceptionDetails.text + ' ' + (m.params.exceptionDetails.exception?.description ?? ''));
   if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error')
@@ -81,6 +83,8 @@ const noOverflow = () => ev('document.documentElement.scrollWidth <= window.inne
 
 await send('Runtime.enable');
 await send('Page.enable');
+// Watch the network from the first load on.
+await send('Network.enable');
 await send('Page.navigate', { url: URL_ });
 await sleep(1500);
 await ev(`localStorage.clear(); localStorage.setItem('hyprpage.theme','dark'); location.reload()`);
@@ -678,6 +682,13 @@ check('phone dialog scrolls', small[0] && small[1] && (await noOverflow()), JSON
 await shot('phone-about');
 await maybeClick('[data-action="settings-close"]');
 await send('Emulation.clearDeviceMetricsOverride');
+
+// The font ships with the app, so nothing is fetched from another host.
+check('bundled font loads', await ev(`document.fonts.load('13px "JetBrains Mono"').then(() => document.fonts.ready).then(() => [...document.fonts].some(f => f.family.replace(/"/g, '') === 'JetBrains Mono' && f.status === 'loaded'))`));
+// `chrome-extension:` is the browser's own built-in script, not the page.
+const own = [new URL(URL_).origin + '/', 'data:', 'blob:', 'chrome-extension:'];
+const foreign = requests.filter((u) => !own.some((p) => u.startsWith(p)));
+check('no request to another host', requests.length > 0 && foreign.length === 0, `${requests.length} seen ${foreign.slice(0, 3).join(' ')}`);
 
 check('no console errors', errors.length === 0, errors.join(' | '));
 console.log(results.join('\n'));
