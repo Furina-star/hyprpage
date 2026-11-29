@@ -1,11 +1,9 @@
-// Hyprland app catalog (page ID to app), workload presets and reference-string parsing.
+// Workload presets, limits, page labels and reference-string parsing.
 
+import { appName } from './apps.ts';
 import type { Labels, PolicyId } from './types';
 
 export const POLICIES: PolicyId[] = ['fifo', 'lru', 'lfu', 'mfu'];
-
-// App names in page ID order; icons.ts follows the same order.
-export const APPS = ['kitty', 'nvim', 'firefox', 'vesktop', 'spotify', 'obs', 'btop', 'thunar'];
 
 export interface Preset {
   id: string;
@@ -35,7 +33,7 @@ export const PRESETS: Preset[] = [
     label: 'Coding Session',
     refs: [1, 0, 1, 2, 1, 0, 4, 1, 0, 2, 1, 6, 1, 0, 2, 1],
     frames: 3,
-    note: 'nvim + kitty hot set, firefox docs, spotify and btop glances',
+    note: 'Two hot apps, with a few one-off glances',
   },
   {
     id: 'thrash',
@@ -56,11 +54,6 @@ export const isPolicy = (s: string | null): s is PolicyId => !!s && (POLICIES as
 
 // Display name of a policy.
 export const upper = (p: PolicyId) => p.toUpperCase();
-
-// App name for a page ID; IDs beyond the catalog become app-{id}.
-export function appName(id: number): string {
-  return APPS[id] ?? `app-${id}`;
-}
 
 // Page label honoring the Apps+ID / Raw ID toggle.
 export function pageLabel(id: number, labels: Labels): string {

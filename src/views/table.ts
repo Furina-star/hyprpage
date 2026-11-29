@@ -1,7 +1,8 @@
 // Table view: horizontal matrix, vertical exam table and audit log of every step.
 
 import { cellText, pct } from '../core/export';
-import { appName, pageLabel } from '../core/presets';
+import { appName } from '../core/apps';
+import { pageLabel } from '../core/presets';
 import { currentSim, state } from '../core/state';
 import type { Simulation } from '../core/types';
 import { $, esc, keepVisible, markOn, plainWithApps } from './dom';

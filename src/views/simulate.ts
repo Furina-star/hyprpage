@@ -1,8 +1,9 @@
 // Simulate view: timeline, explanation, VRAM frames, playback state and running counts.
 
+import { CATALOG, DEFAULT_APPS, appName, appOf } from '../core/apps';
 import { scoreText } from '../core/predict';
 import { appIcon } from '../core/icons';
-import { APPS, POLICIES, appName, pageLabel, upper } from '../core/presets';
+import { POLICIES, pageLabel, upper } from '../core/presets';
 import { currentSim, currentStep, state } from '../core/state';
 import { pct } from '../core/export';
 import type { PolicyId, Simulation, Step } from '../core/types';
@@ -20,11 +21,14 @@ let shownCursor = -1;
 
 // Static dock buttons, rendered once.
 export function renderDock(): void {
-  $('dock').innerHTML = APPS.map(
-    (name, i) =>
-      `<button class="btn dock-app" data-action="dock" data-v="${i}" title="Reference page ${i} (${name})">` +
-      `<span class="ws">${i}</span><span class="glyph">${appIcon(i)}</span>${name}</button>`,
-  ).join('');
+  $('dock').innerHTML = DEFAULT_APPS.map((_, page) => {
+    const app = appOf(page);
+    const name = CATALOG[app];
+    return (
+      `<button class="btn dock-app" data-action="dock" data-v="${page}" title="Reference page ${page} (${name})">` +
+      `<span class="ws">${page}</span><span class="glyph">${appIcon(app)}</span>${name}</button>`
+    );
+  }).join('');
 }
 
 // One chip per request. Built once per input; stepping only toggles classes.
@@ -169,7 +173,7 @@ function renderFrames(sim: Simulation, st: Step | null): void {
       }
       const pick = state.pendingMiss ? `<button class="btn pick" data-action="victim" data-v="${i}">evict F${i}</button>` : '';
       // The icon is trusted markup; only the label text is escaped.
-      const app = state.labels === 'apps' ? `${appIcon(f.page_id)} ${esc(appName(f.page_id))}` : `page ${f.page_id}`;
+      const app = state.labels === 'apps' ? `${appIcon(appOf(f.page_id))} ${esc(appName(f.page_id))}` : `page ${f.page_id}`;
       return (
         `<div class="card ${cls.join(' ')}" data-slot="${i}"><div class="card-head">F${i}<span class="tags">${tags.join('')}</span></div>` +
         `<div class="card-id">${f.page_id}</div><div class="card-app">${app}</div>` +

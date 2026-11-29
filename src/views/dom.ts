@@ -1,6 +1,6 @@
 // Small DOM helpers shared by the views.
 
-import { appName } from '../core/presets';
+import { appName } from '../core/apps';
 import type { Labels } from '../core/types';
 
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
