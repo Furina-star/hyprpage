@@ -1,4 +1,4 @@
-// Vite config for hyprpage: relative base for GitHub Pages, small modern bundle.
+// Vite config for hyprpage: relative asset paths, small modern bundle.
 import { defineConfig } from 'vite';
 
 export default defineConfig({

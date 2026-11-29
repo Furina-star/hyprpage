@@ -1,16 +1,23 @@
 // Headless Brave (CDP) end-to-end check of hyprpage; needs `npm run preview` on :4173. Usage: node tests/e2e/app.mjs <screenshot dir>
 import { spawn } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const OUT = process.argv[2] ?? '/tmp';
 const URL_ = 'http://127.0.0.1:4173/';
 const PORT = 9333;
+// A new profile each run, so no state carries over.
+const PROFILE = mkdtempSync(join(tmpdir(), 'hyprpage-brave-'));
 const brave = spawn('brave', [
   '--headless=new', '--disable-gpu', `--remote-debugging-port=${PORT}`,
-  '--user-data-dir=/tmp/hyprpage-brave', '--window-size=1280,1100', '--no-first-run', 'about:blank',
+  `--user-data-dir=${PROFILE}`, '--window-size=1280,1100', '--no-first-run', 'about:blank',
 ], { stdio: 'ignore' });
 // Never leave a stray browser behind, even when a selector is missing.
-process.on('exit', () => brave.kill());
+process.on('exit', () => {
+  brave.kill();
+  rmSync(PROFILE, { recursive: true, force: true, maxRetries: 5 });
+});
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -692,9 +699,13 @@ await maybeClick('[data-action="settings-close"]');
 await send('Emulation.clearDeviceMetricsOverride');
 
 // The content scrolls inside the window, so the scroll keys have to reach it.
+const tap = async (name, code) => {
+  for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: name, code: name, windowsVirtualKeyCode: code });
+  await sleep(100);
+};
 const pageDown = async () => {
-  for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: 'PageDown', code: 'PageDown', windowsVirtualKeyCode: 34 });
-  await sleep(500);
+  await tap('PageDown', 34);
+  await sleep(400);
 };
 // A real pointer click, which the app tells apart from a keyboard one.
 const mouse = async (sel) => {
@@ -721,6 +732,105 @@ check('PageDown scrolls after closing Settings', (await scrolled()) > 0);
 await press('.tabbar [data-v="table"]');
 check('keyboard view switch keeps focus on the tab', await ev(`document.activeElement.dataset.v === 'table'`));
 await send('Emulation.clearDeviceMetricsOverride');
+
+// Dialog tabs move with the arrow keys, and only the chosen one is in the tab order.
+const fresh = async () => {
+  await ev(`localStorage.clear(); localStorage.setItem('hyprpage.guideSeen', '1')`);
+  await reload();
+};
+const focusedId = () => ev('document.activeElement.id');
+await fresh();
+await screen(1280, 900);
+await press('.tabbar [data-action="settings"]');
+await ev(`document.getElementById('tabbtn-prefs').focus()`);
+const walk = [];
+for (const [name, code] of [['ArrowRight', 39], ['ArrowRight', 39], ['ArrowRight', 39], ['ArrowLeft', 37], ['Home', 36], ['End', 35]]) {
+  await tap(name, code);
+  walk.push((await focusedId()).replace('tabbtn-', ''));
+}
+check('arrow keys move between dialog tabs', walk.join() === 'app,me,prefs,me,prefs,me', walk.join());
+check('the focused tab is shown', await ev(`!document.getElementById('tab-me').hidden && document.getElementById('tabbtn-me').getAttribute('aria-selected') === 'true'`));
+const stops = await ev(`[...document.querySelectorAll('[role="tab"]')].map(t => t.tabIndex).join()`);
+check('one tab stop in the tab list', stops === '-1,-1,0', stops);
+await escape();
+await press('.tabbar [data-action="settings"]');
+await press('[data-action="guide-again"]');
+check('keyboard "Show again" focuses the guide', (await focusedId()) === 'guideNext', await focusedId());
+
+// The setup controls sit at the right of their line, or at the left once they wrap.
+for (const width of [700, 1100, 1200, 1280]) {
+  await screen(width, 800);
+  await fresh();
+  const [same, right, left] = await ev(`const setup = document.querySelector('.setup'); const s = setup.getBoundingClientRect(); const row = setup.parentElement.getBoundingClientRect(); [s.top < document.getElementById('tabs').getBoundingClientRect().bottom, Math.round(row.right - s.right), Math.round(s.left - row.left)]`);
+  check(`setup controls are placed on their line (${width})`, same ? right <= 2 : left <= 2, `${same} ${right} ${left}`);
+}
+
+// Key hints are shown whole or not at all, even with a long solve time.
+const clipped = [];
+for (let width = 701; width <= 1301; width += 20) {
+  await screen(width, 800);
+  await ev(`document.getElementById('solveTime').textContent = 'engine: rust-wasm · solve 88.88 ms'`);
+  if (await ev(`const k = document.querySelector('.tabbar .keys'); !!k.offsetParent && k.scrollWidth > k.clientWidth`)) clipped.push(width);
+}
+check('key hints are never cut off', clipped.length === 0, clipped.join());
+check('key hints show on a wide window', await ev(`!!document.querySelector('.tabbar .keys').offsetParent`));
+
+await phone(420, 900);
+await sleep(200);
+const bar = await ev(`[Math.round(document.getElementById('status').getBoundingClientRect().height), !document.getElementById('solveTime').offsetParent]`);
+check('phone tab bar is one row', bar[0] <= 40 && bar[1], bar.join());
+await send('Emulation.clearDeviceMetricsOverride');
+
+// Settings still change and reset when storage throws.
+await screen(1280, 900);
+const errorsBefore = errors.length;
+await open(`${URL_}?blocked`);
+await press('.tabbar [data-action="settings"]');
+await choose('wallpaperSel', 'frames');
+const changed = await root('wallpaper');
+await press('[data-action="prefs-reset"]');
+check('storage blocked: change and reset work', changed === 'frames' && (await root('wallpaper')) === 'ridges' && errors.length === errorsBefore, `${changed} ${errors.slice(errorsBefore).join(' | ')}`);
+
+// An unfamiliar user agent shows Tux; Random shows one of the offered distros.
+await open(URL_);
+await fresh();
+const agent = await ev('navigator.userAgent');
+await send('Emulation.setUserAgentOverride', { userAgent: 'SomethingElse/1.0', platform: 'Unknown' });
+await press('.tabbar [data-action="settings"]');
+const osRow = () => ev(`document.querySelector('#pane dd').textContent`);
+await choose('distroSel', 'match');
+check('unfamiliar user agent shows Tux', (await osRow()) === 'Linux', await osRow());
+await choose('distroSel', 'random');
+check('Random shows an offered distro', ['Arch Linux', 'Debian', 'Ubuntu', 'Fedora', 'Linux Mint', 'NixOS'].includes(await osRow()), await osRow());
+await escape();
+await send('Emulation.setUserAgentOverride', { userAgent: agent });
+
+// Nothing but the focused control draws an outline.
+const outlines = () =>
+  ev(`[...document.querySelectorAll('body *')].filter(e => { const s = getComputedStyle(e); return e !== document.activeElement && s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0; }).map(e => e.tagName + '.' + e.className).slice(0, 5)`);
+for (const theme of ['dark', 'light']) {
+  await ev(`localStorage.setItem('hyprpage.theme', '${theme}')`);
+  await reload();
+  const closed = await outlines();
+  await press('.tabbar [data-action="settings"]');
+  const found = closed.concat(await outlines());
+  check(`${theme}: no outlines`, found.length === 0, found.join(' '));
+  await escape();
+}
+
+// ?default= beats the stored choice; a value it does not know is ignored.
+await fresh();
+await ev(`localStorage.setItem('hyprpage.default', 'lru')`);
+await open(`${URL_}?default=mfu`);
+check('?default= beats the stored policy', (await text('#tabs .tab.active')).includes('MFU'), await text('#tabs .tab.active'));
+await open(`${URL_}?default=nope`);
+check('unknown ?default= is ignored', (await text('#tabs .tab.active')).includes('LRU'), await text('#tabs .tab.active'));
+await send('Emulation.clearDeviceMetricsOverride');
+
+// Only the font files the page can use are built.
+const fonts = readdirSync(new URL('../../dist/assets/', import.meta.url)).filter((f) => /\.woff2?$/.test(f));
+check('only the used font files ship', fonts.length === 6 && fonts.every((f) => /^jetbrains-mono-(latin|greek)-(400|600|700)-normal-.*\.woff2$/.test(f)), `${fonts.length} files`);
+check('greek letters use the bundled font', await ev(`document.fonts.load('13px "JetBrains Mono"', 'α').then(f => f.length > 0)`));
 
 // The font ships with the app, so nothing is fetched from another host.
 check('bundled font loads', await ev(`document.fonts.load('13px "JetBrains Mono"').then(() => document.fonts.ready).then(() => [...document.fonts].some(f => f.family.replace(/"/g, '') === 'JetBrains Mono' && f.status === 'loaded'))`));
