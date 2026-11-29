@@ -4,6 +4,11 @@ export const KEY = {
   def: 'hyprpage.default',
   theme: 'hyprpage.theme',
   labels: 'hyprpage.labels',
+  explain: 'hyprpage.explain',
+  speed: 'hyprpage.speed',
+  wallpaper: 'hyprpage.wallpaper',
+  distro: 'hyprpage.distro',
+  guide: 'hyprpage.guideSeen',
 };
 
 // Read a preference; null when storage is blocked.
@@ -21,5 +26,16 @@ export function writeStore(key: string, value: string): void {
     localStorage.setItem(key, value);
   } catch {
     // Preference is lost for next visit; the app keeps working.
+  }
+}
+
+// Forget every saved preference; failure is ignored.
+export function resetStore(): void {
+  for (const key of Object.values(KEY)) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // Blocked storage holds nothing to forget.
+    }
   }
 }

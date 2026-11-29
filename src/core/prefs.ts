@@ -1,0 +1,43 @@
+// Saved preferences: their allowed values, defaults and order of precedence.
+
+import { isPolicy } from './presets.ts';
+import { KEY } from './storage.ts';
+import type { DistroChoice, ExplainMode, Labels, PolicyId, Theme, WallpaperId } from './types';
+
+export const WALLPAPERS: WallpaperId[] = ['ridges', 'frames', 'wave', 'rain'];
+export const DISTROS: DistroChoice[] = ['arch', 'debian', 'ubuntu', 'fedora', 'mint', 'nixos', 'random', 'match'];
+// Milliseconds per step, slowest first.
+export const SPEEDS = [1600, 800, 400, 200];
+
+export interface Prefs {
+  defaultPolicy: PolicyId;
+  labels: Labels;
+  theme: Theme;
+  explain: ExplainMode;
+  speedMs: number;
+  wallpaper: WallpaperId;
+  distro: DistroChoice;
+}
+
+// A stored value when it is one of the allowed ones, else the fallback.
+const oneOf = <T extends string>(value: string | null, allowed: readonly T[], fallback: T): T =>
+  allowed.includes(value as T) ? (value as T) : fallback;
+
+// Default policy priority: ?default= URL param > stored choice > Rust DEFAULT_POLICY.
+export function loadPrefs(
+  read: (key: string) => string | null,
+  env: { urlDefault: string | null; builtin: string; prefersLight: boolean },
+): Prefs {
+  const stored = read(KEY.def);
+  const speed = Number(read(KEY.speed));
+  return {
+    defaultPolicy: isPolicy(env.urlDefault) ? env.urlDefault : isPolicy(stored) ? stored : isPolicy(env.builtin) ? env.builtin : 'fifo',
+    labels: oneOf<Labels>(read(KEY.labels), ['apps', 'raw'], 'apps'),
+    // An unset theme keeps following the system.
+    theme: oneOf<Theme>(read(KEY.theme), ['dark', 'light'], env.prefersLight ? 'light' : 'dark'),
+    explain: oneOf<ExplainMode>(read(KEY.explain), ['plain', 'tech'], 'plain'),
+    speedMs: SPEEDS.includes(speed) ? speed : 800,
+    wallpaper: oneOf(read(KEY.wallpaper), WALLPAPERS, 'ridges'),
+    distro: oneOf(read(KEY.distro), DISTROS, 'arch'),
+  };
+}

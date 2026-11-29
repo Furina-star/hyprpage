@@ -1,0 +1,39 @@
+// Unit test: saved preferences load with defaults, precedence and validation.
+
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { loadPrefs } from '../../src/core/prefs.ts';
+
+const env = { urlDefault: null, builtin: 'fifo', prefersLight: false };
+// A read function over a plain object instead of localStorage.
+const from = (o: Record<string, string>) => (k: string) => o[k] ?? null;
+
+test('empty storage gives the defaults', () => {
+  assert.deepEqual(loadPrefs(from({}), env), {
+    defaultPolicy: 'fifo',
+    labels: 'apps',
+    theme: 'dark',
+    explain: 'plain',
+    speedMs: 800,
+    wallpaper: 'ridges',
+    distro: 'arch',
+  });
+});
+
+test('stored choices win, and the URL beats the stored policy', () => {
+  const read = from({
+    'hyprpage.default': 'lru',
+    'hyprpage.speed': '200',
+    'hyprpage.wallpaper': 'wave',
+    'hyprpage.distro': 'match',
+    'hyprpage.explain': 'tech',
+  });
+  const p = loadPrefs(read, { ...env, urlDefault: 'mfu' });
+  assert.deepEqual([p.defaultPolicy, p.speedMs, p.wallpaper, p.distro, p.explain], ['mfu', 200, 'wave', 'match', 'tech']);
+});
+
+test('unknown stored values fall back', () => {
+  const read = from({ 'hyprpage.speed': '9999', 'hyprpage.wallpaper': 'xyz', 'hyprpage.distro': 'gentoo', 'hyprpage.theme': 'blue' });
+  const p = loadPrefs(read, { ...env, prefersLight: true });
+  assert.deepEqual([p.speedMs, p.wallpaper, p.distro, p.theme], [800, 'ridges', 'arch', 'light']);
+});

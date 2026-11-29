@@ -6,6 +6,8 @@ export type TraceTab = 'matrix' | 'exam' | 'audit';
 export type ViewId = 'simulate' | 'analyze' | 'table';
 export type ExplainMode = 'plain' | 'tech';
 export type Theme = 'dark' | 'light';
+export type WallpaperId = 'ridges' | 'frames' | 'wave' | 'rain';
+export type DistroChoice = 'arch' | 'debian' | 'ubuntu' | 'fedora' | 'mint' | 'nixos' | 'random' | 'match';
 
 export interface FrameSlot {
   page_id: number;

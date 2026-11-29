@@ -4,6 +4,7 @@ import './styles/index.css';
 import init, { default_policy } from './pkg/hyprpage_engine.js';
 import { applyRefs, dockRef, go, guess, loadPreset, onChange, pickVictim, reset, setFrames, setPolicy, stop, togglePlay, togglePredict } from './core/actions';
 import { toCsv, toMarkdown } from './core/export';
+import { loadPrefs } from './core/prefs';
 import { POLICIES, PRESETS, isPolicy } from './core/presets';
 import { currentSim, scanBelady, state } from './core/state';
 import { KEY, readStore, writeStore } from './core/storage';
@@ -142,6 +143,7 @@ function onClick(e: MouseEvent): void {
       break;
     case 'explain':
       state.explain = v === 'tech' ? 'tech' : 'plain';
+      writeStore(KEY.explain, state.explain);
       render();
       break;
     case 'trace':
@@ -207,21 +209,23 @@ function bind(): void {
   document.addEventListener('click', onClick);
   document.addEventListener('keydown', onKey);
   $('preset').addEventListener('change', (e) => loadPreset((e.target as HTMLSelectElement).value));
-  $('speed').addEventListener('change', (e) => (state.speedMs = Number((e.target as HTMLSelectElement).value)));
+  $('speed').addEventListener('change', (e) => {
+    state.speedMs = Number((e.target as HTMLSelectElement).value);
+    writeStore(KEY.speed, String(state.speedMs));
+  });
   // EAT inputs only refresh the Analyze view.
   for (const id of EAT_INPUTS) $(id).addEventListener('input', renderAnalyze);
 }
 
-// Default policy priority: ?default= URL param > pinned localStorage > Rust DEFAULT_POLICY.
+// Apply the saved preferences and start on the default policy.
 function restorePreferences(): void {
-  const url = new URLSearchParams(location.search).get('default');
-  const stored = readStore(KEY.def);
-  const builtin = default_policy();
-  state.defaultPolicy = isPolicy(url) ? url : isPolicy(stored) ? stored : isPolicy(builtin) ? builtin : 'fifo';
+  const env = {
+    urlDefault: new URLSearchParams(location.search).get('default'),
+    builtin: default_policy(),
+    prefersLight: matchMedia('(prefers-color-scheme: light)').matches,
+  };
+  Object.assign(state, loadPrefs(readStore, env));
   state.policy = state.defaultPolicy;
-  state.labels = readStore(KEY.labels) === 'raw' ? 'raw' : 'apps';
-  const theme = readStore(KEY.theme);
-  state.theme = theme === 'light' || theme === 'dark' ? theme : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 }
 
 // Boot: load wasm, restore preferences, draw, then show the guide on first visit.

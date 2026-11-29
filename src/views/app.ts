@@ -63,6 +63,7 @@ export function render(): void {
   markOn('view', state.view);
   markOn('labels', state.labels);
   pressed($('predictBtn'), state.predict);
+  $<HTMLSelectElement>('speed').value = String(state.speedMs);
   renderPolicies();
   renderSetup();
   for (const id of Object.keys(VIEWS)) $(`view-${id}`).hidden = id !== state.view;

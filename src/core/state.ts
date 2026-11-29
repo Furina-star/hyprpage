@@ -1,7 +1,7 @@
 // App state and the Rust/WASM solve step; no DOM access.
 
 import { belady_scan, compare_all } from '../pkg/hyprpage_engine.js';
-import type { BeladyReport, CompareAll, ExplainMode, Labels, PolicyId, Simulation, Step, Theme, TraceTab, ViewId } from './types';
+import type { BeladyReport, CompareAll, ExplainMode, Labels, PolicyId, Simulation, Step, Theme, TraceTab, ViewId, DistroChoice, WallpaperId } from './types';
 
 export interface AppState {
   policy: PolicyId;
@@ -22,6 +22,8 @@ export interface AppState {
   explain: ExplainMode;
   trace: TraceTab;
   theme: Theme;
+  wallpaper: WallpaperId;
+  distro: DistroChoice;
   belady: BeladyReport | null;
   beladyOpen: boolean;
   view: ViewId;
@@ -53,6 +55,8 @@ export const state: AppState = {
   explain: 'plain',
   trace: 'matrix',
   theme: 'dark',
+  wallpaper: 'ridges',
+  distro: 'arch',
   belady: null,
   beladyOpen: false,
   view: 'simulate',
