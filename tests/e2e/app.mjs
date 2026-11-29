@@ -1110,6 +1110,19 @@ check('a new step pops again', (await popping()) === 1, `${await popping()}`);
 await click('[data-action="settings"]');
 check('the dialog eases in', await ev(`getComputedStyle(document.querySelector('#settings')).animationName !== 'none'`));
 await click('[data-action="settings-close"]');
+
+// Replay starts from the top, even when the app itself is scrolled.
+await screen(1280, 700);
+await fresh();
+await view('analyze');
+const appTop = () => ev(`document.querySelector('.app').scrollTop`);
+await ev(`document.querySelector('.app').scrollTop = 500`);
+const appScrolled = await appTop();
+await click('[data-action="settings"]');
+await click('[data-action="intro-replay"]');
+check('Replay scrolls the app to the top', appScrolled > 0 && (await appTop()) === 0, `${appScrolled} ${await appTop()}`);
+await view('simulate');
+
 await send('Network.setBlockedURLs', { urls: ['*.wasm'] });
 await open(URL_);
 check('an engine error stays readable', await ev(`const f = document.querySelector('.fatal'); !!f && f.offsetParent !== null && getComputedStyle(f).opacity === '1'`));

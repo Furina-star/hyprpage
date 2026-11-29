@@ -144,7 +144,9 @@ function onClick(e: MouseEvent): void {
       break;
     case 'intro-replay':
       closeSettings();
+      // The page scrolls on phones, the app inside the window everywhere else.
       window.scrollTo(0, 0);
+      document.querySelector('.app')!.scrollTop = 0;
       playIntro();
       break;
     case 'guide-again':
