@@ -1,7 +1,8 @@
 // Simulate view: timeline, explanation, VRAM frames, playback state and running counts.
 
 import { scoreText } from '../core/predict';
-import { APPS, POLICIES, appGlyph, appName, pageLabel, upper } from '../core/presets';
+import { appIcon } from '../core/icons';
+import { APPS, POLICIES, appName, pageLabel, upper } from '../core/presets';
 import { currentSim, currentStep, state } from '../core/state';
 import { pct } from '../core/export';
 import type { PolicyId, Simulation, Step } from '../core/types';
@@ -20,9 +21,9 @@ let shownCursor = -1;
 // Static dock buttons, rendered once.
 export function renderDock(): void {
   $('dock').innerHTML = APPS.map(
-    (a, i) =>
-      `<button class="btn dock-app" data-action="dock" data-v="${i}" title="Reference page ${i} (${a.name})">` +
-      `<span class="ws">${i}</span><span class="glyph">${a.glyph}</span>${a.name}</button>`,
+    (name, i) =>
+      `<button class="btn dock-app" data-action="dock" data-v="${i}" title="Reference page ${i} (${name})">` +
+      `<span class="ws">${i}</span><span class="glyph">${appIcon(i)}</span>${name}</button>`,
   ).join('');
 }
 
@@ -167,10 +168,11 @@ function renderFrames(sim: Simulation, st: Step | null): void {
         tags.push('<span class="tag victim">first in line to evict</span>');
       }
       const pick = state.pendingMiss ? `<button class="btn pick" data-action="victim" data-v="${i}">evict F${i}</button>` : '';
-      const app = state.labels === 'apps' ? `${appGlyph(f.page_id)} ${appName(f.page_id)}` : `page ${f.page_id}`;
+      // The icon is trusted markup; only the label text is escaped.
+      const app = state.labels === 'apps' ? `${appIcon(f.page_id)} ${esc(appName(f.page_id))}` : `page ${f.page_id}`;
       return (
         `<div class="card ${cls.join(' ')}" data-slot="${i}"><div class="card-head">F${i}<span class="tags">${tags.join('')}</span></div>` +
-        `<div class="card-id">${f.page_id}</div><div class="card-app">${esc(app)}</div>` +
+        `<div class="card-id">${f.page_id}</div><div class="card-app">${app}</div>` +
         `<div class="card-meta">in: t${f.loaded_at} · used: t${f.last_used_at} · freq: ${f.freq}</div>${pick}</div>`
       );
     })

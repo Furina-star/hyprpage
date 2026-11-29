@@ -556,6 +556,13 @@ check('content scrollbar is the styled 10px bar', gutter.join() === 'true,10,aut
 await shot('scrollbar');
 await send('Emulation.clearDeviceMetricsOverride');
 
+// App icons are drawn SVG, so no font fallback can shift them off the label.
+await click('.chip[data-step="3"]');
+const icons = await ev(`[...document.querySelectorAll('.dock-app')].map(b => { const s = b.querySelector('.glyph svg'); if (!s) return 'missing'; const a = s.getBoundingClientRect(), c = b.getBoundingClientRect(); return Math.abs(a.top + a.bottom - c.top - c.bottom) <= 3 && a.width >= 12 && a.width === a.height ? s.innerHTML : 'off'; })`);
+check('every app has its own centred icon', icons.length === 8 && new Set(icons).size === 8 && !icons.some((i) => i === 'missing' || i === 'off'), icons.map((i) => i.slice(0, 7)).join());
+const cards = await ev(`[...document.querySelectorAll('.card:not(.empty) .card-app')].map(e => [!!e.querySelector('svg'), e.textContent.trim()])`);
+check('frames show the app icon and name', cards.length > 0 && cards.every(([svg, name]) => svg && /^[a-z]+$/.test(name)), cards.join(' '));
+
 // Fastfetch pane: shown on wide screens and counting only the steps taken.
 const paneWidth = () => ev(`document.getElementById('pane')?.getBoundingClientRect().width ?? -1`);
 const paneText = () => ev(`document.getElementById('pane')?.textContent ?? ''`);

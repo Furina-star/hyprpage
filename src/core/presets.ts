@@ -4,22 +4,8 @@ import type { Labels, PolicyId } from './types';
 
 export const POLICIES: PolicyId[] = ['fifo', 'lru', 'lfu', 'mfu'];
 
-export interface App {
-  name: string;
-  glyph: string;
-}
-
-// Glyphs are plain Unicode so they render without Nerd Fonts installed.
-export const APPS: App[] = [
-  { name: 'kitty', glyph: '❯' },
-  { name: 'nvim', glyph: '✎' },
-  { name: 'firefox', glyph: '◍' },
-  { name: 'vesktop', glyph: '◈' },
-  { name: 'spotify', glyph: '♫' },
-  { name: 'obs', glyph: '●' },
-  { name: 'btop', glyph: '▤' },
-  { name: 'thunar', glyph: '▣' },
-];
+// App names in page ID order; icons.ts follows the same order.
+export const APPS = ['kitty', 'nvim', 'firefox', 'vesktop', 'spotify', 'obs', 'btop', 'thunar'];
 
 export interface Preset {
   id: string;
@@ -73,12 +59,7 @@ export const upper = (p: PolicyId) => p.toUpperCase();
 
 // App name for a page ID; IDs beyond the catalog become app-{id}.
 export function appName(id: number): string {
-  return APPS[id]?.name ?? `app-${id}`;
-}
-
-// App icon for a page ID, with a fallback box.
-export function appGlyph(id: number): string {
-  return APPS[id]?.glyph ?? '□';
+  return APPS[id] ?? `app-${id}`;
 }
 
 // Page label honoring the Apps+ID / Raw ID toggle.
