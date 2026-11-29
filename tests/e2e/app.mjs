@@ -1144,6 +1144,9 @@ check('typing into a full field keeps the caret', atLimit[0] === 24 && atLimit[1
 const repeats = await ev(`const seen = new MutationObserver(() => {}); seen.observe(document.getElementById('wallCredit'), { childList: true, characterData: true, subtree: true }); const i = document.getElementById('titleInput'); i.value = 'abc'; i.dispatchEvent(new Event('input')); const n = seen.takeRecords().length; seen.disconnect(); n`);
 check('the picture credit is not re-announced', repeats === 0, `${repeats}`);
 
+// Browser shortcuts such as Alt+Left stay the browser's.
+const passed = await ev(`const t = document.getElementById('tabbtn-look'); t.focus(); ['altKey', 'ctrlKey', 'metaKey'].every((m) => t.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', [m]: true, bubbles: true, cancelable: true }))) && !document.getElementById('tab-look').hidden`);
+check('modified arrows leave the menu alone', passed);
 await click('[data-action="settings-close"]');
 await send('Emulation.clearDeviceMetricsOverride');
 await send('Network.setBlockedURLs', { urls: ['*.wasm'] });

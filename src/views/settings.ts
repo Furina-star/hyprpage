@@ -72,7 +72,8 @@ function onTabKey(e: KeyboardEvent): void {
   const tabs = [...dialog().querySelectorAll<HTMLElement>('[role="tab"]')];
   const at = tabs.indexOf(e.target as HTMLElement);
   const to = { ArrowUp: at - 1, ArrowLeft: at - 1, ArrowDown: at + 1, ArrowRight: at + 1, Home: 0, End: tabs.length - 1 }[e.key];
-  if (at < 0 || to === undefined) return;
+  // Alt, Ctrl and Meta shortcuts, such as Alt+Left, belong to the browser.
+  if (at < 0 || to === undefined || e.altKey || e.ctrlKey || e.metaKey) return;
   e.preventDefault();
   const next = tabs[(to + tabs.length) % tabs.length];
   showTab(next.dataset.v!);
