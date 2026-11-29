@@ -1,12 +1,13 @@
-// The settings dialog: opening it, switching its tabs and its drop-down choices.
+// The settings dialog: opening it, switching its tabs, its drop-down and colour choices.
 
 import { stop } from '../core/actions';
+import { ACCENTS, PALETTES, ROLES, resolveRoles, type Role } from '../core/colours';
 import { DISTROS, SPEEDS, WALLPAPERS } from '../core/prefs';
 import { isPolicy } from '../core/presets';
 import { state } from '../core/state';
 import { KEY, writeStore } from '../core/storage';
 import type { DistroChoice, WallpaperId } from '../core/types';
-import { $, markOn } from './dom';
+import { $, markOn, pressed } from './dom';
 
 // Each drop-down with the preference it edits; `set` rejects values it does not know.
 const SELECTS: { id: string; key: string; get: () => string; set: (v: string) => boolean }[] = [
@@ -91,10 +92,33 @@ export function bindSettings(redraw: () => void): void {
     });
 }
 
+// Fill the Colours group once: a button per palette and a row of swatches per role.
+export function buildColours(): void {
+  $('palettes').innerHTML = PALETTES.map(
+    (p) =>
+      `<button class="btn" data-action="palette" data-v="${p.id}">` +
+      `<span class="dots" aria-hidden="true">${p.dots.map((c) => `<i style="background:${c}"></i>`).join('')}</span> ${p.name}</button>`,
+  ).join('');
+  $('swatches').innerHTML = ROLES.map(
+    (role) =>
+      `<div class="setting"><span>${role[0].toUpperCase()}${role.slice(1)}</span>` +
+      `<div class="seg" role="group" aria-label="${role} colour">` +
+      ACCENTS.map(
+        (a) =>
+          `<button class="swatch" data-action="tune" data-role="${role}" data-v="${a}" ` +
+          `title="${a}" aria-label="${a}" style="background:var(--a-${a})"></button>`,
+      ).join('') +
+      `</div></div>`,
+  ).join('');
+}
+
 // Make the controls show the current preferences.
 export function syncSettings(): void {
   for (const s of SELECTS) $<HTMLSelectElement>(s.id).value = s.get();
   markOn('theme-set', state.theme);
   // Simulate marks these only while it is the view on screen.
   markOn('explain', state.explain);
+  markOn('palette', state.palette);
+  const roles = resolveRoles(state.palette, state.tune);
+  for (const b of $('swatches').querySelectorAll<HTMLElement>('[data-action="tune"]')) pressed(b, roles[b.dataset.role as Role] === b.dataset.v);
 }

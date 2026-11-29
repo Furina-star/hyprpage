@@ -18,6 +18,8 @@ test('empty storage gives the defaults', () => {
     wallpaper: 'ridges',
     distro: 'arch',
     apps: [0, 1, 2, 3, 4, 5, 6, 7],
+    palette: 'tokyo',
+    tune: {},
   });
 });
 
@@ -31,6 +33,11 @@ test('stored choices win, and the URL beats the stored policy', () => {
   });
   const p = loadPrefs(read, { ...env, urlDefault: 'mfu' });
   assert.deepEqual([p.defaultPolicy, p.speedMs, p.wallpaper, p.distro, p.explain], ['mfu', 200, 'wave', 'match', 'tech']);
+});
+
+test('stored colours load', () => {
+  const p = loadPrefs(from({ 'hyprpage.palette': 'nord', 'hyprpage.tune': '{"nord":{"hit":"teal"}}' }), env);
+  assert.deepEqual([p.palette, p.tune], ['nord', { nord: { hit: 'teal' } }]);
 });
 
 test('unknown stored values fall back', () => {

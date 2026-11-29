@@ -9,6 +9,8 @@ export const KEY = {
   wallpaper: 'hyprpage.wallpaper',
   distro: 'hyprpage.distro',
   apps: 'hyprpage.apps',
+  palette: 'hyprpage.palette',
+  tune: 'hyprpage.tune',
   guide: 'hyprpage.guideSeen',
 };
 

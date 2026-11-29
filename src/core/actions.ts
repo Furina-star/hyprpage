@@ -1,6 +1,7 @@
 // Every change to the simulation (stepping, playback, inputs); each one asks for a re-render.
 
 import { useApps } from './apps';
+import type { PaletteId, Tune } from './colours';
 import { framesFull, judge, record, type Guess } from './predict';
 import { MAX_FRAMES, MAX_REFS, MIN_FRAMES, PRESETS, parseRefs } from './presets';
 import { currentSim, currentStep, solve, state } from './state';
@@ -175,6 +176,20 @@ export function showApps(apps: number[]): void {
 export function setApps(apps: number[]): void {
   showApps(apps);
   writeStore(KEY.apps, apps.join(','));
+  changed();
+}
+
+// Choose a palette and remember it.
+export function setPalette(palette: PaletteId): void {
+  state.palette = palette;
+  writeStore(KEY.palette, palette);
+  changed();
+}
+
+// Replace the fine-tuning of every palette and remember it.
+export function setTune(tune: Tune): void {
+  state.tune = tune;
+  writeStore(KEY.tune, JSON.stringify(tune));
   changed();
 }
 

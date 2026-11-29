@@ -49,6 +49,56 @@
   max-width: 100%;
 }
 
+/* Colours: palette buttons, then a row of square swatches per role. */
+.colours {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 8px 0;
+  padding: 8px 10px;
+  background: var(--panel);
+}
+
+#swatches {
+  align-self: stretch;
+}
+
+#swatches .setting {
+  padding: 2px 0;
+}
+
+/* The dots sit on the page colour so they stay visible on a selected button. */
+.dots {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--bg);
+  vertical-align: middle;
+}
+
+.dots i {
+  width: 8px;
+  height: 8px;
+}
+
+.swatch {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* The chosen swatch carries a square mark, so no outline is needed. */
+.swatch.on::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--on-accent);
+}
+
 /* About pages: headed sections of plain text, no tables, so they wrap on phones. */
 #tab-app h3 {
   margin: 14px 0 4px;

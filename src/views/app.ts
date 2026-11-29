@@ -1,5 +1,6 @@
 // Chrome shared by all views (top row, setup row, footer) and the view switch.
 
+import { ROLES, ROLE_TOKEN, resolveRoles } from '../core/colours';
 import { POLICIES, PRESETS, upper } from '../core/presets';
 import { state } from '../core/state';
 import { renderAnalyze } from './analyze';
@@ -58,10 +59,19 @@ function renderSetup(): void {
   input.classList.toggle('bad', !!state.refsError);
 }
 
+// The palette picks the colour set; each role then points at one of its accents.
+function renderColours(): void {
+  const root = document.documentElement;
+  root.dataset.palette = state.palette;
+  const roles = resolveRoles(state.palette, state.tune);
+  for (const role of ROLES) root.style.setProperty(ROLE_TOKEN[role], `var(--a-${roles[role]})`);
+}
+
 // Draw the chrome, then only the view that is on screen.
 export function render(): void {
   document.documentElement.dataset.theme = state.theme;
   document.documentElement.dataset.wallpaper = state.wallpaper;
+  renderColours();
   markOn('view', state.view);
   markOn('labels', state.labels);
   pressed($('predictBtn'), state.predict);

@@ -2,6 +2,7 @@
 
 import { belady_scan, compare_all } from '../pkg/hyprpage_engine.js';
 import { DEFAULT_APPS } from './apps';
+import type { PaletteId, Tune } from './colours';
 import type { BeladyReport, CompareAll, ExplainMode, Labels, PolicyId, Simulation, Step, Theme, TraceTab, ViewId, DistroChoice, WallpaperId } from './types';
 
 export interface AppState {
@@ -26,6 +27,8 @@ export interface AppState {
   wallpaper: WallpaperId;
   distro: DistroChoice;
   apps: number[];
+  palette: PaletteId;
+  tune: Tune;
   belady: BeladyReport | null;
   beladyOpen: boolean;
   view: ViewId;
@@ -61,6 +64,8 @@ export const state: AppState = {
   wallpaper: 'ridges',
   distro: 'arch',
   apps: [...DEFAULT_APPS],
+  palette: 'tokyo',
+  tune: {},
   belady: null,
   beladyOpen: false,
   view: 'simulate',

@@ -4,7 +4,8 @@ import { version } from '../package.json';
 import './styles/index.css';
 import init, { default_policy } from './pkg/hyprpage_engine.js';
 import { DEFAULT_APPS, assignApp, randomRefs, shuffleApps } from './core/apps';
-import { applyRefs, dockRef, go, guess, loadPreset, onChange, pickVictim, reset, setApps, setFrames, setPolicy, showApps, stop, togglePlay, togglePredict } from './core/actions';
+import { applyRefs, dockRef, go, guess, loadPreset, onChange, pickVictim, reset, setApps, setFrames, setPalette, setPolicy, setTune, showApps, stop, togglePlay, togglePredict } from './core/actions';
+import { parsePalette, tuneRole, type Accent, type Role } from './core/colours';
 import { toCsv, toMarkdown } from './core/export';
 import { loadPrefs } from './core/prefs';
 import { POLICIES, PRESETS, isPolicy } from './core/presets';
@@ -15,7 +16,7 @@ import { EAT_INPUTS, renderAnalyze } from './views/analyze';
 import { render } from './views/app';
 import { $ } from './views/dom';
 import { closeGuide, initGuide, nextGuide, openGuide } from './views/guide';
-import { bindSettings, closeSettings, openSettings, settingsOpen, showTab } from './views/settings';
+import { bindSettings, buildColours, closeSettings, openSettings, settingsOpen, showTab } from './views/settings';
 import { buildAppsEditor } from './views/simulate';
 
 // Text currently in the references field.
@@ -115,6 +116,16 @@ function onClick(e: MouseEvent): void {
       break;
     case 'theme-set':
       setTheme(v === 'light' ? 'light' : 'dark');
+      break;
+    case 'palette':
+      setPalette(parsePalette(v));
+      break;
+    case 'tune':
+      setTune(tuneRole(state.tune, state.palette, btn.dataset.role as Role, v as Accent));
+      break;
+    case 'colours-reset':
+      setTune({});
+      setPalette('tokyo');
       break;
     case 'settings':
       openSettings();
@@ -298,6 +309,7 @@ async function main(): Promise<void> {
   $('preset').innerHTML =
     PRESETS.map((p) => `<option value="${p.id}">${p.label}</option>`).join('') + '<option value="custom" disabled>Custom</option>';
   buildAppsEditor();
+  buildColours();
   $('appVersion').textContent = version;
   onChange(render);
   bind();
