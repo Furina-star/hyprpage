@@ -3,7 +3,7 @@
 import { version } from '../package.json';
 import './styles/index.css';
 import init, { default_policy } from './pkg/hyprpage_engine.js';
-import { DEFAULT_APPS, assignApp, shuffleApps } from './core/apps';
+import { DEFAULT_APPS, assignApp, randomRefs, shuffleApps } from './core/apps';
 import { applyRefs, dockRef, go, guess, loadPreset, onChange, pickVictim, reset, setApps, setFrames, setPolicy, showApps, stop, togglePlay, togglePredict } from './core/actions';
 import { toCsv, toMarkdown } from './core/export';
 import { loadPrefs } from './core/prefs';
@@ -153,6 +153,9 @@ function onClick(e: MouseEvent): void {
       state.editing = !state.editing;
       render();
       if (state.editing) $('refs').focus();
+      break;
+    case 'random-refs':
+      applyRefs(randomRefs(Math.random).join(', '));
       break;
     case 'apply':
       applyRefs(refsText());

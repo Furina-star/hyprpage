@@ -903,6 +903,22 @@ await ev(`localStorage.setItem('hyprpage.apps', '0,0,0')`);
 await reload();
 check('a corrupt stored choice gives the defaults', (await dockNames()) === DEFAULT_NAMES, await dockNames());
 
+// Random list: a fresh run from pages 0 to 7, frame count kept.
+await fresh();
+await click('[data-action="frames-inc"]');
+await key('ArrowRight');
+await ev(`document.querySelector('[data-action="random-refs"]')?.click()`);
+const list = async () => (await ev(`document.getElementById('refs').value`)).split(', ').map(Number);
+const rolled = await list();
+check('random list has 12 requests from pages 0-7', rolled.length === 12 && rolled.every((n) => n >= 0 && n <= 7), rolled.join());
+check('random list keeps frames and restarts', (await text('#framesVal')) === '4' && (await text('#stepLbl')) === 'step 0 / 12', await text('#stepLbl'));
+check('workload shows Custom', (await ev(`document.getElementById('preset').value`)) === 'custom');
+await click('#predictBtn');
+await click('[data-action="guess"][data-v="miss"]');
+await ev(`document.querySelector('[data-action="random-refs"]')?.click()`);
+check('random list starts a new quiz', (await text('#predictScore')) === 'score 0 / 0' && (await text('#stepLbl')).startsWith('step 0 /') && (await ev(`document.querySelectorAll('#timeline .hit, #timeline .miss').length`)) === 0, `${await text('#predictScore')} ${await text('#stepLbl')}`);
+await click('#predictBtn');
+
 // Only the font files the page can use are built.
 const fonts = readdirSync(new URL('../../dist/assets/', import.meta.url)).filter((f) => /\.woff2?$/.test(f));
 check('only the used font files ship', fonts.length === 6 && fonts.every((f) => /^jetbrains-mono-(latin|greek)-(400|600|700)-normal-.*\.woff2$/.test(f)), `${fonts.length} files`);
