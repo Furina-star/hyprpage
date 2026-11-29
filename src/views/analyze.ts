@@ -56,16 +56,18 @@ function renderScore(): void {
   const n = sims.fifo.reference.length || 1;
   const best = Math.min(...POLICIES.map((p) => sims[p].misses));
   const opt = state.optimalMisses;
+  const tied = POLICIES.every((p) => sims[p].misses === best);
   const rows = POLICIES.map((p) => {
     const s = sims[p];
-    const cls = `${p === state.policy ? ' active' : ''}${s.misses === best ? ' best' : ''}`;
+    const lowest = !tied && s.misses === best;
+    const cls = `${p === state.policy ? ' active' : ''}${lowest ? ' best' : ''}`;
     return (
       `<button class="btn srow${cls}" data-action="policy" data-v="${p}">` +
       `<span class="sname">${upper(p)}${p === state.defaultPolicy ? '*' : ''}</span>` +
       `<span class="blk">${bar(s.misses / n, 20)}</span>` +
       `<span class="scount">${s.misses}M/${s.hits}H</span>` +
       `<span class="sover">+${s.misses - opt} over OPT</span>` +
-      `<span class="sbest">${s.misses === best ? '◆ lowest' : ''}</span></button>`
+      `<span class="sbest">${tied ? 'all tied' : lowest ? '◆ lowest' : ''}</span></button>`
     );
   }).join('');
   // A plain line, not a button: OPT needs the future, so it cannot be run as a policy.

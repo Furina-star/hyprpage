@@ -469,6 +469,13 @@ for (let k = 0; k < 4; k++) await click('[data-action="guess"][data-v="miss"]');
 const ask = await text('#predictPrompt');
 check('victim question names the page', ask === 'Which frame will be evicted for firefox (2)? Pick its card.', ask);
 
+// When every policy ties, none is singled out as lowest.
+await reload();
+await apply('1 2 3');
+await view('analyze');
+const marks = await ev(`[...document.querySelectorAll('#score .srow')].map(r => r.classList.contains('best') + ' ' + r.querySelector('.sbest').textContent).join()`);
+check('a full tie marks no policy lowest', marks === Array(4).fill('false all tied').join(), marks);
+
 check('no console errors', errors.length === 0, errors.join(' | '));
 console.log(results.join('\n'));
 const failed = results.filter((r) => r.startsWith('FAIL')).length;
