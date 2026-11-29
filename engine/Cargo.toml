@@ -1,11 +1,11 @@
 # hyprpage-engine: pure Rust page replacement engine compiled to WebAssembly.
 [package]
 name = "hyprpage-engine"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
-description = "FIFO/LRU/LFU/MFU page replacement engine with EAT and Belady scanner"
+description = "FIFO/LRU/LFU/MFU page replacement engine with OPT baseline, EAT and Belady scanner"
 license = "MIT"
-repository = "https://github.com/furina/hyprpage"
+repository = "https://github.com/Furina-star/hyprpage"
 
 [lib]
 crate-type = ["cdylib", "rlib"]

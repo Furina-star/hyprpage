@@ -1,6 +1,6 @@
 {
   "name": "hyprpage",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Hyprland-themed OS page replacement simulator (FIFO/LRU/LFU/MFU) powered by Rust + WebAssembly",
   "type": "module",
