@@ -705,6 +705,10 @@ const aboutMissing = ['FIFO', 'OPT', 'Rust', 'WebAssembly', '(1 - p) * ma + p * 
 check('about app', aboutMissing.length === 0 && aboutLinks.includes(REPO), `missing ${aboutMissing.join()} ${aboutLinks.join()}`);
 check('about tab is the selected one', (await ev(`[...document.querySelectorAll('dialog [role="tab"]')].map(t => t.getAttribute('aria-selected')).join()`)) === 'false,false,false,true,false');
 await shot('about-app');
+const credited = ['van Gogh', 'Kanagawa', 'Copyright (c) 2023 Steph Ango', 'folke/tokyonight.nvim', 'Heart of the Andes', 'CC0 (The Met)'].filter((w) => !aboutText.includes(w));
+check('about app credits palettes and pictures', credited.length === 0, `missing ${credited.join()}`);
+const creditCounts = await ev(`[document.querySelectorAll('#creditPalettes a').length, document.querySelectorAll('#creditArt a').length].join()`);
+check('every credit is a link', creditCounts === '12,6', creditCounts);
 await click('[data-action="settings-tab"][data-v="me"]');
 const [meText, meLinks] = await panel('tab-me');
 const meMissing = ['MB', 'Michael Bello', '@Furina-star', 'I like Furina very much.', 'I built hyprpage to make page replacement something you can watch and test yourself.'].filter((w) => !meText.includes(w));

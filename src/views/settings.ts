@@ -97,8 +97,23 @@ export function pickWallpaper(id: string): void {
   writeStore(KEY.wallpaper, id);
 }
 
-// Fill the grids once: palettes, a row of swatches per role and wallpaper thumbnails.
+// A credit line that links to the source of the work.
+const credit = (href: string, name: string, rest: string): string =>
+  `<li><a href="${href}" target="_blank" rel="noopener">${name}</a>, ${rest}</li>`;
+
+// Fill the credit lists in About from the same catalogs the choices come from.
+function buildCredits(): void {
+  $('creditPalettes').innerHTML =
+    PALETTES.map((p) => credit(p.source, p.name, p.holder)).join('') +
+    credit('https://github.com/folke/tokyonight.nvim', 'Tokyo Day light theme', 'folke/tokyonight.nvim (Apache-2.0)');
+  $('creditArt').innerHTML = CATALOG.filter((w) => w.source)
+    .map((w) => credit(w.source!, w.name, `${w.artist}, ${w.year} · ${w.licence}`))
+    .join('');
+}
+
+// Fill the lists once: wallpaper thumbnails, palettes, a row of swatches per role and the credits.
 export function buildSettings(): void {
+  buildCredits();
   // Pictures get their thumbnail from CSS, fetched only when shown; drawn ones reuse the page's own shapes.
   $('wallpapers').innerHTML = CATALOG.map(
     (w) =>

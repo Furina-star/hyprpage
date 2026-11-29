@@ -202,11 +202,34 @@ See [TROUBLESHOOT.md](TROUBLESHOOT.md). Changes are listed in [CHANGELOG.md](CHA
 
 ## Credits
 
-- Hokusai, [*The Great Wave off Kanagawa*](https://commons.wikimedia.org/wiki/File:Katsushika_Hokusai_-_Thirty-Six_Views_of_Mount_Fuji-_The_Great_Wave_Off_the_Coast_of_Kanagawa_-_Google_Art_Project.jpg) (public domain), via Wikimedia Commons.
-- Hiroshige, [*Night Rain at Karasaki*](https://commons.wikimedia.org/wiki/File:%E8%BF%91%E6%B1%9F%E5%85%AB%E6%99%AF%E4%B9%8B%E5%86%85_%E5%94%90%E5%B4%8E%E5%A4%9C%E9%9B%A8-Night_Rain_at_Karasaki,_from_the_series_Eight_Views_of_%C5%8C-mi_MET_DP122118.jpg) (CC0, The Met), via Wikimedia Commons.
+Artwork, all from Wikimedia Commons:
+
+- Katsushika Hokusai, [*The Great Wave off Kanagawa*](https://commons.wikimedia.org/wiki/File:Katsushika_Hokusai_-_Thirty-Six_Views_of_Mount_Fuji-_The_Great_Wave_Off_the_Coast_of_Kanagawa_-_Google_Art_Project.jpg), c. 1831 (public domain).
+- Utagawa Hiroshige, [*Night Rain at Karasaki*](https://commons.wikimedia.org/wiki/File:%E8%BF%91%E6%B1%9F%E5%85%AB%E6%99%AF%E4%B9%8B%E5%86%85_%E5%94%90%E5%B4%8E%E5%A4%9C%E9%9B%A8-Night_Rain_at_Karasaki,_from_the_series_Eight_Views_of_%C5%8C-mi_MET_DP122118.jpg), c. 1834 (CC0 (The Met)).
+- Katsushika Hokusai, [*South Wind, Clear Sky (Red Fuji)*](https://commons.wikimedia.org/wiki/File:%E5%86%A8%E5%B6%BD%E4%B8%89%E5%8D%81%E5%85%AD%E6%99%AF_%E5%87%B1%E9%A2%A8%E5%BF%AB%E6%99%B4-South_Wind,_Clear_Sky_(Gaif%C5%AB_kaisei),_also_known_as_Red_Fuji,_from_the_series_Thirty-six_Views_of_Mount_Fuji_(Fugaku_sanj%C5%ABrokkei)_MET_DP141053.jpg), c. 1830 (CC0 (The Met)).
+- Utagawa Hiroshige, [*Evening Snow at Kanbara*](https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E8%92%B2%E5%8E%9F_%E5%A4%9C%E3%81%AE%E9%9B%AA-Evening_Snow_MET_DP123229.jpg), c. 1833–34 (CC0 (The Met)).
+- Vincent van Gogh, [*Wheat Field with Cypresses*](https://commons.wikimedia.org/wiki/File:Wheat-Field-with-Cypresses-(1889)-Vincent-van-Gogh-Met.jpg), 1889 (public domain).
+- Frederic Edwin Church, [*Heart of the Andes*](https://commons.wikimedia.org/wiki/File:Heart_of_the_Andes_MET_DT78.jpg), 1859 (CC0 (The Met)).
+
+Colour palettes, all MIT, some shades adjusted to stay readable:
+
+- [Tokyo Night](https://github.com/enkia/tokyo-night-vscode-theme), Copyright (c) 2018-present Enkia.
+- [Catppuccin](https://github.com/catppuccin/catppuccin), Copyright (c) 2021 Catppuccin.
+- [Gruvbox](https://github.com/morhetz/gruvbox), Pavel Pertsev (MIT/X11).
+- [Nord](https://github.com/nordtheme/nord), Copyright (c) 2016-present Sven Greb.
+- [Rosé Pine](https://github.com/rose-pine/rose-pine-theme), Copyright (c) 2023 Rosé Pine.
+- [Dracula](https://github.com/dracula/dracula-theme), Copyright (c) 2023 Dracula Theme.
+- [Everforest](https://github.com/sainnhe/everforest), Copyright (c) 2019 sainnhe.
+- [Kanagawa](https://github.com/rebelot/kanagawa.nvim), Copyright (c) 2021 Tommaso Laurenzi.
+- [Solarized](https://github.com/altercation/solarized), Copyright (c) 2011 Ethan Schoonover.
+- [One](https://github.com/atom/atom), Copyright (c) 2016 GitHub Inc..
+- [Flexoki](https://github.com/kepano/flexoki), Copyright (c) 2023 Steph Ango.
+- The light Tokyo theme is the Day style of [folke/tokyonight.nvim](https://github.com/folke/tokyonight.nvim) (Apache-2.0).
+
+Also used:
+
 - ASCII logos from [fastfetch](https://github.com/fastfetch-cli/fastfetch) (MIT).
 - [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (OFL).
-- Colour palettes from [Tokyo Night](https://github.com/folke/tokyonight.nvim), [Catppuccin](https://github.com/catppuccin/catppuccin), [Gruvbox](https://github.com/morhetz/gruvbox), [Nord](https://github.com/nordtheme/nord) and [Rosé Pine](https://github.com/rose-pine/rose-pine-theme), some shades adjusted to stay readable.
 
 Full notices are in [THIRD-PARTY.md](THIRD-PARTY.md). Distribution names and logos are trademarks of their owners. hyprpage is not affiliated with them.
 
