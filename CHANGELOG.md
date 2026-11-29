@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The window and the settings dialog have square corners.
+- The window floats on a halo: accent blue in the dark theme, black in the light one.
+- Scrollbars are a slim square thumb on a clear track that turns blue under the pointer.
+- App icons are drawn SVG instead of Unicode characters, so they line up with their names.
+
 ## 0.3.0
 
 The app now looks like a terminal window on a desktop, with one place for preferences.

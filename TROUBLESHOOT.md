@@ -28,5 +28,7 @@ Verified 2026-11-30 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | Key hints are missing from the tab bar                  | The window is narrower than 1100 px; button tooltips still name the keys.                             |
 | Solve time is missing                                   | Hidden at 700 px and narrower to keep the tab bar on one row.                                         |
 | A character renders in another font                     | Only the Latin and Greek woff2 files are declared; add the subset to `src/styles/fonts.css`.          |
+| Scrollbar looks like the browser's own                  | `scrollbar-width` or `scrollbar-color` on an element disables the `::-webkit-scrollbar` rules in `src/styles/base.css`. |
+| An app shows a plain box icon                           | Its page ID is outside the catalog; add apps to `src/core/presets.ts` and `src/core/icons.ts` together. |
 | Settings are not remembered                             | The browser blocks storage (private window or blocked site data).                                     |
 | Wallpaper or font missing after deploying `dist/`       | Copy all of `dist/`, including `dist/assets/`.                                                        |
