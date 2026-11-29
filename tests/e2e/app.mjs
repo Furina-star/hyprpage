@@ -438,6 +438,11 @@ for (let k = 11; k >= 1; k--) {
 check('matrix column never slides under the row header', covered.length === 0, covered.join());
 await send('Emulation.clearDeviceMetricsOverride');
 
+// Analyze holds final numbers, so a step must not rebuild it.
+await reload();
+await view('analyze');
+check('stepping does not rebuild Analyze', await ev(`const n = document.querySelector('#score .srow'); document.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight'})); n === document.querySelector('#score .srow')`));
+
 check('no console errors', errors.length === 0, errors.join(' | '));
 console.log(results.join('\n'));
 const failed = results.filter((r) => r.startsWith('FAIL')).length;

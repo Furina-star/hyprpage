@@ -7,7 +7,7 @@ import { toCsv, toMarkdown } from './core/export';
 import { POLICIES, PRESETS, isPolicy } from './core/presets';
 import { currentSim, scanBelady, state } from './core/state';
 import { KEY, readStore, writeStore } from './core/storage';
-import { renderAnalyze } from './views/analyze';
+import { EAT_INPUTS, renderAnalyze } from './views/analyze';
 import { render } from './views/app';
 import { $ } from './views/dom';
 import { closeGuide, initGuide, nextGuide, openGuide } from './views/guide';
@@ -209,7 +209,7 @@ function bind(): void {
   $('preset').addEventListener('change', (e) => loadPreset((e.target as HTMLSelectElement).value));
   $('speed').addEventListener('change', (e) => (state.speedMs = Number((e.target as HTMLSelectElement).value)));
   // EAT inputs only refresh the Analyze view.
-  for (const id of ['ma', 'tpf', 'alpha', 'ttlb', 'tmem']) $(id).addEventListener('input', renderAnalyze);
+  for (const id of EAT_INPUTS) $(id).addEventListener('input', renderAnalyze);
 }
 
 // Default policy priority: ?default= URL param > pinned localStorage > Rust DEFAULT_POLICY.

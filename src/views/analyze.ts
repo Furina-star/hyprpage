@@ -6,6 +6,10 @@ import { POLICIES, upper } from '../core/presets';
 import { currentSim, state } from '../core/state';
 import { $, bar, keepFocus } from './dom';
 
+export const EAT_INPUTS = ['ma', 'tpf', 'alpha', 'ttlb', 'tmem'];
+
+let shownKey = '';
+
 // Read a numeric input, falling back when blank or invalid.
 function num(id: string, fallback: number): number {
   const raw = $<HTMLInputElement>(id).value.trim();
@@ -73,6 +77,10 @@ function renderScore(): void {
 
 // Draw final totals, scoreboard, access times and Belady results.
 export function renderAnalyze(): void {
+  // Nothing here follows the cursor, so a step must not redo it.
+  const key = [state.version, state.policy, state.defaultPolicy, state.beladyOpen, ...EAT_INPUTS.map((id) => $<HTMLInputElement>(id).value)].join('|');
+  if (key === shownKey) return;
+  shownKey = key;
   const sim = currentSim();
   const n = sim.reference.length;
   $('analyzeScope').textContent = `final, after all ${n} requests`;
