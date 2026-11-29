@@ -30,7 +30,7 @@ Verified 2026-11-30 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | `c` or `s` does nothing                                 | Settings is open, a field or drop-down has focus, or Ctrl, Alt or Meta is held.                       |
 | Colours went back to Tokyo Night                        | `localStorage['hyprpage.palette']` or `['hyprpage.tune']` was invalid or cleared.                     |
 | A photograph wallpaper keeps its colours                | Expected: only Flat ridges and Page frames follow the palette.                                        |
-| A palette shade differs from the published theme        | Faint accents are darkened to at least 3:1 on the background (`src/styles/palettes.css`).             |
+| A palette shade differs from the published theme        | Faint light accents are darkened, and Nord's dark red lightened (`src/styles/palettes.css`).                |
 | Solve time is missing                                   | Hidden at 700 px and narrower to keep the tab bar on one row.                                         |
 | A character renders in another font                     | Only the Latin and Greek woff2 files are declared; add the subset to `src/styles/fonts.css`.          |
 | Scrollbar looks like the browser's own                  | `scrollbar-width` or `scrollbar-color` on an element disables the `::-webkit-scrollbar` rules in `src/styles/base.css`. |

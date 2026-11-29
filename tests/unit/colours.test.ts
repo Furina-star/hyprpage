@@ -76,6 +76,18 @@ test('every palette defines every colour in both themes, readable on its backgro
   }
 });
 
+test('the miss colour reads on its own fill in every dark theme', () => {
+  const tokens = css('tokens.css');
+  const sheet = css('palettes.css');
+  for (const { id } of PALETTES) {
+    const found = id === 'tokyo' ? block(tokens, ':root,') : block(sheet, `:root[data-palette='${id}'] `);
+    const [red, bg] = [found['--a-red'], found['--bg']];
+    // The miss fill is 13% of the miss colour over the background, as in tokens.css.
+    const fill = '#' + [1, 3, 5].map((i) => Math.round(parseInt(red.slice(i, i + 2), 16) * 0.13 + parseInt(bg.slice(i, i + 2), 16) * 0.87).toString(16).padStart(2, '0')).join('');
+    assert.ok(contrast(red, fill) >= 3, `${id} ${contrast(red, fill).toFixed(2)}`);
+  }
+});
+
 test('the default theme colours are unchanged', () => {
   const dark = block(css('tokens.css'), ':root,');
   const light = block(css('tokens.css'), "[data-theme='light']");
