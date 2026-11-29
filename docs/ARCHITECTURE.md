@@ -49,6 +49,13 @@ the rest). `<html data-palette>` picks the set, and `render()` points `--blue`, 
 and `--red` at the accent each role uses. A new palette needs an entry in `colours.ts` and a dark and
 a light block in `palettes.css`; the unit test checks completeness and contrast.
 
+`wallpapers.ts` lists the wallpapers and the credits for the pictures. A new picture needs an entry
+there, its id in `WallpaperId` (`types.ts`), a full image and a thumbnail in `src/assets/wallpapers/`,
+a rule in `shell.css` and `settings.css`, and a credit in `THIRD-PARTY.md` and the README. A drawn one
+needs an SVG in `index.html`, filled with the `wp-*` classes so it follows the palette.
+
+`title.ts` limits the opening text to 24 characters; it is only ever written with `textContent`.
+
 Predict mode is state, not a separate screen: `revealed` is the last step shown, and stepping cannot
 pass it until the next request has been answered.
 
@@ -71,6 +78,15 @@ pane counts only the steps taken so far, so it never gives away a Predict answer
 read only while the distro setting is "Match my system". The version in About the app is read from
 `package.json` at build time.
 
+## Motion
+
+All motion is CSS in `src/styles/motion.css`, inside `prefers-reduced-motion: no-preference`.
+`<html data-intro>` starts as `wait`, which holds the window back for at most 3 s so a slow or broken
+script cannot leave the page blank. `views/intro.ts` switches it to `play` and removes it after 1 s,
+or at once on a click or key. Later effects stay shorter than 200 ms, one step of 4× playback.
+`render()` rebuilds the frame cards, so `views/simulate.ts` adds `fx` to the hit or loaded card only
+when the step changes; redraws do not replay it.
+
 ## Performance rules
 
 - Stepping never calls the engine. It reads the snapshot at the cursor, and running hit counts come
@@ -82,7 +98,7 @@ read only while the distro setting is "Match my system". The version in About th
 - Playback is a `setTimeout` chain, so nothing runs while paused.
 - No framework. The one runtime dependency is the bundled font (`@fontsource/jetbrains-mono`);
   `src/styles/fonts.css` declares only its Latin and Greek woff2 files.
-- Wallpaper photographs are fetched only when selected.
+- Wallpaper pictures are fetched only when selected, thumbnails only when Appearance is shown.
 
 ## Style rules
 

@@ -1,18 +1,29 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 ### Added
 
 - "edit apps" on the dock: choose which of sixteen apps stands for each page, shuffle them or
   restore the defaults. The choice is remembered and cleared by "reset preferences".
 - "random list": a new reference string of 12 requests.
-- Colour palettes in settings: Tokyo Night (default), Catppuccin, Gruvbox, Nord and Rosé Pine,
-  with the primary, secondary, hit and miss colours adjustable.
+- Eleven colour palettes in settings: Tokyo Night (default), Catppuccin, Gruvbox, Nord, Rosé Pine,
+  Dracula, Everforest, Kanagawa, Solarized, One and Flexoki, with the primary, secondary, hit and
+  miss colours adjustable.
+- Seven more wallpapers, eleven in all: Red Fuji, Evening Snow at Kanbara, Wheat Field with
+  Cypresses and Heart of the Andes, plus drawn tiled windows, night sky and contours. Settings shows
+  each as a thumbnail.
+- An opening animation: the window pops in, the title types itself and the rest settles into place.
+  A click or key finishes it. "Replay" in settings plays it again.
+- "Opening text": your own title of up to 24 characters.
+- Short motion for the dialog, views, buttons, frames and colour changes. Reduce motion turns all
+  animation off.
+- Every palette and artwork is credited in About the app and in THIRD-PARTY.md.
 - Keys: `c` for the next palette, `s` for settings.
 
 ### Changed
 
+- Settings is organised into a side menu: Appearance, Simulation, System, About the app, About Me.
 - The window and the settings dialog have square corners.
 - The window floats on a soft halo: accent blue in the dark theme, black in the light one.
 - Scrollbars are a slim square thumb on a clear track that turns blue under the pointer.

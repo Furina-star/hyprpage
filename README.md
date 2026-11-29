@@ -5,7 +5,7 @@
 **Watch, predict and compare page replacement, in a terminal window on a Hyprland desktop.**
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-7aa2f7)](LICENSE)
-![Version 0.3.0](https://img.shields.io/badge/version-0.3.0-9ece6a)
+![Version 0.4.0](https://img.shields.io/badge/version-0.4.0-9ece6a)
 ![Rust](https://img.shields.io/badge/Rust-engine-f7768e?logo=rust&logoColor=white)
 ![WebAssembly](https://img.shields.io/badge/WebAssembly-wasm--pack-654ff0?logo=webassembly&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-no%20framework-3178c6?logo=typescript&logoColor=white)
@@ -40,9 +40,11 @@ The math runs in a pure **Rust → WebAssembly** engine; the UI is plain **TypeS
 - Matrix, exam-style table and audit log, with Markdown copy and CSV export.
 - Four workload presets, your own reference strings or a random list, 2 to 6 frames.
 - Choose which of sixteen apps stands for each page, or shuffle them.
-- A kitty-style window with a Fastfetch pane, four wallpapers and a dark and a light theme.
-- Five colour palettes, with the primary, secondary, hit and miss colours adjustable.
-- A settings dialog with pages about the app and its author, and a three-step guide on first visit.
+- A kitty-style window with a Fastfetch pane, eleven wallpapers and a dark and a light theme.
+- Eleven colour palettes, with the primary, secondary, hit and miss colours adjustable.
+- An opening animation that types your own title, and short motion that respects reduce motion.
+- A settings dialog with a side menu, pages about the app and its author, and a three-step guide on
+  first visit.
 
 ## Quick start
 
@@ -94,26 +96,32 @@ when the policy, frames or references change. Analyze and Table stay open.
 ## Settings
 
 Open `⚙ settings` in the bottom bar; close it with its button or `Esc`. Opening it pauses playback.
-Every choice applies at once and is remembered in `localStorage`. The app chosen for each page is
-remembered there too.
+A side menu (a row on narrow screens) holds Appearance, Simulation, System, About the app and About
+Me. Every choice applies at once and is remembered in `localStorage`. The app chosen for each page
+is remembered there too.
 
-| Setting           | Choices                                                                         |
-| ----------------- | ------------------------------------------------------------------------------- |
-| Theme             | Dark, Light (follows the system until you choose)                               |
-| Colours           | Tokyo Night (default), Catppuccin, Gruvbox, Nord, Rosé Pine; see below          |
-| Labels            | Apps+ID, Raw ID                                                                 |
-| Wallpaper         | Flat ridges (default), Page frames, The Great Wave off Kanagawa, Night Rain at Karasaki |
-| Distro            | Arch (default), Debian, Ubuntu, Fedora, Mint, NixOS, Random, Match my system    |
-| Explanation style | Plain English, Technical                                                        |
-| Playback speed    | 0.5×, 1×, 2×, 4×                                                                |
-| Default policy    | FIFO, LRU, LFU, MFU                                                             |
-| Guide             | Show again                                                                      |
-| Saved preferences | Reset (forgets every `hyprpage.*` key)                                          |
+| Page       | Setting           | Choices                                                                      |
+| ---------- | ----------------- | ---------------------------------------------------------------------------- |
+| Appearance | Theme             | Dark, Light (follows the system until you choose)                            |
+| Appearance | Colours           | Tokyo Night (default), Catppuccin, Gruvbox, Nord, Rosé Pine, Dracula, Everforest, Kanagawa, Solarized, One, Flexoki |
+| Appearance | Wallpaper         | Drawn: Flat ridges (default), Page frames, Tiled windows, Night sky, Contours. Pictures: The Great Wave off Kanagawa, Night Rain at Karasaki, Red Fuji, Evening Snow at Kanbara, Wheat Field with Cypresses, Heart of the Andes |
+| Appearance | Opening text      | Up to 24 characters; blank means `hyprpage`. "Replay" plays the opening      |
+| Simulation | Labels            | Apps+ID, Raw ID                                                              |
+| Simulation | Explanation style | Plain English, Technical                                                     |
+| Simulation | Playback speed    | 0.5×, 1×, 2×, 4×                                                             |
+| Simulation | Default policy    | FIFO, LRU, LFU, MFU                                                          |
+| System     | Distro            | Arch (default), Debian, Ubuntu, Fedora, Mint, NixOS, Random, Match my system |
+| System     | Guide             | Show again                                                                   |
+| System     | Saved preferences | Reset (forgets every `hyprpage.*` key)                                       |
 
-**Colours** apply to the window, the text, the controls, the dark theme's halo and the two drawn
-wallpapers; the photographs and the light theme's black halo stay as they are. Under the palettes,
+**Colours** apply to the window, the text, the controls, the dark theme's halo and the drawn
+wallpapers; the pictures and the light theme's black halo stay as they are. Under the palettes,
 primary, secondary, hit and miss each take one of eight accents. That fine-tuning is kept for each
 palette, in both themes. "reset colours" returns to Tokyo Night and forgets it.
+
+**Opening text** is what types after `❯` when the app opens, and stays as the window's title. It is
+shown as plain text and saved only in this browser. The opening takes about a second; a click or key
+finishes it. With reduce motion on there is no animation and no Replay button.
 
 **Distro** changes the Fastfetch logo. Random picks one of the six distros once per page load.
 Match my system can show Windows, macOS, Android, Ubuntu or Fedora when the browser says so, and
@@ -178,10 +186,10 @@ name is read only when you choose Match my system, and is never stored.
 | -------------------- | ------------------------------------------------------------- |
 | `engine/src/`        | Rust engine: policies, simulation, OPT, Belady scanner, EAT   |
 | `engine/tests/`      | Engine behaviour tests                                        |
-| `src/core/`          | State, actions, presets, apps, preferences, Predict, export    |
+| `src/core/`          | State, actions, presets, apps, catalogs, preferences, export  |
 | `src/views/`         | DOM rendering: the views, Fastfetch pane, settings and guide  |
 | `src/styles/`        | Colour tokens, base layout, window shell and one file per view |
-| `src/assets/`        | The two photographic wallpapers                               |
+| `src/assets/`        | Picture wallpapers and their thumbnails                       |
 | `src/main.ts`        | Startup, click and keyboard handling                          |
 | `tests/unit/`        | Node tests for the DOM-free TypeScript                        |
 | `tests/e2e/app.mjs`  | Browser checks through the Chrome DevTools Protocol           |

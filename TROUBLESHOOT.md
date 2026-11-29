@@ -28,8 +28,11 @@ Verified 2026-11-30 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | Key hints are missing from the tab bar                  | The window is narrower than 1100 px; button tooltips still name the keys.                             |
 | `c colours · s settings` missing from the key hints     | The window is narrower than 1280 px; the keys still work.                                             |
 | `c` or `s` does nothing                                 | Settings is open, a field or drop-down has focus, or Ctrl, Alt or Meta is held.                       |
+| The opening does not play                               | Reduce motion is on (system or browser setting). On a very slow connection the window is shown after 3 s without it. |
+| Opening text is cut short or missing                    | It is limited to 24 characters; a narrow screen adds an ellipsis. Blank means `hyprpage`.             |
+| A wallpaper thumbnail is blank                          | Pictures need both `src/assets/wallpapers/<id>.jpg` and `thumb/<id>.jpg`, plus `.thumb-<id>` in `src/styles/settings.css`. |
 | Colours went back to Tokyo Night                        | `localStorage['hyprpage.palette']` or `['hyprpage.tune']` was invalid or cleared.                     |
-| A photograph wallpaper keeps its colours                | Expected: only Flat ridges and Page frames follow the palette.                                        |
+| A picture wallpaper keeps its colours                   | Expected: only the five drawn wallpapers follow the palette.                                          |
 | A palette shade differs from the published theme        | Faint shades are darkened or lightened until text reads on every fill (`src/styles/`).                |
 | Solve time is missing                                   | Hidden at 700 px and narrower to keep the tab bar on one row.                                         |
 | A character renders in another font                     | Only the Latin and Greek woff2 files are declared; add the subset to `src/styles/fonts.css`.          |
