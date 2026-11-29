@@ -10,7 +10,7 @@
 ![WebAssembly](https://img.shields.io/badge/WebAssembly-wasm--pack-654ff0?logo=webassembly&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-no%20framework-3178c6?logo=typescript&logoColor=white)
 
-[github.com/Furina-star/hyprpage](https://github.com/Furina-star/hyprpage)
+[**Open the live app**](https://furina-star.github.io/hyprpage/) · [github.com/Furina-star/hyprpage](https://github.com/Furina-star/hyprpage)
 
 ![Simulate view](docs/images/simulate.png)
 
@@ -169,7 +169,7 @@ name is read only when you choose Match my system, and is never stored.
 | `src/main.ts`        | Startup, click and keyboard handling                          |
 | `tests/unit/`        | Node tests for the DOM-free TypeScript                        |
 | `tests/e2e/app.mjs`  | Browser checks through the Chrome DevTools Protocol           |
-| `docs/`              | [Architecture](docs/ARCHITECTURE.md), design spec and plan    |
+| `docs/`              | [Architecture](docs/ARCHITECTURE.md) and screenshots          |
 
 ## Testing
 

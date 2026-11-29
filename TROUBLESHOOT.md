@@ -32,3 +32,4 @@ Verified 2026-11-30 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | An app shows a plain box icon                           | Its page ID is outside the catalog; add apps to `src/core/presets.ts` and `src/core/icons.ts` together. |
 | Settings are not remembered                             | The browser blocks storage (private window or blocked site data).                                     |
 | Wallpaper or font missing after deploying `dist/`       | Copy all of `dist/`, including `dist/assets/`.                                                        |
+| Live site is old or missing                             | Check the latest `Pages` run (`gh run list`); the repo Pages source must be "GitHub Actions".          |
