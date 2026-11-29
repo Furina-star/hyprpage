@@ -51,10 +51,17 @@ a light block in `palettes.css`; the unit test checks completeness and contrast.
 
 `wallpapers.ts` lists the wallpapers and the credits for the pictures. A new picture needs an entry
 there, its id in `WallpaperId` (`types.ts`), a full image and a thumbnail in `src/assets/wallpapers/`,
-a rule in `shell.css` and `settings.css`, and a credit in `THIRD-PARTY.md` and the README. A drawn one
-needs an SVG in `index.html`, filled with the `wp-*` classes so it follows the palette.
+a rule in `shell.css` and `settings.css`, and a credit in `THIRD-PARTY.md` and the README.
 
-`title.ts` limits the opening text to 24 characters; it is only ever written with `textContent`.
+A drawn one needs its id in both places too, then:
+
+- an `<svg class="wp-<id>">` in `.wallpaper` (`index.html`) whose shapes sit in `<g id="art-<id>">`,
+  which the thumbnail reuses;
+- the `[data-wallpaper='<id>'] .wp-<id>` selector in `shell.css`, which makes it visible;
+- the `wp-*` fill classes, so it follows the palette.
+
+`title.ts` limits the opening text to 24 code points, cut between whole characters; it is only ever
+written with `textContent`.
 
 Predict mode is state, not a separate screen: `revealed` is the last step shown, and stepping cannot
 pass it until the next request has been answered.

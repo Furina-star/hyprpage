@@ -29,3 +29,10 @@ test('THIRD-PARTY.md and README credit every picture', () => {
     assert.ok(readme.includes(w.source!), `README ${w.id}`);
   }
 });
+
+// Typos and a wrong blanket licence claim in the README credits.
+test('README credits are well formed', () => {
+  assert.ok(!readme.includes('Inc..'), 'double period');
+  assert.ok(!readme.includes('(CC0 (The Met))'), 'nested brackets');
+  assert.ok(readme.includes('Colour palettes, MIT unless noted'), 'licence heading');
+});
