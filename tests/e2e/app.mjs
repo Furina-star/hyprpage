@@ -384,6 +384,17 @@ for (const v of ['simulate', 'analyze', 'table']) {
 await view('simulate');
 check('64 refs: timeline scrolls itself', await ev(`const t = document.getElementById('timeline'); t.scrollWidth > t.clientWidth`));
 
+// Follow-up checks; each block starts from a fresh load.
+await send('Emulation.clearDeviceMetricsOverride');
+const press = (sel) => ev(`const b = document.querySelector(${JSON.stringify(sel)}); b.focus(); b.click()`);
+const attr = (sel, a) => ev(`document.querySelector(${JSON.stringify(sel)}).getAttribute('${a}')`);
+const phone = (width, height) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
+
+// Space on a focused button presses it instead of starting playback.
+await reload();
+const stolen = await ev(`const b = document.querySelector('[data-action="predict"]'); b.focus(); !b.dispatchEvent(new KeyboardEvent('keydown', {key: ' ', bubbles: true, cancelable: true}))`);
+check('Space is left to the focused button', !stolen && (await text('#playBtn')) === '▶ Play');
+
 check('no console errors', errors.length === 0, errors.join(' | '));
 console.log(results.join('\n'));
 const failed = results.filter((r) => r.startsWith('FAIL')).length;

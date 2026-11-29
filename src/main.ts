@@ -185,8 +185,8 @@ function onKey(e: KeyboardEvent): void {
   const k = e.key;
   if (k >= '1' && k <= '4') setPolicy(POLICIES[Number(k) - 1]);
   else if (k === ' ') {
-    // In Predict mode Space keeps its native job: pressing the focused guess button.
-    if (state.predict) return;
+    // A focused button keeps its native Space, and Predict mode never plays.
+    if (state.predict || (t instanceof HTMLElement && t.matches('button, summary'))) return;
     e.preventDefault();
     togglePlay();
   } else if (k === 'ArrowLeft' || k === 'h') {
