@@ -413,6 +413,17 @@ for (let k = 0; k < 8; k++) await press('[data-action="guess"][data-v="hit"]');
 await sleep(200);
 check('a finished run leaves focus on Reset', (await focused()) === 'reset:', await focused());
 
+// At 64 requests the message is reachable and gives working advice.
+await reload();
+await phone(390, 664);
+await apply(Array.from({ length: 64 }, (_, i) => i % 8).join(' '));
+await ev(`const b = document.querySelector('#dock [data-v="1"]'); b.scrollIntoView(); b.click()`);
+await sleep(200);
+const full = await text('#refsError');
+check('64 error says what to do', full === 'refs: max 64 references. Use "edit refs" to shorten the list.', full);
+check('64 error scrolls into view', await ev(`const r = document.getElementById('refsError').getBoundingClientRect(); r.top >= 0 && r.bottom <= innerHeight`));
+await send('Emulation.clearDeviceMetricsOverride');
+
 check('no console errors', errors.length === 0, errors.join(' | '));
 console.log(results.join('\n'));
 const failed = results.filter((r) => r.startsWith('FAIL')).length;

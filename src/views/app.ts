@@ -48,7 +48,9 @@ function renderSetup(): void {
   }
   const error = $('refsError');
   error.hidden = !state.refsError;
-  error.textContent = state.refsError ? `refs: ${state.refsError}` : '';
+  // Written only on change, so a screen reader does not repeat the alert.
+  const message = state.refsError ? `refs: ${state.refsError}` : '';
+  if (error.textContent !== message) error.textContent = message;
   input.classList.toggle('bad', !!state.refsError);
 }
 

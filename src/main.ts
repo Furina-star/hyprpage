@@ -137,6 +137,8 @@ function onClick(e: MouseEvent): void {
       break;
     case 'dock':
       dockRef(Number(v));
+      // The message sits above the views, which can be off screen on a phone.
+      if (state.refsError) $('refsError').scrollIntoView({ block: 'nearest' });
       break;
     case 'explain':
       state.explain = v === 'tech' ? 'tech' : 'plain';

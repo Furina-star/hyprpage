@@ -19,3 +19,4 @@ Verified 2026-11-29 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | Guide never shows again                                 | Press `?`, or delete the `hyprpage.guideSeen` key from localStorage.                                  |
 | Scoreboard shows `NaN over OPT`                         | The wasm package is stale (`src/pkg` is not committed): `npm run wasm`, then `npm run build`.         |
 | `Space` does not play                                   | A button or summary has keyboard focus, so `Space` presses it.                                        |
+| The app dock stops adding requests                      | The list is at 64: use `edit refs` to shorten it.                                                     |

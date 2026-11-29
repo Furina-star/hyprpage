@@ -166,7 +166,7 @@ export function dockRef(page: number): void {
   // The dock jumps to the end of the run, which would give every answer away.
   if (state.predict) return;
   if (state.refs.length >= MAX_REFS) {
-    state.refsError = `max ${MAX_REFS} references, press Reset or edit the list`;
+    state.refsError = `max ${MAX_REFS} references. Use "edit refs" to shorten the list.`;
     changed();
     return;
   }
