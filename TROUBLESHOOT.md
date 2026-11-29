@@ -24,5 +24,6 @@ Verified 2026-11-30 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | Fastfetch pane is missing                               | The window is narrower than 1100 px (browser zoom counts too).                                        |
 | Keyboard shortcuts do nothing                           | The settings dialog is open: close it with `Close` or `Esc`.                                          |
 | "Match my system" shows Tux                             | Expected: most Linux browsers report only "Linux". Pick a distro in settings instead.                 |
+| `PageDown` or the arrows do not scroll                  | Focus is outside the content, such as on a tab bar button reached by keyboard: `Tab` into the page or click it. |
 | Settings are not remembered                             | The browser blocks storage (private window or blocked site data).                                     |
 | Wallpaper or font missing after deploying `dist/`       | Copy all of `dist/`, including `dist/assets/`.                                                        |

@@ -23,6 +23,9 @@ import { renderDock } from './views/simulate';
 // Text currently in the references field.
 const refsText = () => $<HTMLInputElement>('refs').value;
 
+// The content scrolls inside the window, so it holds focus for PageDown and the arrow keys.
+const focusContent = () => document.querySelector<HTMLElement>('.app')!.focus({ preventScroll: true });
+
 // Set the theme and remember the choice.
 function setTheme(theme: Theme): void {
   state.theme = theme;
@@ -88,7 +91,11 @@ function onClick(e: MouseEvent): void {
   if (!btn) return;
   // Mouse clicks drop focus so Space keeps meaning play/pause instead of re-clicking.
   // Inside the dialog there are no shortcuts, and focus must stay put.
-  if (e.detail > 0 && !btn.closest('dialog')) btn.blur();
+  // The tab bar sits outside the content, so a click there hands focus back to it.
+  if (e.detail > 0 && !btn.closest('dialog')) {
+    btn.blur();
+    if (btn.closest('.tabbar')) focusContent();
+  }
   const v = btn.dataset.v ?? '';
   switch (btn.dataset.action) {
     case 'view':
@@ -276,6 +283,7 @@ async function main(): Promise<void> {
   onChange(render);
   bind();
   loadPreset('class');
+  focusContent();
   initGuide();
 }
 

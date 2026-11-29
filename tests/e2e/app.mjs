@@ -691,6 +691,37 @@ await shot('phone-about');
 await maybeClick('[data-action="settings-close"]');
 await send('Emulation.clearDeviceMetricsOverride');
 
+// The content scrolls inside the window, so the scroll keys have to reach it.
+const pageDown = async () => {
+  for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: 'PageDown', code: 'PageDown', windowsVirtualKeyCode: 34 });
+  await sleep(500);
+};
+// A real pointer click, which the app tells apart from a keyboard one.
+const mouse = async (sel) => {
+  const [x, y] = await ev(`const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); [r.x + r.width / 2, r.y + r.height / 2]`);
+  for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+  await sleep(200);
+};
+const scrolled = () => ev(`const a = document.querySelector('.app'); a.scrollTop`);
+const toTop = () => ev(`document.querySelector('.app').scrollTop = 0`);
+await screen(1366, 500);
+await reload();
+await pageDown();
+check('PageDown scrolls on load', (await scrolled()) > 0);
+check('no focus ring on the content', (await ev(`getComputedStyle(document.querySelector('.app')).outlineStyle`)) === 'none');
+await mouse('.tabbar [data-v="analyze"]');
+await toTop();
+await pageDown();
+check('PageDown scrolls after a mouse view switch', (await scrolled()) > 0);
+await mouse('.tabbar [data-action="settings"]');
+await escape();
+await toTop();
+await pageDown();
+check('PageDown scrolls after closing Settings', (await scrolled()) > 0);
+await press('.tabbar [data-v="table"]');
+check('keyboard view switch keeps focus on the tab', await ev(`document.activeElement.dataset.v === 'table'`));
+await send('Emulation.clearDeviceMetricsOverride');
+
 // The font ships with the app, so nothing is fetched from another host.
 check('bundled font loads', await ev(`document.fonts.load('13px "JetBrains Mono"').then(() => document.fonts.ready).then(() => [...document.fonts].some(f => f.family.replace(/"/g, '') === 'JetBrains Mono' && f.status === 'loaded'))`));
 // `chrome-extension:` is the browser's own built-in script, not the page.

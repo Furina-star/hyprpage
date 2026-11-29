@@ -170,6 +170,11 @@
   padding: 16px 20px 24px;
 }
 
+/* Focused only so the scroll keys work, which needs no ring. */
+.app:focus-visible {
+  outline: none;
+}
+
 .tabbar {
   display: flex;
   align-items: center;
