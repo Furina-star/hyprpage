@@ -48,7 +48,7 @@ pass it until the next request has been answered.
   from a prefix array built by `solve()`.
 - Lists that grow with the input (timeline, trace tables) are rebuilt only when their key changes
   (`state.version`, policy, labels and so on). A step only toggles classes.
-- Hidden views are not rendered.
+- Hidden views are not rendered. Analyze also skips its redraw while its inputs are unchanged.
 - One delegated click listener serves every control.
 - Playback is a `setTimeout` chain, so nothing runs while paused.
 - No framework and no runtime dependency.

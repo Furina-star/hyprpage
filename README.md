@@ -24,8 +24,13 @@ rustup target add wasm32-unknown-unknown
 cargo install wasm-pack --locked   # lands in ~/.cargo/bin
 npm install
 npm run wasm                       # builds src/pkg from engine/
-npm run dev                        # Vite dev server
-npm run build && npm run preview   # production bundle in dist/
+npm run dev                        # Vite dev server with live reload
+```
+
+For a production bundle in `dist/`, served locally:
+
+```bash
+npm run build && npm run preview
 ```
 
 `vite.config.ts` uses `base: './'`, so `dist/` deploys to GitHub Pages as it is.
@@ -58,14 +63,14 @@ when the policy, frames or references change. Analyze and Table stay open.
 
 ## Keys
 
-| Key               | Action                          |
-| ----------------- | ------------------------------- |
-| `1` to `4`        | FIFO, LRU, LFU, MFU             |
-| `Space`           | play / pause (not in Predict)   |
-| `←` `→` or `h` `l` | previous / next step            |
-| `r`               | reset                           |
-| `t`               | dark / light theme              |
-| `Esc`             | close the guide or leave a field |
+| Key                | Action                                                     |
+| ------------------ | ---------------------------------------------------------- |
+| `1` to `4`         | FIFO, LRU, LFU, MFU                                        |
+| `Space`            | play / pause (not in Predict), or press the focused button |
+| `←` `→` or `h` `l` | previous / next step                                       |
+| `r`                | reset                                                      |
+| `t`                | dark / light theme                                         |
+| `Esc`              | close the guide or leave a field                           |
 
 ## Policy rules
 
