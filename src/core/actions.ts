@@ -43,6 +43,7 @@ function newRun(): void {
   if (state.predict) state.cursor = 0;
 }
 
+// Start or pause playback; replays from the start at the end.
 export function togglePlay(): void {
   if (state.predict) return;
   if (state.playing) stop();
@@ -62,17 +63,20 @@ export function go(cursor: number): void {
   changed();
 }
 
+// Back to step 0 with a fresh quiz.
 export function reset(): void {
   stop();
   clearPredict();
   go(0);
 }
 
+// Switch Predict mode on or off.
 export function togglePredict(): void {
   stop();
   state.predict = !state.predict;
   state.pendingMiss = false;
-  if (state.predict) state.revealed = state.cursor;
+  // Answered steps stay answered, so a verdict always belongs to the guess just made.
+  if (state.predict) state.revealed = Math.max(state.cursor, ...state.score.keys());
   changed();
 }
 
@@ -101,10 +105,12 @@ export function guess(hit: boolean): void {
   answer({ hit, victimSlot: null });
 }
 
+// Answer a pending miss with the chosen frame.
 export function pickVictim(slot: number): void {
   if (canGuess() && state.pendingMiss) answer({ hit: false, victimSlot: slot });
 }
 
+// Select a policy; all runs are already solved.
 export function setPolicy(p: PolicyId): void {
   if (p === state.policy) return;
   state.policy = p;
@@ -112,6 +118,7 @@ export function setPolicy(p: PolicyId): void {
   changed();
 }
 
+// Change the frame count within limits and solve again.
 export function setFrames(f: number): void {
   const next = Math.max(MIN_FRAMES, Math.min(MAX_FRAMES, f));
   if (next === state.frames) return;
@@ -121,6 +128,7 @@ export function setFrames(f: number): void {
   changed();
 }
 
+// Load a workload preset and restart.
 export function loadPreset(id: string): void {
   const p = PRESETS.find((x) => x.id === id);
   if (!p) return;

@@ -98,14 +98,17 @@ function renderPredict(sim: Simulation): void {
   const on = state.predict;
   const page = sim.reference[state.cursor];
   const asking = on && state.cursor === state.revealed && page !== undefined;
+  const done = on && page === undefined;
   for (const id of ['nextUp', 'queue', 'dockRow', 'playBtn', 'speedField', 'playKey']) $(id).hidden = on;
-  document.querySelector<HTMLElement>('.playback [data-action="next"]')!.hidden = asking;
+  document.querySelector<HTMLElement>('.playback [data-action="next"]')!.hidden = asking || done;
   $('guessBtns').hidden = !asking;
   document.querySelector('[data-action="guess"][data-v="miss"]')!.classList.toggle('on', state.pendingMiss);
 
   const prompt = $('predictPrompt');
-  prompt.hidden = !asking;
-  if (asking) {
+  prompt.hidden = !asking && !done;
+  if (done) {
+    prompt.textContent = `Run complete. Score ${scoreText(state.score)}. Press Reset to try again.`;
+  } else if (asking) {
     const name = state.labels === 'apps' ? `${appName(page)} (${page})` : `page ${page}`;
     prompt.textContent = state.pendingMiss
       ? 'Which frame will be evicted? Pick its card.'
@@ -173,6 +176,7 @@ function renderCounts(): void {
   $('liveAll').textContent = POLICIES.map((p) => `${upper(p)} ${k - state.hitPrefix![p][k]}M`).join(' · ');
 }
 
+// Draw the whole Simulate view for the current cursor.
 export function renderSimulate(): void {
   const sim = currentSim();
   const st = currentStep();

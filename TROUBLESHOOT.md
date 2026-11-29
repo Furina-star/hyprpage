@@ -15,5 +15,6 @@ Verified 2026-11-29 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | E2E                                                     | `npm run build && npm run preview -- --port 4173 --strictPort`, then `npm run e2e` (`tests/e2e/app.mjs`, headless Brave, CDP port 9333). |
 | E2E: `Cannot read properties of null`                   | Preview is serving an old `dist/`; run `npm run build` again.                                         |
 | Next / Play / dock missing                              | Predict mode is on: answer with Hit or Miss, or switch `Predict` off.                                 |
+| Predict: no Next or Hit/Miss at the last step          | The quiz is finished: press Reset to try again.                                                       |
 | Guide never shows again                                 | Press `?`, or delete the `hyprpage.guideSeen` key from localStorage.                                  |
 | Scoreboard shows `NaN over OPT`                         | The wasm package is stale (`src/pkg` is not committed): `npm run wasm`, then `npm run build`.         |

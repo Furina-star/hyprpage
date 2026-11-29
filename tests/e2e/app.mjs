@@ -249,6 +249,28 @@ await apply('7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3');
 check('refs change drops the pending victim and score', pendingR === 3 && (await picks()) === 0 && (await score_()) === 'score 0 / 0', `${pendingR} ${await score_()}`);
 await maybeClick('[data-action="predict"]');
 check('predict off restores controls', (await visible('#dock')) && (await visible('#nextUp')) && (await visible('[data-action="next"]')) && !(await visible('#predictScore')));
+
+// Turning Predict off and on must not ask an answered step again.
+await click('[data-action="reset"]');
+await maybeClick('[data-action="predict"]');
+await guess('hit');
+await click('[data-action="prev"]');
+await maybeClick('[data-action="predict"]');
+await maybeClick('[data-action="predict"]');
+check('predict re-enable keeps answered steps answered', !(await visible('#guessBtns')) && (await visible('[data-action="next"]')));
+
+// A finished quiz says so instead of leaving a dead Next button.
+await maybeClick('[data-action="next"]');
+for (let k = 0; k < 11; k++) {
+  await guess('miss');
+  await maybeClick('[data-action="victim"][data-v="0"]');
+}
+const done = await text('#predictPrompt');
+check('predict end says run complete', (await visible('#predictPrompt')) && done.startsWith('Run complete. Score ') && done.includes('/ 12. Press Reset'), done);
+check('predict end hides Next', !(await visible('[data-action="next"]')) && !(await visible('#guessBtns')));
+await shot('predict-complete');
+await click('[data-action="reset"]');
+await maybeClick('[data-action="predict"]');
 await click('#tabs .tab:nth-child(3)');
 await click('#timeline [data-step="4"]');
 
