@@ -548,6 +548,14 @@ for (const theme of ['dark', 'light']) {
   await key('t');
 }
 
+// A short window makes the content scroll, with the app's own 10px scrollbar.
+await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 500, deviceScaleFactor: 1, mobile: false });
+await sleep(300);
+const gutter = await ev(`const a = document.querySelector('.app'); [a.scrollHeight > a.clientHeight, a.offsetWidth - a.clientWidth, getComputedStyle(a).scrollbarWidth]`);
+check('content scrollbar is the styled 10px bar', gutter.join() === 'true,10,auto', gutter.join());
+await shot('scrollbar');
+await send('Emulation.clearDeviceMetricsOverride');
+
 // Fastfetch pane: shown on wide screens and counting only the steps taken.
 const paneWidth = () => ev(`document.getElementById('pane')?.getBoundingClientRect().width ?? -1`);
 const paneText = () => ev(`document.getElementById('pane')?.textContent ?? ''`);

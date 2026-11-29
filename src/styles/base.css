@@ -20,6 +20,37 @@ body {
   font-variant-ligatures: none;
 }
 
+/* Slim square thumb on a clear track, blue under the pointer. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* The clear border only insets the thumb from the track edges. */
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  background-color: var(--thumb);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--blue);
+}
+
+/* Browsers without those pseudo-elements get the standard properties. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--thumb) transparent;
+  }
+}
+
 header,
 main {
   max-width: 1080px;

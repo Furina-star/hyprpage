@@ -64,4 +64,5 @@
   --tint-loaded: color-mix(in srgb, var(--cyan) 14%, var(--bg));
   --tint-next: color-mix(in srgb, var(--orange) 13%, var(--bg));
   --tint-on: color-mix(in srgb, var(--blue) 18%, var(--bg));
+  --thumb: color-mix(in srgb, var(--fg) 24%, transparent);
 }
