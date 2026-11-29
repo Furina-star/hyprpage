@@ -785,6 +785,8 @@ await phone(360, 700);
 await sleep(200);
 const row = await ev(`const m = document.querySelector('.dlg-menu')?.getBoundingClientRect(); const b = document.querySelector('.dlg-body'); [!!m && m.bottom <= b.getBoundingClientRect().top + 1, b.scrollWidth <= b.clientWidth]`);
 check('phone menu is a row above the page', row[0] && row[1] && (await noOverflow()), JSON.stringify(row));
+const menuCut = await ev(`const m = document.querySelector('.dlg-menu'); const box = m.getBoundingClientRect(); [...m.children].filter((b) => { const r = b.getBoundingClientRect(); return r.left < box.left || r.right > box.right || r.bottom > box.bottom; }).map((b) => b.textContent).join()`);
+check('phone menu shows every page', menuCut === '', menuCut);
 await shot('phone-settings');
 await send('Emulation.clearDeviceMetricsOverride');
 

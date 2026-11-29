@@ -64,6 +64,7 @@
   .dlg-menu {
     flex: none;
     flex-direction: row;
+    flex-wrap: wrap;
     padding-top: 4px;
   }
 }
