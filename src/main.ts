@@ -1,5 +1,6 @@
 // hyprpage entry: loads the WASM engine, restores preferences and wires clicks and keys.
 
+import { version } from '../package.json';
 import './styles/index.css';
 import init, { default_policy } from './pkg/hyprpage_engine.js';
 import { applyRefs, dockRef, go, guess, loadPreset, onChange, pickVictim, reset, setFrames, setPolicy, stop, togglePlay, togglePredict } from './core/actions';
@@ -268,6 +269,7 @@ async function main(): Promise<void> {
   $('preset').innerHTML =
     PRESETS.map((p) => `<option value="${p.id}">${p.label}</option>`).join('') + '<option value="custom" disabled>Custom</option>';
   renderDock();
+  $('appVersion').textContent = version;
   onChange(render);
   bind();
   loadPreset('class');

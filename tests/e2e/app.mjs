@@ -652,6 +652,33 @@ check('opening pauses playback', (await dialogOpen()) && (await text('#playBtn')
 await escape();
 await send('Emulation.clearDeviceMetricsOverride');
 
+// About pages: static text and safe external links.
+const panel = (id) => ev(`[document.getElementById('${id}').textContent.replace(/\\s+/g, ' '), [...document.querySelectorAll('#${id} a')].map(a => a.href)]`);
+const REPO = 'https://github.com/Furina-star/hyprpage';
+await reload();
+await openDialog();
+await click('[data-action="settings-tab"][data-v="app"]');
+const [aboutText, aboutLinks] = await panel('tab-app');
+const aboutMissing = ['FIFO', 'OPT', 'Rust', 'WebAssembly', '(1 - p) * ma + p * t_pf', 'MIT', '0.3.0', 'trademarks', 'nothing is sent'].filter((w) => !aboutText.includes(w));
+check('about app', aboutMissing.length === 0 && aboutLinks.includes(REPO), `missing ${aboutMissing.join()} ${aboutLinks.join()}`);
+check('about tab is the selected one', (await ev(`[...document.querySelectorAll('dialog [role="tab"]')].map(t => t.getAttribute('aria-selected')).join()`)) === 'false,true,false');
+await shot('about-app');
+await click('[data-action="settings-tab"][data-v="me"]');
+const [meText, meLinks] = await panel('tab-me');
+const meMissing = ['MB', 'Michael Bello', '@Furina-star', 'I like Furina very much.', 'I built hyprpage to make page replacement something you can watch and test yourself.'].filter((w) => !meText.includes(w));
+check('about me', meMissing.length === 0 && meLinks.includes('https://github.com/Furina-star') && meLinks.includes(REPO), `missing ${meMissing.join()} ${meLinks.join()}`);
+await shot('about-me');
+const unsafe = await ev(`const all = [...document.querySelectorAll('dialog a[href^="http"]')]; all.length ? all.filter(a => a.target !== '_blank' || !a.rel.includes('noopener')).map(a => a.href) : ['no links']`);
+check('external links are safe', unsafe.length === 0, unsafe.join(' '));
+await phone(420, 700);
+await click('[data-action="settings-tab"][data-v="app"]');
+await sleep(200);
+const small = await ev(`const body = document.querySelector('.dlg-body'); const c = document.querySelector('[data-action="settings-close"]')?.getBoundingClientRect(); [!!body && body.scrollHeight > body.clientHeight && body.scrollWidth <= body.clientWidth, !!c && c.width > 0 && c.right <= innerWidth && c.bottom <= innerHeight]`);
+check('phone dialog scrolls', small[0] && small[1] && (await noOverflow()), JSON.stringify(small));
+await shot('phone-about');
+await maybeClick('[data-action="settings-close"]');
+await send('Emulation.clearDeviceMetricsOverride');
+
 check('no console errors', errors.length === 0, errors.join(' | '));
 console.log(results.join('\n'));
 const failed = results.filter((r) => r.startsWith('FAIL')).length;

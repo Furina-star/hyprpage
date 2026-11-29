@@ -50,6 +50,7 @@ export function showTab(id: string): void {
     tab.setAttribute('aria-selected', String(on));
     $(`tab-${tab.dataset.v}`).hidden = !on;
   }
+  dialog().querySelector('.dlg-body')!.scrollTop = 0;
 }
 
 // Open on the Settings tab; playback would otherwise run on behind the dialog.

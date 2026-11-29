@@ -1,4 +1,4 @@
-/* The settings dialog: tab row on top, one preference per line. */
+/* The settings dialog: tab row on top, one preference per line, then the two About pages. */
 
 .prefs-dialog {
   width: min(560px, calc(100vw - 24px));
@@ -48,4 +48,77 @@
 
 .setting select {
   max-width: 100%;
+}
+
+/* About pages: headed sections of plain text, no tables, so they wrap on phones. */
+#tab-app h3 {
+  margin: 14px 0 4px;
+  color: var(--blue);
+}
+
+#tab-app h3:first-child {
+  margin-top: 0;
+}
+
+.dlg-body ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.dlg-body ul + p {
+  margin-top: 8px;
+}
+
+.dlg-body dl {
+  margin: 0;
+}
+
+.dlg-body dt {
+  font-weight: 700;
+}
+
+.dlg-body dd {
+  margin: 0 0 4px 14px;
+}
+
+.dlg-body code {
+  font: inherit;
+  color: var(--cyan);
+  overflow-wrap: anywhere;
+}
+
+.dlg-body a {
+  color: var(--blue);
+}
+
+#tab-app > p:last-child {
+  margin-top: 14px;
+}
+
+#tab-me {
+  text-align: center;
+}
+
+#tab-me p {
+  margin-top: 8px;
+}
+
+.monogram {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: 12px auto;
+  border-radius: 50%;
+  background: var(--blue);
+  color: var(--on-accent);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.me-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
 }
