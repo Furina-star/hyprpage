@@ -12,6 +12,8 @@ export interface AppState {
   refsError: string | null;
   sims: Record<PolicyId, Simulation> | null;
   hitPrefix: Record<PolicyId, Uint16Array> | null;
+  // Misses of the theoretical optimal policy on the same input.
+  optimalMisses: number;
   solveMs: number;
   cursor: number;
   playing: boolean;
@@ -42,6 +44,7 @@ export const state: AppState = {
   refsError: null,
   sims: null,
   hitPrefix: null,
+  optimalMisses: 0,
   solveMs: 0,
   cursor: 0,
   playing: false,
@@ -79,6 +82,7 @@ export function solve(): void {
   }
   state.sims = sims;
   state.hitPrefix = prefix;
+  state.optimalMisses = out.optimal_misses;
   state.solveMs = out.solve_ms;
   state.cursor = Math.min(state.cursor, state.refs.length);
   state.version++;

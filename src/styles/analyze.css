@@ -75,7 +75,7 @@
 
 .score .srow {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) 76px 76px;
+  grid-template-columns: 48px minmax(0, 1fr) 76px 96px 76px;
   gap: 8px;
   align-items: center;
   text-align: left;
@@ -105,8 +105,21 @@
   color: var(--green);
 }
 
-.sbest {
+.sbest,
+.sover {
   font-size: 11px;
+}
+
+.sover {
+  color: var(--muted);
+}
+
+.orow {
+  padding: 4px 10px;
+  margin-top: 4px;
+  background: var(--control);
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .eat-inputs {
@@ -163,7 +176,7 @@
   }
 
   .score .srow {
-    grid-template-columns: 44px minmax(0, 1fr) 76px;
+    grid-template-columns: 44px minmax(0, 1fr) 68px 82px;
   }
 
   .sbest {

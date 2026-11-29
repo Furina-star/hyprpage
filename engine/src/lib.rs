@@ -46,7 +46,12 @@ pub fn compare_all(frames: usize, refs: &[u32]) -> Result<JsValue, JsValue> {
     let t0 = perf_now();
     let results = run_all(frames, refs);
     let solve_ms = perf_now() - t0;
-    to_js(&CompareAll { results, solve_ms })
+    let optimal_misses = optimal_faults(frames, refs);
+    to_js(&CompareAll {
+        results,
+        optimal_misses,
+        solve_ms,
+    })
 }
 
 #[wasm_bindgen]

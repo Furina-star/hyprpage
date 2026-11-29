@@ -143,6 +143,14 @@ check('only analyze visible', (await ev(`document.querySelector('[id^="view-"]:n
 check('analyze scope label', (await text('#analyzeScope')) === 'final, after all 12 requests', await text('#analyzeScope'));
 const totals = [await text('#kHits'), await text('#kMiss')];
 check('analyze final totals', totals.join() === '2,10', totals.join());
+
+// OPT is a baseline row: shown, compared against, never selectable.
+const opt = await ev(`document.querySelector('#score .orow')?.textContent ?? 'no .orow'`);
+check('opt baseline row', opt === 'OPT 7M/5H · theoretical best', opt);
+const over = await ev(`[...document.querySelectorAll('#score .srow')].map(r => r.querySelector('.sover')?.textContent ?? '?').join(', ')`);
+check('extra misses over OPT', over === '+3 over OPT, +2 over OPT, +1 over OPT, +3 over OPT', over);
+await ev(`document.querySelector('#score .orow')?.click()`);
+check('opt cannot be selected', (await ev(`!!document.querySelector('#score .orow:not(button):not([data-action])')`)) && (await text('#tabs .tab.active')) === '1:FIFO*');
 const score = await ev(`[...document.querySelectorAll('.srow')].map(r => r.querySelector('.sname').textContent + ' ' + r.querySelector('.scount').textContent)`);
 check('class-notes totals', JSON.stringify(score) === JSON.stringify(['FIFO* 10M/2H', 'LRU 9M/3H', 'LFU 8M/4H', 'MFU 10M/2H']), JSON.stringify(score));
 

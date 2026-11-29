@@ -46,12 +46,13 @@ function renderBelady(): void {
       .join('');
 }
 
-// Final faults per policy on the same references and frames.
+// Final faults per policy on the same references and frames, against the optimal baseline.
 function renderScore(): void {
   const sims = state.sims!;
   const n = sims.fifo.reference.length || 1;
   const best = Math.min(...POLICIES.map((p) => sims[p].misses));
-  $('score').innerHTML = POLICIES.map((p) => {
+  const opt = state.optimalMisses;
+  const rows = POLICIES.map((p) => {
     const s = sims[p];
     const cls = `${p === state.policy ? ' active' : ''}${s.misses === best ? ' best' : ''}`;
     return (
@@ -59,9 +60,13 @@ function renderScore(): void {
       `<span class="sname">${upper(p)}${p === state.defaultPolicy ? '*' : ''}</span>` +
       `<span class="blk">${bar(s.misses / n, 20)}</span>` +
       `<span class="scount">${s.misses}M/${s.hits}H</span>` +
+      `<span class="sover">+${s.misses - opt} over OPT</span>` +
       `<span class="sbest">${s.misses === best ? '◆ lowest' : ''}</span></button>`
     );
   }).join('');
+  // A plain line, not a button: OPT needs the future, so it cannot be run as a policy.
+  const hits = sims.fifo.reference.length - opt;
+  $('score').innerHTML = `${rows}<div class="orow">OPT ${opt}M/${hits}H · theoretical best</div>`;
 }
 
 export function renderAnalyze(): void {

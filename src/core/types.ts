@@ -43,6 +43,7 @@ export interface Simulation {
 
 export interface CompareAll {
   results: Simulation[];
+  optimal_misses: number;
   solve_ms: number;
 }
 

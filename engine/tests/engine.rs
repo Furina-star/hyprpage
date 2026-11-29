@@ -125,3 +125,20 @@ fn empty_and_parse() {
     assert_eq!(Policy::parse("opt"), None);
     assert_eq!(default_policy(), "fifo");
 }
+
+#[test]
+fn optimal_baseline() {
+    assert_eq!(optimal_faults(3, &CLASS), 7);
+    assert_eq!(optimal_faults(3, &BELADY), 7);
+    assert_eq!(optimal_faults(4, &BELADY), 6);
+    assert_eq!(optimal_faults(3, &[]), 0);
+}
+
+#[test]
+fn optimal_never_worse() {
+    for f in 1..=8 {
+        for s in run_all(f, &CLASS) {
+            assert!(optimal_faults(f, &CLASS) <= s.misses);
+        }
+    }
+}

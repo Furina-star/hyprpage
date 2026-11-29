@@ -1,4 +1,4 @@
-//! Whole-string analysis: Belady anomaly sweep and effective access time formulas.
+//! Whole-string analysis: optimal baseline, Belady anomaly sweep and access time formulas.
 
 use serde::Serialize;
 use std::collections::VecDeque;
@@ -41,6 +41,33 @@ pub fn fifo_faults(frame_count: usize, refs: &[u32]) -> u32 {
             q.pop_front();
         }
         q.push_back(p);
+    }
+    faults
+}
+
+// Belady's optimal policy (needs the future, so it is only a yardstick): evict the page
+// whose next use is farthest; among pages never used again, the oldest loaded leaves.
+pub fn optimal_faults(frame_count: usize, refs: &[u32]) -> u32 {
+    let fc = frame_count.max(1);
+    // Resident pages in load order, oldest first.
+    let mut resident: Vec<u32> = Vec::with_capacity(fc);
+    let mut faults = 0;
+    for (i, &p) in refs.iter().enumerate() {
+        if resident.contains(&p) {
+            continue;
+        }
+        faults += 1;
+        if resident.len() == fc {
+            let rest = &refs[i + 1..];
+            let next_use = |page: u32| rest.iter().position(|&r| r == page).unwrap_or(usize::MAX);
+            // Reversed so that `max_by_key`, which keeps the last maximum, picks the oldest.
+            let out = (0..fc)
+                .rev()
+                .max_by_key(|&k| next_use(resident[k]))
+                .expect("full frames have a victim");
+            resident.remove(out);
+        }
+        resident.push(p);
     }
     faults
 }

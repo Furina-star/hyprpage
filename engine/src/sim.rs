@@ -43,6 +43,7 @@ pub struct Simulation {
 #[derive(Clone, Debug, Serialize)]
 pub struct CompareAll {
     pub results: Vec<Simulation>,
+    pub optimal_misses: u32,
     pub solve_ms: f64,
 }
 

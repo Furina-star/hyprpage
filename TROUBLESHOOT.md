@@ -16,3 +16,4 @@ Verified 2026-11-29 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | E2E: `Cannot read properties of null`                   | Preview is serving an old `dist/`; run `npm run build` again.                                         |
 | Next / Play / dock missing                              | Predict mode is on: answer with Hit or Miss, or switch `Predict` off.                                 |
 | Guide never shows again                                 | Press `?`, or delete the `hyprpage.guideSeen` key from localStorage.                                  |
+| Scoreboard shows `NaN over OPT`                         | The wasm package is stale (`src/pkg` is not committed): `npm run wasm`, then `npm run build`.         |
