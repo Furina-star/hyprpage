@@ -59,6 +59,13 @@ test('opening text is trimmed, bounded and plain', () => {
   assert.equal(Array.from(cleanTitle('😀'.repeat(100))).length, 24);
 });
 
+// The 24 limit cuts between whole characters, never inside an emoji sequence.
+test('opening text never splits an emoji sequence', () => {
+  const family = '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}\u200D\u{1F466}';
+  assert.equal(cleanTitle(family.repeat(5)), family.repeat(3));
+  assert.equal(cleanTitle('x'.repeat(23) + 'e\u0301'), 'x'.repeat(23));
+});
+
 // Every catalog id is accepted, and each picture names its artist, licence and file page.
 test('every wallpaper id loads, and pictures are fully credited', () => {
   for (const w of CATALOG) assert.equal(loadPrefs(from({ 'hyprpage.wallpaper': w.id }), env).wallpaper, w.id);

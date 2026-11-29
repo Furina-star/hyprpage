@@ -1130,6 +1130,16 @@ await click('[data-action="settings"]');
 const snapping = await ev(`['body', '.prefs-dialog', '.dlg-head', '.dlg-menu', '.wallpaper rect'].filter((s) => !(parseFloat(getComputedStyle(document.querySelector(s)).transitionDuration) > 0)).join()`);
 check('colour changes blend everywhere', snapping === '', snapping);
 
+// Typed as a visitor types it: the limit counts characters, and a full field keeps the caret in place.
+const field = () => ev(`const i = document.getElementById('titleInput'); [Array.from(i.value).length, i.value.slice(0, 2), i.selectionStart]`);
+await ev(`const i = document.getElementById('titleInput'); i.value = ''; i.focus()`);
+await send('Input.insertText', { text: '\u{1F600}'.repeat(30) });
+check('opening text takes 24 emoji', (await field())[0] === 24 && (await ev(`Array.from(document.getElementById('titleText').textContent).length`)) === 24, JSON.stringify(await field()));
+await ev(`document.getElementById('titleInput').setSelectionRange(0, 0)`);
+await send('Input.insertText', { text: 'X' });
+const atLimit = await field();
+check('typing into a full field keeps the caret', atLimit[0] === 24 && atLimit[1].startsWith('X') && atLimit[2] === 1, JSON.stringify(atLimit));
+
 await click('[data-action="settings-close"]');
 await send('Emulation.clearDeviceMetricsOverride');
 await send('Network.setBlockedURLs', { urls: ['*.wasm'] });

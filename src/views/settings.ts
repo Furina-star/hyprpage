@@ -6,7 +6,7 @@ import { DISTROS, SPEEDS, WALLPAPERS } from '../core/prefs';
 import { isPolicy } from '../core/presets';
 import { state } from '../core/state';
 import { KEY, writeStore } from '../core/storage';
-import { cleanTitle } from '../core/title';
+import { cleanTitle, fitTitle, TITLE_MAX } from '../core/title';
 import type { DistroChoice, WallpaperId } from '../core/types';
 import { CATALOG } from '../core/wallpapers';
 import { $, markOn, pressed } from './dom';
@@ -79,6 +79,14 @@ function onTabKey(e: KeyboardEvent): void {
   next.focus();
 }
 
+// Keep the field within the limit, which `maxlength` cannot count in characters; the caret stays put.
+function limitTitle(field: HTMLInputElement): void {
+  if (Array.from(field.value).length <= TITLE_MAX) return;
+  const at = field.selectionStart ?? field.value.length;
+  field.value = fitTitle(field.value.trimStart());
+  field.setSelectionRange(at, at);
+}
+
 // Apply and remember a drop-down choice or typed title, then ask for a redraw.
 export function bindSettings(redraw: () => void): void {
   dialog().querySelector<HTMLElement>('[role="tablist"]')!.addEventListener('keydown', onTabKey);
@@ -89,8 +97,12 @@ export function bindSettings(redraw: () => void): void {
       writeStore(s.key, value);
       redraw();
     });
+  // Text still being composed by an input method is left alone until it is finished.
+  $('titleInput').addEventListener('compositionend', (e) => limitTitle(e.target as HTMLInputElement));
   $('titleInput').addEventListener('input', (e) => {
-    state.title = cleanTitle((e.target as HTMLInputElement).value);
+    const field = e.target as HTMLInputElement;
+    if (!(e as InputEvent).isComposing) limitTitle(field);
+    state.title = cleanTitle(field.value);
     writeStore(KEY.title, state.title);
     redraw();
   });

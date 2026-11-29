@@ -1,9 +1,22 @@
 // The visitor's own title text: how typed or stored text is cleaned; no DOM access.
 
 export const TITLE_MAX = 24;
+const characters = new Intl.Segmenter();
 
-// Plain text of at most TITLE_MAX code points; an empty result means the default title.
+// The longest start of whole characters within the limit, counted in code points, so emoji
+// sequences and accents are never split.
+export function fitTitle(raw: string): string {
+  let out = '';
+  let left = TITLE_MAX;
+  for (const { segment } of characters.segment(raw)) {
+    left -= Array.from(segment).length;
+    if (left < 0) break;
+    out += segment;
+  }
+  return out;
+}
+
+// Stored or typed text as the title shows it: no control characters or outer spaces, within the limit.
 export function cleanTitle(raw: string | null): string {
-  const text = (raw ?? '').replace(/\p{Cc}/gu, '').trim();
-  return Array.from(text).slice(0, TITLE_MAX).join('').trim();
+  return fitTitle((raw ?? '').replace(/\p{Cc}/gu, '').trim()).trim();
 }
