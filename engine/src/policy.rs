@@ -29,6 +29,7 @@ impl Policy {
         }
     }
 
+    // Lower-case ID used by the UI.
     pub fn name(self) -> &'static str {
         match self {
             Policy::Fifo => "fifo",

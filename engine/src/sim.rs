@@ -57,6 +57,7 @@ fn freq_ties(frames: &[Option<FrameSlot>], victim: &FrameSlot) -> Vec<u32> {
         .collect()
 }
 
+// Page list with a prefix on each, for explanation text.
 fn join_pages(pages: &[u32], prefix: &str, sep: &str) -> String {
     pages
         .iter()

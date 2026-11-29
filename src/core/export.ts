@@ -3,6 +3,7 @@
 import { pageLabel, upper } from './presets';
 import type { FrameSlot, Labels, PolicyId, Simulation } from './types';
 
+// Fraction as a one-decimal percentage.
 export const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 
 // Frame cell text, adding (freq) for LFU/MFU.
@@ -26,6 +27,7 @@ function examRows(sim: Simulation, labels: Labels): string[][] {
   return [head, ...body];
 }
 
+// Exam table as a Markdown block for copying.
 export function toMarkdown(sim: Simulation, labels: Labels): string {
   const [head, ...body] = examRows(sim, labels);
   const line = (r: string[]) => `| ${r.map((c) => c.replace(/\|/g, '\\|')).join(' | ')} |`;
@@ -40,6 +42,7 @@ export function toMarkdown(sim: Simulation, labels: Labels): string {
   ].join('\n');
 }
 
+// Exam table as quoted CSV for download.
 export function toCsv(sim: Simulation, labels: Labels): string {
   const q = (c: string) => (/[",\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c);
   return (

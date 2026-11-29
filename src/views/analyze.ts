@@ -69,6 +69,7 @@ function renderScore(): void {
   $('score').innerHTML = `${rows}<div class="orow">OPT ${opt}M/${hits}H · theoretical best</div>`;
 }
 
+// Draw final totals, scoreboard, access times and Belady results.
 export function renderAnalyze(): void {
   const sim = currentSim();
   const n = sim.reference.length;

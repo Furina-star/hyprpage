@@ -13,8 +13,10 @@ import { $ } from './views/dom';
 import { closeGuide, initGuide, nextGuide, openGuide } from './views/guide';
 import { renderDock } from './views/simulate';
 
+// Text currently in the references field.
 const refsText = () => $<HTMLInputElement>('refs').value;
 
+// Flip dark/light and remember the choice.
 function toggleTheme(): void {
   state.theme = state.theme === 'dark' ? 'light' : 'dark';
   writeStore(KEY.theme, state.theme);
@@ -47,6 +49,7 @@ function flash(btn: HTMLElement, text: string): void {
   window.setTimeout(() => (btn.textContent = prev), 1200);
 }
 
+// Save text as a file through a temporary object URL.
 function download(name: string, text: string, type: string): void {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement('a');
@@ -169,6 +172,7 @@ function onClick(e: MouseEvent): void {
   }
 }
 
+// Keyboard shortcuts; fields keep their own keys.
 function onKey(e: KeyboardEvent): void {
   const t = e.target;
   // Target can be the document itself (synthetic events), not only Elements.
@@ -196,6 +200,7 @@ function onKey(e: KeyboardEvent): void {
   else if (k === 't' || k === 'T') toggleTheme();
 }
 
+// Attach all listeners once; clicks are delegated.
 function bind(): void {
   document.addEventListener('click', onClick);
   document.addEventListener('keydown', onKey);
@@ -217,6 +222,7 @@ function restorePreferences(): void {
   state.theme = theme === 'light' || theme === 'dark' ? theme : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 }
 
+// Boot: load wasm, restore preferences, draw, then show the guide on first visit.
 async function main(): Promise<void> {
   await init();
   restorePreferences();

@@ -23,6 +23,7 @@ export function record(score: Map<number, boolean>, step: number, correct: boole
   if (!score.has(step)) score.set(step, correct);
 }
 
+// Score as "right / answered".
 export function scoreText(score: Map<number, boolean>): string {
   let right = 0;
   for (const ok of score.values()) if (ok) right++;

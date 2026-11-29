@@ -65,8 +65,10 @@ export const MAX_FRAMES = 6;
 export const MAX_PAGE_ID = 99;
 export const MAX_REFS = 64;
 
+// Narrow an untrusted string to a policy ID.
 export const isPolicy = (s: string | null): s is PolicyId => !!s && (POLICIES as string[]).includes(s);
 
+// Display name of a policy.
 export const upper = (p: PolicyId) => p.toUpperCase();
 
 // App name for a page ID; IDs beyond the catalog become app-{id}.
@@ -74,6 +76,7 @@ export function appName(id: number): string {
   return APPS[id]?.name ?? `app-${id}`;
 }
 
+// App icon for a page ID, with a fallback box.
 export function appGlyph(id: number): string {
   return APPS[id]?.glyph ?? '□';
 }

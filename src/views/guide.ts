@@ -17,6 +17,7 @@ function draw(): void {
   $('guideNext').textContent = at === STEPS.length - 1 ? 'Done' : 'Next tip';
 }
 
+// Show the guide from its first step.
 export function openGuide(): void {
   at = 0;
   draw();
@@ -30,6 +31,7 @@ export function closeGuide(): void {
   writeStore(SEEN, '1');
 }
 
+// Advance one step, closing after the last.
 export function nextGuide(): void {
   if (at === STEPS.length - 1) closeGuide();
   else {
@@ -38,6 +40,7 @@ export function nextGuide(): void {
   }
 }
 
+// Open the guide only for a first visit.
 export function initGuide(): void {
   if (readStore(SEEN) === null) openGuide();
 }

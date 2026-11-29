@@ -89,6 +89,7 @@ export function solve(): void {
   scanBelady();
 }
 
+// Run of the selected policy.
 export function currentSim(): Simulation {
   return state.sims![state.policy];
 }

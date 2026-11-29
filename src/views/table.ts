@@ -79,6 +79,7 @@ function syncTrace(box: HTMLElement): void {
   }
 }
 
+// Draw the trace; rebuild only when its inputs change.
 export function renderTable(): void {
   const sim = currentSim();
   const box = $('trace');

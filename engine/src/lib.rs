@@ -15,10 +15,12 @@ use wasm_bindgen::prelude::*;
 #[cfg(target_arch = "wasm32")]
 #[wasm_bindgen]
 extern "C" {
+    // Browser high-resolution clock in ms.
     #[wasm_bindgen(js_namespace = performance, js_name = now)]
     fn perf_now() -> f64;
 }
 
+// Native builds have no browser clock.
 #[cfg(not(target_arch = "wasm32"))]
 fn perf_now() -> f64 {
     0.0
@@ -30,17 +32,20 @@ fn to_js<T: Serialize>(v: &T) -> Result<JsValue, JsValue> {
         .map_err(|e| JsValue::from_str(&e.to_string()))
 }
 
+// Built-in default policy for the UI.
 #[wasm_bindgen]
 pub fn default_policy() -> String {
     DEFAULT_POLICY.name().to_string()
 }
 
+// One policy run as a JS object.
 #[wasm_bindgen]
 pub fn simulate(policy: &str, frames: usize, refs: &[u32]) -> Result<JsValue, JsValue> {
     let p = Policy::parse(policy).ok_or_else(|| JsValue::from_str("unknown policy"))?;
     to_js(&run(p, frames, refs))
 }
 
+// All four runs, OPT misses and solve time.
 #[wasm_bindgen]
 pub fn compare_all(frames: usize, refs: &[u32]) -> Result<JsValue, JsValue> {
     let t0 = perf_now();
@@ -54,16 +59,19 @@ pub fn compare_all(frames: usize, refs: &[u32]) -> Result<JsValue, JsValue> {
     })
 }
 
+// Demand paging effective access time.
 #[wasm_bindgen]
 pub fn eat_demand(miss_ratio: f64, ma_ns: f64, t_pf_ms: f64) -> f64 {
     demand_eat(miss_ratio, ma_ns, t_pf_ms)
 }
 
+// TLB effective access time.
 #[wasm_bindgen]
 pub fn eat_tlb(alpha: f64, t_tlb: f64, t_mem: f64) -> f64 {
     tlb_eat(alpha, t_tlb, t_mem)
 }
 
+// FIFO faults across frame counts, to find Belady's anomaly.
 #[wasm_bindgen]
 pub fn belady_scan(refs: &[u32]) -> Result<JsValue, JsValue> {
     to_js(&belady(refs))
