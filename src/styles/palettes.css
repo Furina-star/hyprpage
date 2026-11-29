@@ -1,4 +1,4 @@
-/* Catppuccin, Gruvbox, Nord and Rosé Pine; Tokyo Night lives in tokens.css. */
+/* Every palette except Tokyo Night, which lives in tokens.css. */
 
 :root[data-palette='catppuccin'] {
   --bg: #1e1e2e;
@@ -142,6 +142,222 @@
   --a-yellow: #b07627;
   --a-green: #286983;
   --a-teal: #698984;
+}
+
+:root[data-palette='dracula'] {
+  --bg: #282a36;
+  --bg-hl: #343746;
+  --fg: #f8f8f2;
+  --fg-dim: #cfcfde;
+  --muted: #6272a4;
+  --chrome: #21222c;
+  --on-accent: #21222c;
+  --a-blue: #bd93f9;
+  --a-cyan: #8be9fd;
+  --a-purple: #ff79c6;
+  --a-red: #ff5555;
+  --a-orange: #ffb86c;
+  --a-yellow: #f1fa8c;
+  --a-green: #50fa7b;
+  --a-teal: #6ef2bc;
+}
+
+:root[data-palette='dracula'][data-theme='light'] {
+  --bg: #fffbeb;
+  --bg-hl: #e9e6d4;
+  --fg: #1f1f1f;
+  --fg-dim: #3a3828;
+  --muted: #6c664b;
+  --chrome: #efeddc;
+  --on-accent: #fffbeb;
+  --a-blue: #644ac9;
+  --a-cyan: #036a96;
+  --a-purple: #a3144d;
+  --a-red: #cb3a2a;
+  --a-orange: #a34d14;
+  --a-yellow: #846e15;
+  --a-green: #14710a;
+  --a-teal: #0c6e50;
+}
+
+:root[data-palette='everforest'] {
+  --bg: #2d353b;
+  --bg-hl: #343f44;
+  --fg: #d3c6aa;
+  --fg-dim: #9da9a0;
+  --muted: #859289;
+  --chrome: #232a2e;
+  --on-accent: #232a2e;
+  --a-blue: #7fbbb3;
+  --a-cyan: #81bea2;
+  --a-purple: #d699b6;
+  --a-red: #e67e80;
+  --a-orange: #e69875;
+  --a-yellow: #dbbc7f;
+  --a-green: #a7c080;
+  --a-teal: #83c092;
+}
+
+:root[data-palette='everforest'][data-theme='light'] {
+  --bg: #fdf6e3;
+  --bg-hl: #efebd4;
+  --fg: #5c6a72;
+  --fg-dim: #708089;
+  --muted: #829181;
+  --chrome: #f4f0d9;
+  --on-accent: #fdf6e3;
+  --a-blue: #3688b5;
+  --a-cyan: #338f91;
+  --a-purple: #c35ba2;
+  --a-red: #df4b49;
+  --a-orange: #c8681c;
+  --a-yellow: #ac7a00;
+  --a-green: #778901;
+  --a-teal: #2e926e;
+}
+
+:root[data-palette='kanagawa'] {
+  --bg: #1f1f28;
+  --bg-hl: #2a2a37;
+  --fg: #dcd7ba;
+  --fg-dim: #c8c093;
+  --muted: #727169;
+  --chrome: #16161d;
+  --on-accent: #16161d;
+  --a-blue: #7e9cd8;
+  --a-cyan: #7fb4ca;
+  --a-purple: #957fb8;
+  --a-red: #e46876;
+  --a-orange: #ffa066;
+  --a-yellow: #e6c384;
+  --a-green: #98bb6c;
+  --a-teal: #7aa89f;
+}
+
+:root[data-palette='kanagawa'][data-theme='light'] {
+  --bg: #f2ecbc;
+  --bg-hl: #e5ddb0;
+  --fg: #545464;
+  --fg-dim: #43436c;
+  --muted: #87867d;
+  --chrome: #d5cea3;
+  --on-accent: #f2ecbc;
+  --a-blue: #4d699b;
+  --a-cyan: #45788d;
+  --a-purple: #624c83;
+  --a-red: #c84053;
+  --a-orange: #ac5d00;
+  --a-yellow: #77713f;
+  --a-green: #637846;
+  --a-teal: #557771;
+}
+
+:root[data-palette='solarized'] {
+  --bg: #002b36;
+  --bg-hl: #073642;
+  --fg: #93a1a1;
+  --fg-dim: #839496;
+  --muted: #62737a;
+  --chrome: #00212b;
+  --on-accent: #002b36;
+  --a-blue: #268bd2;
+  --a-cyan: #2aa198;
+  --a-purple: #6f74c5;
+  --a-red: #e0423f;
+  --a-orange: #ce5624;
+  --a-yellow: #b58900;
+  --a-green: #859900;
+  --a-teal: #589d4c;
+}
+
+:root[data-palette='solarized'][data-theme='light'] {
+  --bg: #fdf6e3;
+  --bg-hl: #eee8d5;
+  --fg: #586e75;
+  --fg-dim: #657b83;
+  --muted: #889090;
+  --chrome: #f5efdc;
+  --on-accent: #fdf6e3;
+  --a-blue: #2588ce;
+  --a-cyan: #248f86;
+  --a-purple: #6c71c4;
+  --a-red: #dc322f;
+  --a-orange: #cb4b16;
+  --a-yellow: #a47a00;
+  --a-green: #788a00;
+  --a-teal: #509147;
+}
+
+:root[data-palette='one'] {
+  --bg: #282c34;
+  --bg-hl: #2f343e;
+  --fg: #abb2bf;
+  --fg-dim: #828997;
+  --muted: #72757f;
+  --chrome: #21252b;
+  --on-accent: #21252b;
+  --a-blue: #61afef;
+  --a-cyan: #56b6c2;
+  --a-purple: #c678dd;
+  --a-red: #e06c75;
+  --a-orange: #d19a66;
+  --a-yellow: #e5c07b;
+  --a-green: #98c379;
+  --a-teal: #77bc9e;
+}
+
+:root[data-palette='one'][data-theme='light'] {
+  --bg: #fafafa;
+  --bg-hl: #eaeaeb;
+  --fg: #383a42;
+  --fg-dim: #696c77;
+  --muted: #8f9093;
+  --chrome: #f0f0f1;
+  --on-accent: #fafafa;
+  --a-blue: #4078f2;
+  --a-cyan: #0184bc;
+  --a-purple: #a626a4;
+  --a-red: #df5448;
+  --a-orange: #b76b01;
+  --a-yellow: #bf7101;
+  --a-green: #499549;
+  --a-teal: #289286;
+}
+
+:root[data-palette='flexoki'] {
+  --bg: #100f0f;
+  --bg-hl: #282726;
+  --fg: #cecdc3;
+  --fg-dim: #b7b5ac;
+  --muted: #878580;
+  --chrome: #1c1b1a;
+  --on-accent: #100f0f;
+  --a-blue: #4385be;
+  --a-cyan: #3aa99f;
+  --a-purple: #8b7ec8;
+  --a-red: #d14d41;
+  --a-orange: #da702c;
+  --a-yellow: #d0a215;
+  --a-green: #879a39;
+  --a-teal: #60a26c;
+}
+
+:root[data-palette='flexoki'][data-theme='light'] {
+  --bg: #fffcf0;
+  --bg-hl: #e6e4d9;
+  --fg: #100f0f;
+  --fg-dim: #575653;
+  --muted: #6f6e69;
+  --chrome: #f2f0e5;
+  --on-accent: #fffcf0;
+  --a-blue: #205ea6;
+  --a-cyan: #24837b;
+  --a-purple: #5e409d;
+  --a-red: #af3029;
+  --a-orange: #bc5215;
+  --a-yellow: #a77d01;
+  --a-green: #66800b;
+  --a-teal: #458243;
 }
 
 /* Drawn wallpapers of these palettes follow their primary, hit and miss colours. */

@@ -27,15 +27,15 @@ const contrast = (a: string, b: string) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-test('five palettes, Tokyo Night first with the colours of today', () => {
-  assert.deepEqual(PALETTES.map((p) => p.id), ['tokyo', 'catppuccin', 'gruvbox', 'nord', 'rosepine']);
+test('eleven palettes, Tokyo Night first with the colours of today', () => {
+  assert.deepEqual(PALETTES.map((p) => p.id), ['tokyo', 'catppuccin', 'gruvbox', 'nord', 'rosepine', 'dracula', 'everforest', 'kanagawa', 'solarized', 'one', 'flexoki']);
   assert.deepEqual(resolveRoles('tokyo', {}), { primary: 'blue', secondary: 'cyan', hit: 'green', miss: 'red' });
   for (const p of PALETTES) for (const role of ROLES) assert.ok(ACCENTS.includes(p.roles[role]), `${p.id} ${role}`);
 });
 
 test('parsePalette keeps a known palette and rejects the rest', () => {
   assert.equal(parsePalette('nord'), 'nord');
-  for (const bad of [null, '', 'dracula']) assert.equal(parsePalette(bad), 'tokyo');
+  for (const bad of [null, '', 'monokai']) assert.equal(parsePalette(bad), 'tokyo');
 });
 
 test('parseTune keeps valid choices only', () => {
@@ -52,9 +52,17 @@ test('fine-tuning is per palette and picking the default forgets it', () => {
   assert.deepEqual(tuneRole(tuned, 'nord', 'primary', nord.roles.primary), {});
 });
 
-test('nextPalette cycles through all five', () => {
+test('nextPalette cycles through all of them', () => {
   assert.equal(nextPalette('tokyo'), 'catppuccin');
-  assert.equal(nextPalette('rosepine'), 'tokyo');
+  assert.equal(nextPalette('rosepine'), 'dracula');
+  assert.equal(nextPalette('flexoki'), 'tokyo');
+});
+
+test('every palette names its source and copyright holder', () => {
+  for (const p of PALETTES) {
+    assert.match(p.source, /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+/, p.id);
+    assert.ok(p.holder.length > 5, p.id);
+  }
 });
 
 test('every palette defines every colour in both themes, readable on its background', () => {
