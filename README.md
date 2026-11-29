@@ -1,10 +1,34 @@
+<div align="center">
+
 # hyprpage
 
-An Operating Systems **page replacement simulator** (FIFO, LRU, LFU, MFU) themed as a Hyprland
-compositor **VRAM workspace cache**. The math runs in a pure **Rust → WebAssembly** engine; the UI
-is plain **TypeScript + CSS** with no framework, in a Tokyo Night look.
+**Watch, predict and compare page replacement, in a terminal window on a Hyprland desktop.**
+
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-7aa2f7)](LICENSE)
+![Version 0.3.0](https://img.shields.io/badge/version-0.3.0-9ece6a)
+![Rust](https://img.shields.io/badge/Rust-engine-f7768e?logo=rust&logoColor=white)
+![WebAssembly](https://img.shields.io/badge/WebAssembly-wasm--pack-654ff0?logo=webassembly&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-no%20framework-3178c6?logo=typescript&logoColor=white)
+
+[github.com/Furina-star/hyprpage](https://github.com/Furina-star/hyprpage)
 
 ![Simulate view](docs/images/simulate.png)
+
+</div>
+
+An Operating Systems **page replacement simulator** (FIFO, LRU, LFU, MFU) themed as a Hyprland
+compositor **VRAM workspace cache**: each page is an app window, each frame a slot in video memory.
+The math runs in a pure **Rust → WebAssembly** engine; the UI is plain **TypeScript + CSS**.
+
+## Screenshots
+
+| Analyze                                    | Table                                  |
+| ------------------------------------------ | -------------------------------------- |
+| ![Analyze view](docs/images/analyze.png)   | ![Table view](docs/images/table.png)   |
+
+| Settings                                      | Light theme                                |
+| --------------------------------------------- | ------------------------------------------ |
+| ![Settings dialog](docs/images/settings.png)  | ![Light theme](docs/images/light.png)      |
 
 ## Features
 
@@ -14,8 +38,9 @@ is plain **TypeScript + CSS** with no framework, in a Tokyo Night look.
 - Compare all four policies on the same input, against the theoretical optimum (OPT).
 - Effective access time (demand paging and TLB), thrashing diagnosis, Belady's anomaly scanner.
 - Matrix, exam-style table and audit log, with Markdown copy and CSV export.
-- Four workload presets, your own reference strings, 2 to 6 frames, dark and light themes.
-- A three-step guide on first visit.
+- Four workload presets, your own reference strings, 2 to 6 frames.
+- A kitty-style window with a Fastfetch pane, four wallpapers and a dark and a light theme.
+- A settings dialog with pages about the app and its author, and a three-step guide on first visit.
 
 ## Quick start
 
@@ -33,12 +58,14 @@ For a production bundle in `dist/`, served locally:
 npm run build && npm run preview
 ```
 
-`vite.config.ts` uses `base: './'`, so `dist/` deploys to GitHub Pages as it is.
+`vite.config.ts` uses `base: './'`, so `dist/` works from any path on a static file server.
 
-## Using the three views
+## Usage
 
-The top rows are shared: view tabs, Predict, `?` guide, labels, theme, then policy, workload,
-frames and "edit refs".
+The top rows are shared by every view: Predict and the `?` guide, then policy, workload, frames
+and "edit refs". The window's bottom bar switches between the three views and opens
+`⚙ settings`. At 1100 px and wider, a Fastfetch pane beside the app shows the policy, frames and
+the steps, hits and faults taken so far.
 
 **Simulate** shows one step at a time. Press **Next** and read the sentence above the frames: it
 says what happened and why. The timeline, playback, the app dock and the running counts are here.
@@ -47,12 +74,8 @@ Numbers in this view only count the steps taken so far.
 **Analyze** holds the final results, after all requests: totals, the policy scoreboard with the OPT
 baseline, access times, thrashing and the Belady scanner.
 
-![Analyze view](docs/images/analyze.png)
-
 **Table** shows the whole run as a matrix, an exam table or an audit log. The current step stays
 highlighted, and clicking a column or line jumps to it.
-
-![Table view](docs/images/table.png)
 
 ### Predict mode
 
@@ -60,6 +83,27 @@ Turn on **Predict** and answer **Hit** or **Miss** for each request. When the fr
 miss also asks which frame leaves. A miss counts as right only if that frame is right too. Play, the
 app dock and every hint that would give the answer away are hidden. The score restarts on Reset and
 when the policy, frames or references change. Analyze and Table stay open.
+
+## Settings
+
+Open `⚙ settings` in the bottom bar; close it with its button or `Esc`. Opening it pauses playback.
+Every choice applies at once and is remembered in `localStorage`.
+
+| Setting           | Choices                                                                         |
+| ----------------- | ------------------------------------------------------------------------------- |
+| Theme             | Dark, Light (follows the system until you choose)                               |
+| Labels            | Apps+ID, Raw ID                                                                 |
+| Wallpaper         | Flat ridges (default), Page frames, The Great Wave off Kanagawa, Night Rain at Karasaki |
+| Distro            | Arch (default), Debian, Ubuntu, Fedora, Mint, NixOS, Random, Match my system    |
+| Explanation style | Plain English, Technical                                                        |
+| Playback speed    | 0.5×, 1×, 2×, 4×                                                                |
+| Default policy    | FIFO, LRU, LFU, MFU                                                             |
+| Guide             | Show again                                                                      |
+| Saved preferences | Reset (forgets every `hyprpage.*` key)                                          |
+
+**Distro** changes the Fastfetch logo. Random picks one of the six distros once per page load.
+Match my system can show Windows, macOS, Android, Ubuntu or Fedora when the browser says so, and
+Tux otherwise: most Linux browsers report only "Linux".
 
 ## Keys
 
@@ -70,7 +114,9 @@ when the policy, frames or references change. Analyze and Table stay open.
 | `←` `→` or `h` `l` | previous / next step                                       |
 | `r`                | reset                                                      |
 | `t`                | dark / light theme                                         |
-| `Esc`              | close the guide or leave a field                           |
+| `Esc`              | close settings or the guide, or leave a field              |
+
+The other shortcuts do nothing while settings is open.
 
 ## Policy rules
 
@@ -100,8 +146,15 @@ For `1 2 3 4 1 2 5 1 2 3 4 5`, FIFO has 9 faults with 3 frames and 10 with 4 (Be
 
 ## Default policy
 
-The first of these wins: the `?default=fifo|lru|lfu|mfu` URL parameter, the pinned choice (`☆ pin`,
-kept in `localStorage`), then `DEFAULT_POLICY` in `engine/src/policy.rs`.
+The first of these wins: the `?default=fifo|lru|lfu|mfu` URL parameter, the saved choice (`☆ pin`
+or the Default policy setting, kept in `localStorage`), then `DEFAULT_POLICY` in
+`engine/src/policy.rs`.
+
+## Privacy
+
+Everything runs in your browser and nothing is sent anywhere: the font and images ship with the
+app, and the page makes no request to another host. Preferences stay on this device. The system
+name is read only when you choose Match my system, and is never stored.
 
 ## Project structure
 
@@ -109,9 +162,10 @@ kept in `localStorage`), then `DEFAULT_POLICY` in `engine/src/policy.rs`.
 | -------------------- | ------------------------------------------------------------- |
 | `engine/src/`        | Rust engine: policies, simulation, OPT, Belady scanner, EAT   |
 | `engine/tests/`      | Engine behaviour tests                                        |
-| `src/core/`          | State, actions, presets, Predict rules, export, storage       |
-| `src/views/`         | DOM rendering: shared chrome, the three views, the guide      |
-| `src/styles/`        | Colour tokens, base layout and one file per view              |
+| `src/core/`          | State, actions, presets, preferences, Predict rules, export   |
+| `src/views/`         | DOM rendering: the views, Fastfetch pane, settings and guide  |
+| `src/styles/`        | Colour tokens, base layout, window shell and one file per view |
+| `src/assets/`        | The two photographic wallpapers                               |
 | `src/main.ts`        | Startup, click and keyboard handling                          |
 | `tests/unit/`        | Node tests for the DOM-free TypeScript                        |
 | `tests/e2e/app.mjs`  | Browser checks through the Chrome DevTools Protocol           |
@@ -129,3 +183,16 @@ npm run e2e                 # in another; needs `brave` on PATH, screenshots go 
 ## Troubleshooting
 
 See [TROUBLESHOOT.md](TROUBLESHOOT.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+## Credits
+
+- Hokusai, [*The Great Wave off Kanagawa*](https://commons.wikimedia.org/wiki/File:Katsushika_Hokusai_-_Thirty-Six_Views_of_Mount_Fuji-_The_Great_Wave_Off_the_Coast_of_Kanagawa_-_Google_Art_Project.jpg) (public domain), via Wikimedia Commons.
+- Hiroshige, [*Night Rain at Karasaki*](https://commons.wikimedia.org/wiki/File:%E8%BF%91%E6%B1%9F%E5%85%AB%E6%99%AF%E4%B9%8B%E5%86%85_%E5%94%90%E5%B4%8E%E5%A4%9C%E9%9B%A8-Night_Rain_at_Karasaki,_from_the_series_Eight_Views_of_%C5%8C-mi_MET_DP122118.jpg) (CC0, The Met), via Wikimedia Commons.
+- ASCII logos from [fastfetch](https://github.com/fastfetch-cli/fastfetch) (MIT).
+- [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (OFL).
+
+Full notices are in [THIRD-PARTY.md](THIRD-PARTY.md). Distribution names and logos are trademarks of their owners. hyprpage is not affiliated with them.
+
+## Licence
+
+[MIT](LICENSE), Copyright (c) 2026 Michael Bello.

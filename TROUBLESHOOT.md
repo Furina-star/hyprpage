@@ -1,6 +1,6 @@
 # hyprpage troubleshooting
 
-Verified 2026-11-29 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
+Verified 2026-11-30 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 
 | Symptom                                                 | Fix                                                                                                   |
 | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -21,3 +21,8 @@ Verified 2026-11-29 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | `Space` does not play                                   | A button or summary has keyboard focus, so `Space` presses it.                                        |
 | The app dock stops adding requests                      | The list is at 64: use `edit refs` to shorten it.                                                     |
 | Analyze does not change while stepping                  | Expected: it shows final results; it redraws when an input changes.                                   |
+| Fastfetch pane is missing                               | The window is narrower than 1100 px (browser zoom counts too).                                        |
+| Keyboard shortcuts do nothing                           | The settings dialog is open: close it with `Close` or `Esc`.                                          |
+| "Match my system" shows Tux                             | Expected: most Linux browsers report only "Linux". Pick a distro in settings instead.                 |
+| Settings are not remembered                             | The browser blocks storage (private window or blocked site data).                                     |
+| Wallpaper or font missing after deploying `dist/`       | Copy all of `dist/`, including `dist/assets/`.                                                        |

@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.3.0
+
+The app now looks like a terminal window on a desktop, with one place for preferences.
+
+### Added
+
+- Kitty-style window on a wallpaper, with the views and `⚙ settings` in its bottom bar.
+- Fastfetch side pane (1100 px and wider) with a choice of distro logo, random or your system's.
+- Four wallpapers: Flat ridges, Page frames, The Great Wave off Kanagawa, Night Rain at Karasaki.
+- Settings dialog with About the app and About Me.
+- Link to the repository under the window.
+- MIT licence and third-party notices.
+
+### Changed
+
+- Theme and labels moved from the header to settings.
+- Explanation style and playback speed are remembered.
+- The setup controls wrap as one group.
+
+### Fixed
+
+- The font is bundled with the app instead of being loaded from Google Fonts.
+
 ## 0.2.0
 
 Redesign for navigation: less on screen, and a clearer "what happened, what next".

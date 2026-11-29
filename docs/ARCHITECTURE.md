@@ -36,11 +36,31 @@ committed.
 3. The action calls the registered renderer, `render()` in `src/views/app.ts`.
 4. `render()` draws the shared rows, then only the view on screen.
 
-`src/core/` never touches the DOM. `predict.ts` and `storage.ts` import no runtime code, so Node
-tests them directly.
+`src/core/` never touches the DOM. Its rules for Predict (`predict.ts`), preferences (`prefs.ts`),
+storage (`storage.ts`), system detection (`system.ts`) and Fastfetch rows (`fetch.ts`) are tested
+directly in Node.
 
 Predict mode is state, not a separate screen: `revealed` is the last step shown, and stepping cannot
 pass it until the next request has been answered.
+
+## Window shell
+
+```
+.wallpaper        fixed behind everything, picked by <html data-wallpaper>
+.desk
+├── .win
+│   ├── .win-body
+│   │   ├── #pane     Fastfetch (views/pane.ts), shown from 1100 px
+│   │   └── .app      header and the three views; scrolls inside the window
+│   └── .tabbar       view tabs, key hints, solve time, settings
+└── a.repo
+dialog#settings   Settings, About the app, About Me (views/settings.ts)
+```
+
+Preferences are read once at startup through `loadPrefs()`, and again after Reset. The Fastfetch
+pane counts only the steps taken so far, so it never gives away a Predict answer. The user agent is
+read only while the distro setting is "Match my system". The version in About the app is read from
+`package.json` at build time.
 
 ## Performance rules
 
@@ -51,7 +71,8 @@ pass it until the next request has been answered.
 - Hidden views are not rendered. Analyze also skips its redraw while its inputs are unchanged.
 - One delegated click listener serves every control.
 - Playback is a `setTimeout` chain, so nothing runs while paused.
-- No framework and no runtime dependency.
+- No framework. The one runtime dependency is the bundled font (`@fontsource/jetbrains-mono`).
+- Wallpaper photographs are fetched only when selected.
 
 ## Style rules
 
