@@ -487,6 +487,43 @@ await click('.matrix th[data-col="7"]');
 await view('simulate');
 check('matrix click cannot skip ahead in Predict', (await text('#stepLbl')) === 'step 2 / 12', await text('#stepLbl'));
 
+// The window shell: tab bar, repository link, margins and small screens.
+const screen = (width, height) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+const gradients = () =>
+  ev(`const hit = [...document.querySelectorAll('*')].flatMap(e => [null, '::before', '::after'].filter(p => getComputedStyle(e, p).backgroundImage.includes('gradient')).map(p => e.tagName + (p ?? ''))); hit.concat([...document.querySelectorAll('linearGradient, radialGradient')].map(e => e.tagName)).slice(0, 5)`);
+await reload();
+check('view tabs sit in the tab bar', (await ev(`document.querySelectorAll('#status [data-action="view"]').length`)) === 3);
+const repo = await ev(`const a = document.querySelector('a.repo'); a ? [a.href, a.target, a.rel] : []`);
+check('repo link', repo[0] === 'https://github.com/Furina-star/hyprpage' && repo[1] === '_blank' && repo[2].includes('noopener'), JSON.stringify(repo));
+await screen(1280, 900);
+await sleep(200);
+check('window leaves a margin on desktop', await ev(`const r = document.querySelector('.win')?.getBoundingClientRect(); !!r && r.left > 0 && r.bottom < innerHeight`));
+await screen(1366, 600);
+await view('analyze');
+await sleep(200);
+check('short screen keeps the tab bar', await ev(`const app = document.querySelector('.app'); !!app && document.getElementById('status').getBoundingClientRect().bottom <= innerHeight && document.documentElement.scrollHeight <= innerHeight && app.scrollHeight > app.clientHeight`));
+await shot('short');
+await screen(1920, 1080);
+await view('simulate');
+await sleep(200);
+check('very large screen: no page scroll', await ev('document.documentElement.scrollHeight <= innerHeight && document.documentElement.scrollWidth <= innerWidth'));
+await shot('large');
+await phone(420, 900);
+await view('analyze');
+await sleep(200);
+const atTop = await ev(`window.scrollTo(0, 0); document.getElementById('status').getBoundingClientRect().bottom <= innerHeight + 1`);
+const atEnd = await ev(`window.scrollTo(0, document.body.scrollHeight); document.getElementById('status').getBoundingClientRect().bottom <= innerHeight + 1`);
+const edge = await ev(`document.querySelector('.win')?.getBoundingClientRect().left`);
+check('phone fills the screen', edge === 0 && atTop && atEnd && (await noOverflow()), `${edge} ${atTop} ${atEnd}`);
+await shot('phone-shell');
+await send('Emulation.clearDeviceMetricsOverride');
+await view('simulate');
+for (const theme of ['dark', 'light']) {
+  const g = await gradients();
+  check(`${theme}: no gradients`, g.length === 0, g.join(' '));
+  await key('t');
+}
+
 check('no console errors', errors.length === 0, errors.join(' | '));
 console.log(results.join('\n'));
 const failed = results.filter((r) => r.startsWith('FAIL')).length;

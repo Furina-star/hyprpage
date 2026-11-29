@@ -1,4 +1,4 @@
-/* Page frame, controls, header rows and footer. Areas are separated by fill and spacing. */
+/* Page basics, controls and header rows. Areas are separated by fill and spacing. */
 
 * {
   box-sizing: border-box;
@@ -16,11 +16,7 @@ body {
 body {
   font: 13px/1.6 'JetBrainsMono Nerd Font Mono', 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
   color: var(--fg);
-  background-color: var(--bg);
-  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
-  background-size: 16px 16px;
-  padding: 16px 16px 48px;
-  min-height: 100vh;
+  background: var(--chrome);
   font-variant-ligatures: none;
 }
 
@@ -191,40 +187,8 @@ input.bad {
   gap: 14px;
 }
 
-/* tmux status bar */
-.status {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 3px 12px;
-  font-size: 12px;
-  background: var(--bg-hl);
-  color: var(--fg-dim);
-  white-space: nowrap;
-  overflow: hidden;
-  z-index: 10;
-}
-
-#solveTime {
-  margin-left: auto;
-}
-
 .fatal {
   color: var(--red);
   padding: 16px;
   white-space: pre-wrap;
-}
-
-@media (max-width: 700px) {
-  body {
-    padding: 10px 10px 44px;
-  }
-
-  .status .keys {
-    display: none;
-  }
 }

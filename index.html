@@ -12,183 +12,193 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231a1b26'/%3E%3Crect x='2' y='2' width='5' height='5' fill='%237aa2f7'/%3E%3Crect x='9' y='2' width='5' height='5' fill='%239ece6a'/%3E%3Crect x='2' y='9' width='5' height='5' fill='%23e0af68'/%3E%3Crect x='9' y='9' width='5' height='5' fill='%23565f89'/%3E%3C/svg%3E" />
   </head>
   <body>
-    <!-- Top row and setup row stay on every view. -->
-    <header class="top">
-      <div class="row">
-        <span class="title">hyprpage</span>
-        <nav class="seg" aria-label="View">
-          <button class="btn" data-action="view" data-v="simulate">Simulate</button>
-          <button class="btn" data-action="view" data-v="analyze">Analyze</button>
-          <button class="btn" data-action="view" data-v="table">Table</button>
-        </nav>
-        <button id="predictBtn" class="btn" data-action="predict" title="Guess each step before it is shown">Predict</button>
-        <button class="btn sq" data-action="guide-open" title="How to use this" aria-label="Show the guide">?</button>
-        <span class="spacer"></span>
-        <div class="seg" role="group" aria-label="Labels">
-          <button class="btn" data-action="labels" data-v="apps">Apps+ID</button>
-          <button class="btn" data-action="labels" data-v="raw">Raw ID</button>
-        </div>
-        <button id="themeBtn" class="btn" data-action="theme">Dark (T)</button>
-      </div>
-      <div class="row">
-        <span class="muted">policy</span>
-        <nav id="tabs" class="seg" aria-label="Replacement policy"></nav>
-        <button id="pinBtn" class="btn" data-action="pin">pin default</button>
-        <span class="spacer"></span>
-        <label class="field">
-          <span class="muted">workload</span>
-          <select id="preset"></select>
-        </label>
-        <div class="field" role="group" aria-label="Frame count">
-          <span class="muted">frames</span>
-          <button class="btn sq" data-action="frames-dec" aria-label="Fewer frames">−</button>
-          <output id="framesVal">3</output>
-          <button class="btn sq" data-action="frames-inc" aria-label="More frames">+</button>
-        </div>
-        <button class="btn" data-action="edit-refs" aria-controls="refsEditor">edit refs</button>
-      </div>
-      <div id="refsEditor" class="row" hidden>
-        <input id="refs" type="text" spellcheck="false" autocomplete="off" aria-label="Reference string" />
-        <button class="btn" data-action="apply">Apply</button>
-      </div>
-      <div id="refsError" class="refs-error" role="alert" hidden></div>
-      <aside id="guide" class="guide" aria-label="Guide" hidden>
-        <p id="guideText" aria-live="polite"></p>
-        <button id="guideNext" class="btn primary" data-action="guide-next">Next tip</button>
-        <button class="btn" data-action="guide-close">Close</button>
-      </aside>
-    </header>
-
-    <main>
-      <!-- Simulate: the current step only. -->
-      <section id="view-simulate" class="view" aria-label="Simulate">
-        <div class="timeline-row">
-          <div id="timeline" class="timeline" aria-label="Reference string timeline"></div>
-          <span id="stepLbl" class="muted">step 0 / 0</span>
-          <span id="predictScore" hidden></span>
-        </div>
-        <div id="say" class="say idle">
-          <div class="say-text">
-            <div id="explain" class="explain" aria-live="polite"></div>
-            <div id="nextUp" class="next-up"></div>
-            <div id="predictPrompt" class="prompt" aria-live="polite" hidden></div>
-          </div>
-          <div class="seg mini" role="group" aria-label="Explanation style">
-            <button class="btn" data-action="explain" data-v="plain">Plain English</button>
-            <button class="btn" data-action="explain" data-v="tech">Technical</button>
-          </div>
-        </div>
-        <div id="frames" class="frames"></div>
-        <div id="queue" class="muted"></div>
-        <div class="playback" role="group" aria-label="Playback">
-          <button class="btn" data-action="reset" title="Reset (r)">Reset</button>
-          <button class="btn" data-action="prev" title="Previous (← / h)">◀ Prev</button>
-          <button id="playBtn" class="btn" data-action="play" title="Play / Pause (Space)">▶ Play</button>
-          <button class="btn primary" data-action="next" title="Next (→ / l)">Next ▶</button>
-          <div id="guessBtns" class="seg" role="group" aria-label="Your guess" hidden>
-            <button class="btn guess" data-action="guess" data-v="hit">Hit</button>
-            <button class="btn guess" data-action="guess" data-v="miss">Miss</button>
-          </div>
-          <label id="speedField" class="field">
-            <span class="muted">speed</span>
-            <select id="speed">
-              <option value="1600">0.5×</option>
-              <option value="800" selected>1×</option>
-              <option value="400">2×</option>
-              <option value="200">4×</option>
-            </select>
-          </label>
-        </div>
-        <div id="dockRow" class="dock">
-          <span class="muted" title="Click an app to add its page to the references">open an app</span>
-          <div id="dock" class="dock-apps"></div>
-        </div>
-        <div class="sofar">
-          <span id="sofar"></span>
-          <span id="sofarRatio" class="muted"></span>
-          <span class="spacer"></span>
-          <span id="swap" class="swap muted"></span>
-        </div>
-        <div id="transfer" class="muted"></div>
-        <details class="live">
-          <summary class="muted">compare policies so far</summary>
-          <div id="liveAll"></div>
-        </details>
-      </section>
-
-      <!-- Analyze: results of the whole run. -->
-      <section id="view-analyze" class="view" aria-label="Analyze" hidden>
-        <h2 id="analyzeScope" class="scope"></h2>
-        <div class="kpis">
-          <div class="panel hit">
-            <h3>Hits</h3>
-            <div id="kHits" class="big">0</div>
-            <div id="kHitBar" class="blk"></div>
-            <div id="kHitSub" class="muted"></div>
-          </div>
-          <div class="panel miss">
-            <h3>Misses</h3>
-            <div id="kMiss" class="big">0</div>
-            <div id="kMissBar" class="blk"></div>
-            <div id="kMissSub" class="muted"></div>
-          </div>
-          <div class="panel">
-            <h3>Diagnostics</h3>
-            <div class="big"><span id="kThrash" class="badge">STABLE</span></div>
-            <div id="kThrashSub" class="muted"></div>
-          </div>
-        </div>
-        <div class="panel">
-          <h3>4-policy scoreboard</h3>
-          <div id="score" class="score"></div>
-        </div>
-        <div class="duo">
-          <div class="panel">
-            <h3>Demand paging EAT</h3>
-            <div id="kEat" class="big">0 ns</div>
-            <div class="eat-inputs">
-              <label>ma (ns) <input id="ma" type="number" min="0" step="1" value="200" /></label>
-              <label>t_pf (ms) <input id="tpf" type="number" min="0" step="0.1" value="8" /></label>
-            </div>
-            <div id="kEatSub" class="muted"></div>
-            <details>
-              <summary>TLB EAT</summary>
-              <div class="eat-inputs">
-                <label>α <input id="alpha" type="number" min="0" max="1" step="0.01" value="0.8" /></label>
-                <label>t_tlb <input id="ttlb" type="number" min="0" step="1" value="20" /></label>
-                <label>t_mem <input id="tmem" type="number" min="0" step="1" value="100" /></label>
+    <!-- A terminal window on the desktop: the app, then its tab bar. -->
+    <div class="desk">
+      <div class="win">
+        <div class="win-body">
+          <div class="app">
+            <!-- Top row and setup row stay on every view. -->
+            <header class="top">
+              <div class="row">
+                <span class="title">❯ hyprpage</span>
+                <button id="predictBtn" class="btn" data-action="predict" title="Guess each step before it is shown">Predict</button>
+                <button class="btn sq" data-action="guide-open" title="How to use this" aria-label="Show the guide">?</button>
+                <span class="spacer"></span>
+                <div class="seg" role="group" aria-label="Labels">
+                  <button class="btn" data-action="labels" data-v="apps">Apps+ID</button>
+                  <button class="btn" data-action="labels" data-v="raw">Raw ID</button>
+                </div>
+                <button id="themeBtn" class="btn" data-action="theme">Dark (T)</button>
               </div>
-              <div id="kTlb" class="muted"></div>
-            </details>
-          </div>
-          <div class="panel">
-            <h3>Belady's anomaly</h3>
-            <button class="btn" data-action="belady">Belady Scanner</button>
-            <div id="belady" class="belady"></div>
+              <div class="row">
+                <span class="muted">policy</span>
+                <nav id="tabs" class="seg" aria-label="Replacement policy"></nav>
+                <button id="pinBtn" class="btn" data-action="pin">pin default</button>
+                <span class="spacer"></span>
+                <label class="field">
+                  <span class="muted">workload</span>
+                  <select id="preset"></select>
+                </label>
+                <div class="field" role="group" aria-label="Frame count">
+                  <span class="muted">frames</span>
+                  <button class="btn sq" data-action="frames-dec" aria-label="Fewer frames">−</button>
+                  <output id="framesVal">3</output>
+                  <button class="btn sq" data-action="frames-inc" aria-label="More frames">+</button>
+                </div>
+                <button class="btn" data-action="edit-refs" aria-controls="refsEditor">edit refs</button>
+              </div>
+              <div id="refsEditor" class="row" hidden>
+                <input id="refs" type="text" spellcheck="false" autocomplete="off" aria-label="Reference string" />
+                <button class="btn" data-action="apply">Apply</button>
+              </div>
+              <div id="refsError" class="refs-error" role="alert" hidden></div>
+              <aside id="guide" class="guide" aria-label="Guide" hidden>
+                <p id="guideText" aria-live="polite"></p>
+                <button id="guideNext" class="btn primary" data-action="guide-next">Next tip</button>
+                <button class="btn" data-action="guide-close">Close</button>
+              </aside>
+            </header>
+
+            <main>
+              <!-- Simulate: the current step only. -->
+              <section id="view-simulate" class="view" aria-label="Simulate">
+                <div class="timeline-row">
+                  <div id="timeline" class="timeline" aria-label="Reference string timeline"></div>
+                  <span id="stepLbl" class="muted">step 0 / 0</span>
+                  <span id="predictScore" hidden></span>
+                </div>
+                <div id="say" class="say idle">
+                  <div class="say-text">
+                    <div id="explain" class="explain" aria-live="polite"></div>
+                    <div id="nextUp" class="next-up"></div>
+                    <div id="predictPrompt" class="prompt" aria-live="polite" hidden></div>
+                  </div>
+                  <div class="seg mini" role="group" aria-label="Explanation style">
+                    <button class="btn" data-action="explain" data-v="plain">Plain English</button>
+                    <button class="btn" data-action="explain" data-v="tech">Technical</button>
+                  </div>
+                </div>
+                <div id="frames" class="frames"></div>
+                <div id="queue" class="muted"></div>
+                <div class="playback" role="group" aria-label="Playback">
+                  <button class="btn" data-action="reset" title="Reset (r)">Reset</button>
+                  <button class="btn" data-action="prev" title="Previous (← / h)">◀ Prev</button>
+                  <button id="playBtn" class="btn" data-action="play" title="Play / Pause (Space)">▶ Play</button>
+                  <button class="btn primary" data-action="next" title="Next (→ / l)">Next ▶</button>
+                  <div id="guessBtns" class="seg" role="group" aria-label="Your guess" hidden>
+                    <button class="btn guess" data-action="guess" data-v="hit">Hit</button>
+                    <button class="btn guess" data-action="guess" data-v="miss">Miss</button>
+                  </div>
+                  <label id="speedField" class="field">
+                    <span class="muted">speed</span>
+                    <select id="speed">
+                      <option value="1600">0.5×</option>
+                      <option value="800" selected>1×</option>
+                      <option value="400">2×</option>
+                      <option value="200">4×</option>
+                    </select>
+                  </label>
+                </div>
+                <div id="dockRow" class="dock">
+                  <span class="muted" title="Click an app to add its page to the references">open an app</span>
+                  <div id="dock" class="dock-apps"></div>
+                </div>
+                <div class="sofar">
+                  <span id="sofar"></span>
+                  <span id="sofarRatio" class="muted"></span>
+                  <span class="spacer"></span>
+                  <span id="swap" class="swap muted"></span>
+                </div>
+                <div id="transfer" class="muted"></div>
+                <details class="live">
+                  <summary class="muted">compare policies so far</summary>
+                  <div id="liveAll"></div>
+                </details>
+              </section>
+
+              <!-- Analyze: results of the whole run. -->
+              <section id="view-analyze" class="view" aria-label="Analyze" hidden>
+                <h2 id="analyzeScope" class="scope"></h2>
+                <div class="kpis">
+                  <div class="panel hit">
+                    <h3>Hits</h3>
+                    <div id="kHits" class="big">0</div>
+                    <div id="kHitBar" class="blk"></div>
+                    <div id="kHitSub" class="muted"></div>
+                  </div>
+                  <div class="panel miss">
+                    <h3>Misses</h3>
+                    <div id="kMiss" class="big">0</div>
+                    <div id="kMissBar" class="blk"></div>
+                    <div id="kMissSub" class="muted"></div>
+                  </div>
+                  <div class="panel">
+                    <h3>Diagnostics</h3>
+                    <div class="big"><span id="kThrash" class="badge">STABLE</span></div>
+                    <div id="kThrashSub" class="muted"></div>
+                  </div>
+                </div>
+                <div class="panel">
+                  <h3>4-policy scoreboard</h3>
+                  <div id="score" class="score"></div>
+                </div>
+                <div class="duo">
+                  <div class="panel">
+                    <h3>Demand paging EAT</h3>
+                    <div id="kEat" class="big">0 ns</div>
+                    <div class="eat-inputs">
+                      <label>ma (ns) <input id="ma" type="number" min="0" step="1" value="200" /></label>
+                      <label>t_pf (ms) <input id="tpf" type="number" min="0" step="0.1" value="8" /></label>
+                    </div>
+                    <div id="kEatSub" class="muted"></div>
+                    <details>
+                      <summary>TLB EAT</summary>
+                      <div class="eat-inputs">
+                        <label>α <input id="alpha" type="number" min="0" max="1" step="0.01" value="0.8" /></label>
+                        <label>t_tlb <input id="ttlb" type="number" min="0" step="1" value="20" /></label>
+                        <label>t_mem <input id="tmem" type="number" min="0" step="1" value="100" /></label>
+                      </div>
+                      <div id="kTlb" class="muted"></div>
+                    </details>
+                  </div>
+                  <div class="panel">
+                    <h3>Belady's anomaly</h3>
+                    <button class="btn" data-action="belady">Belady Scanner</button>
+                    <div id="belady" class="belady"></div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Table: the whole trace. -->
+              <section id="view-table" class="view" aria-label="Table" hidden>
+                <div class="row">
+                  <div class="seg" role="group" aria-label="Trace style">
+                    <button class="btn" data-action="trace" data-v="matrix">Horizontal Matrix</button>
+                    <button class="btn" data-action="trace" data-v="exam">Vertical Exam Table</button>
+                    <button class="btn" data-action="trace" data-v="audit">Audit Log</button>
+                  </div>
+                  <span class="spacer"></span>
+                  <button class="btn" data-action="copy-md">Copy Markdown Table</button>
+                  <button class="btn" data-action="csv">Export CSV</button>
+                </div>
+                <div id="trace" class="trace"></div>
+              </section>
+            </main>
           </div>
         </div>
-      </section>
-
-      <!-- Table: the whole trace. -->
-      <section id="view-table" class="view" aria-label="Table" hidden>
-        <div class="row">
-          <div class="seg" role="group" aria-label="Trace style">
-            <button class="btn" data-action="trace" data-v="matrix">Horizontal Matrix</button>
-            <button class="btn" data-action="trace" data-v="exam">Vertical Exam Table</button>
-            <button class="btn" data-action="trace" data-v="audit">Audit Log</button>
-          </div>
-          <span class="spacer"></span>
-          <button class="btn" data-action="copy-md">Copy Markdown Table</button>
-          <button class="btn" data-action="csv">Export CSV</button>
-        </div>
-        <div id="trace" class="trace"></div>
-      </section>
-    </main>
-
-    <footer id="status" class="status">
-      <span class="keys">1-4 policy · <span id="playKey">Space play · </span>←/→ h/l step · r reset · t theme</span>
-      <span id="solveTime"></span>
-    </footer>
+        <footer id="status" class="tabbar">
+          <nav class="seg" aria-label="View">
+            <button class="btn" data-action="view" data-v="simulate">Simulate</button>
+            <button class="btn" data-action="view" data-v="analyze">Analyze</button>
+            <button class="btn" data-action="view" data-v="table">Table</button>
+          </nav>
+          <span class="keys">1-4 policy · <span id="playKey">Space play · </span>←/→ h/l step · r reset · t theme</span>
+          <span id="solveTime"></span>
+          <button class="btn settings" data-action="settings">⚙ settings</button>
+        </footer>
+      </div>
+      <a class="repo" href="https://github.com/Furina-star/hyprpage" target="_blank" rel="noopener">github.com/Furina-star/hyprpage</a>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
