@@ -424,6 +424,20 @@ check('64 error says what to do', full === 'refs: max 64 references. Use "edit r
 check('64 error scrolls into view', await ev(`const r = document.getElementById('refsError').getBoundingClientRect(); r.top >= 0 && r.bottom <= innerHeight`));
 await send('Emulation.clearDeviceMetricsOverride');
 
+// Stepping left keeps the current matrix column clear of the sticky row header.
+await reload();
+await phone(420, 900);
+await view('table');
+for (let k = 0; k < 12; k++) await key('l');
+const covered = [];
+for (let k = 11; k >= 1; k--) {
+  await key('h');
+  const px = await ev(`Math.round(document.querySelector('.matrix .rh').getBoundingClientRect().right - document.querySelector('.matrix th.active').getBoundingClientRect().left)`);
+  if (px > 1) covered.push(`${k}:${px}px`);
+}
+check('matrix column never slides under the row header', covered.length === 0, covered.join());
+await send('Emulation.clearDeviceMetricsOverride');
+
 check('no console errors', errors.length === 0, errors.join(' | '));
 console.log(results.join('\n'));
 const failed = results.filter((r) => r.startsWith('FAIL')).length;

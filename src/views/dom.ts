@@ -40,7 +40,9 @@ export function markOn(action: string, value: string): void {
 export function keepVisible(box: HTMLElement, child: HTMLElement): void {
   const b = box.getBoundingClientRect();
   const c = child.getBoundingClientRect();
-  if (c.left < b.left + 40) box.scrollLeft -= b.left + 40 - c.left;
+  // A sticky row header covers the left edge, so the margin starts after it.
+  const left = Math.max(b.left + 40, box.querySelector('.rh')?.getBoundingClientRect().right ?? 0);
+  if (c.left < left) box.scrollLeft -= left - c.left;
   else if (c.right > b.right - 40) box.scrollLeft += c.right - b.right + 40;
   if (c.top < b.top + 30) box.scrollTop -= b.top + 30 - c.top;
   else if (c.bottom > b.bottom) box.scrollTop += c.bottom - b.bottom;
