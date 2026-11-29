@@ -1,4 +1,80 @@
-/* The desktop, the terminal window with its tab bar and the repository link under it. */
+/* The desktop wallpaper, the terminal window with its tab bar and the repository link. */
+
+/* Behind everything; only the wallpaper picked in the data attribute is shown. */
+.wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.wallpaper svg {
+  display: none;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+[data-wallpaper='ridges'] .wp-ridges,
+[data-wallpaper='frames'] .wp-frames {
+  display: block;
+}
+
+/* Photographs are oversized so the paper margin around each print is cropped away. */
+[data-wallpaper='wave'] .wallpaper::before,
+[data-wallpaper='rain'] .wallpaper::before {
+  content: '';
+  position: absolute;
+  inset: -5%;
+}
+
+[data-wallpaper='wave'] .wallpaper::before {
+  background: url('../assets/wallpapers/wave.jpg') center / cover;
+}
+
+[data-wallpaper='rain'] .wallpaper::before {
+  background: url('../assets/wallpapers/rain.jpg') center / cover;
+}
+
+[data-theme='dark'] .wallpaper::before {
+  filter: brightness(0.55);
+}
+
+.wp-sky {
+  fill: var(--wp-sky);
+}
+
+.wp-sun {
+  fill: var(--wp-sun);
+}
+
+.wp-far {
+  fill: var(--wp-far);
+}
+
+.wp-mid {
+  fill: var(--wp-mid);
+}
+
+.wp-near {
+  fill: var(--wp-near);
+}
+
+.wp-cell {
+  fill: var(--wp-cell);
+}
+
+.wp-load {
+  fill: var(--wp-load);
+}
+
+.wp-hit {
+  fill: var(--wp-hit);
+}
+
+.wp-miss {
+  fill: var(--wp-miss);
+}
 
 .desk {
   display: flex;

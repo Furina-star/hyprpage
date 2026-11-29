@@ -60,6 +60,7 @@ function renderSetup(): void {
 // Draw the chrome, then only the view that is on screen.
 export function render(): void {
   document.documentElement.dataset.theme = state.theme;
+  document.documentElement.dataset.wallpaper = state.wallpaper;
   $('themeBtn').textContent = state.theme === 'dark' ? 'Dark (T)' : 'Light (T)';
   markOn('view', state.view);
   markOn('labels', state.labels);

@@ -7,7 +7,6 @@
   --fg: #c0caf5;
   --fg-dim: #a9b1d6;
   --muted: #737aa2;
-  --dot: #24283b;
   --chrome: #16161e;
   --blue: #7aa2f7;
   --cyan: #7dcfff;
@@ -16,6 +15,15 @@
   --orange: #ff9e64;
   --red: #f7768e;
   --on-accent: #16161e;
+  --wp-sky: #1f2335;
+  --wp-sun: #c0caf5;
+  --wp-far: #2f3659;
+  --wp-mid: #24283b;
+  --wp-near: #16161e;
+  --wp-cell: #24283b;
+  --wp-load: #2f3f6b;
+  --wp-hit: #33482f;
+  --wp-miss: #553041;
   color-scheme: dark;
 }
 
@@ -25,7 +33,6 @@
   --fg: #343b58;
   --fg-dim: #3760bf;
   --muted: #6172b0;
-  --dot: #cfd1d9;
   --chrome: #d4d6e0;
   --blue: #2e7de9;
   --cyan: #007197;
@@ -34,6 +41,15 @@
   --orange: #b15c00;
   --red: #c4214f;
   --on-accent: #e1e2e7;
+  --wp-sky: #cdd3ec;
+  --wp-sun: #f4f4f8;
+  --wp-far: #aab4dc;
+  --wp-mid: #929ecb;
+  --wp-near: #7b87b8;
+  --wp-cell: #c4c8da;
+  --wp-load: #a8bbe8;
+  --wp-hit: #bcd0a6;
+  --wp-miss: #e6b3c0;
   color-scheme: light;
 }
 

@@ -551,6 +551,30 @@ check('pane cannot run ahead in Predict', ...(await paneHas('Step2 / 12')));
 await view('analyze');
 check('pane cannot run ahead on Analyze', ...(await paneHas('Step2 / 12')));
 
+// Wallpapers: ridges by default, each selectable, photographs fetched only when chosen.
+const wallpaper = () =>
+  ev(`const el = document.querySelector('.wallpaper'); const art = [...(el?.querySelectorAll('svg') ?? [])].filter(s => getComputedStyle(s).display !== 'none').map(s => s.getAttribute('class')); [document.documentElement.dataset.wallpaper ?? '', art.join(), el ? getComputedStyle(el, '::before').backgroundImage : '']`);
+const photosFetched = () => ev(`performance.getEntriesByType('resource').map(r => r.name).filter(n => n.includes('.jpg'))`);
+await reload();
+const first = await wallpaper();
+check('ridges by default', first[0] === 'ridges' && first[1] === 'wp-ridges', JSON.stringify(first));
+check('photos load only when chosen', (await photosFetched()).length === 0, JSON.stringify(await photosFetched()));
+await screen(1280, 900);
+for (const name of ['ridges', 'frames', 'wave', 'rain']) {
+  await ev(`localStorage.setItem('hyprpage.wallpaper', '${name}')`);
+  await reload();
+  await sleep(300);
+  const [id, art, image] = await wallpaper();
+  const drawn = name === 'ridges' || name === 'frames';
+  check(`wallpaper ${name} applies`, id === name && (drawn ? art === `wp-${name}` : art === '' && image.includes(name)), `${id} ${art} ${image}`);
+  await shot(`wp-${name}-dark`);
+  await key('t');
+  await shot(`wp-${name}-light`);
+  await key('t');
+}
+await ev(`localStorage.removeItem('hyprpage.wallpaper')`);
+await send('Emulation.clearDeviceMetricsOverride');
+
 check('no console errors', errors.length === 0, errors.join(' | '));
 console.log(results.join('\n'));
 const failed = results.filter((r) => r.startsWith('FAIL')).length;
