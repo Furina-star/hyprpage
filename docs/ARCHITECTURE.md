@@ -36,9 +36,12 @@ committed.
 3. The action calls the registered renderer, `render()` in `src/views/app.ts`.
 4. `render()` draws the shared rows, then only the view on screen.
 
-`src/core/` never touches the DOM. Its rules for Predict (`predict.ts`), preferences (`prefs.ts`),
-storage (`storage.ts`), system detection (`system.ts`) and Fastfetch rows (`fetch.ts`) are tested
-directly in Node.
+`src/core/` never touches the DOM. Its rules for Predict (`predict.ts`), apps (`apps.ts`),
+preferences (`prefs.ts`), storage (`storage.ts`), system detection (`system.ts`) and Fastfetch rows
+(`fetch.ts`) are tested directly in Node.
+
+The engine only knows page numbers. `apps.ts` holds the 16-app catalog and the app chosen for each
+of pages 0 to 7; views ask it for a name or an icon. `icons.ts` follows the catalog's order.
 
 Predict mode is state, not a separate screen: `revealed` is the last step shown, and stepping cannot
 pass it until the next request has been answered.

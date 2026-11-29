@@ -38,7 +38,8 @@ The math runs in a pure **Rust → WebAssembly** engine; the UI is plain **TypeS
 - Compare all four policies on the same input, against the theoretical optimum (OPT).
 - Effective access time (demand paging and TLB), thrashing diagnosis, Belady's anomaly scanner.
 - Matrix, exam-style table and audit log, with Markdown copy and CSV export.
-- Four workload presets, your own reference strings, 2 to 6 frames.
+- Four workload presets, your own reference strings or a random list, 2 to 6 frames.
+- Choose which of sixteen apps stands for each page, or shuffle them.
 - A kitty-style window with a Fastfetch pane, four wallpapers and a dark and a light theme.
 - A settings dialog with pages about the app and its author, and a three-step guide on first visit.
 
@@ -71,6 +72,11 @@ the steps, hits and faults taken so far.
 says what happened and why. The timeline, playback, the app dock and the running counts are here.
 Numbers in this view only count the steps taken so far.
 
+Pages 0 to 7 stand for apps. "edit apps" on the dock picks one of sixteen for each page; choosing
+an app another page uses swaps the two. "shuffle apps" deals eight new ones, and "reset apps"
+restores the first eight. "random list", under the timeline, replaces the references with 12 random
+requests from those pages.
+
 **Analyze** holds the final results, after all requests: totals, the policy scoreboard with the OPT
 baseline, access times, thrashing and the Belady scanner.
 
@@ -87,7 +93,8 @@ when the policy, frames or references change. Analyze and Table stay open.
 ## Settings
 
 Open `⚙ settings` in the bottom bar; close it with its button or `Esc`. Opening it pauses playback.
-Every choice applies at once and is remembered in `localStorage`.
+Every choice applies at once and is remembered in `localStorage`. The app chosen for each page is
+remembered there too.
 
 | Setting           | Choices                                                                         |
 | ----------------- | ------------------------------------------------------------------------------- |
@@ -162,7 +169,7 @@ name is read only when you choose Match my system, and is never stored.
 | -------------------- | ------------------------------------------------------------- |
 | `engine/src/`        | Rust engine: policies, simulation, OPT, Belady scanner, EAT   |
 | `engine/tests/`      | Engine behaviour tests                                        |
-| `src/core/`          | State, actions, presets, preferences, Predict rules, export   |
+| `src/core/`          | State, actions, presets, apps, preferences, Predict, export    |
 | `src/views/`         | DOM rendering: the views, Fastfetch pane, settings and guide  |
 | `src/styles/`        | Colour tokens, base layout, window shell and one file per view |
 | `src/assets/`        | The two photographic wallpapers                               |

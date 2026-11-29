@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Added
+
+- "edit apps" on the dock: choose which of sixteen apps stands for each page, shuffle them or
+  restore the defaults. The choice is remembered and cleared by "reset preferences".
+- "random list": a new reference string of 12 requests.
+
 ### Changed
 
 - The window and the settings dialog have square corners.
