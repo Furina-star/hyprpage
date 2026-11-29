@@ -1,0 +1,93 @@
+/* The opening: the window pops in, the title types itself and the rest settles into place. */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Held back until the script takes over, and shown anyway after 3 s if it never does. */
+  html[data-intro='wait'] .win {
+    animation: intro-hold 0s 3s backwards;
+  }
+
+  html[data-intro='play'] .win {
+    animation: intro-pop 220ms ease-out backwards;
+  }
+
+  html[data-intro='play'] #titleText {
+    animation: intro-type 350ms 100ms steps(var(--type-steps)) backwards;
+  }
+
+  /* The rest rises into place in reading order, finishing within a second. */
+  html[data-intro='play'] :is(.pane, .top > .row:first-child > .btn, .top > .row + .row, .guide, .view > *, .tabbar) {
+    animation: intro-rise 200ms var(--rise-at) ease-out backwards;
+  }
+
+  .pane {
+    --rise-at: 450ms;
+  }
+
+  .top > .row:first-child > .btn {
+    --rise-at: 500ms;
+  }
+
+  .top > .row + .row {
+    --rise-at: 560ms;
+  }
+
+  .guide {
+    --rise-at: 600ms;
+  }
+
+  .view > * {
+    --rise-at: 740ms;
+  }
+
+  .view > :nth-child(1) {
+    --rise-at: 620ms;
+  }
+
+  .view > :nth-child(2) {
+    --rise-at: 660ms;
+  }
+
+  .view > :nth-child(3) {
+    --rise-at: 700ms;
+  }
+
+  .tabbar {
+    --rise-at: 780ms;
+  }
+
+  @keyframes intro-hold {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes intro-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+  }
+
+  @keyframes intro-type {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes intro-rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}
+
+/* Without motion there is nothing to replay. */
+@media (prefers-reduced-motion: reduce) {
+  [data-action='intro-replay'] {
+    display: none;
+  }
+}

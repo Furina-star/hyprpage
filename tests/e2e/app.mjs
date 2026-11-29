@@ -90,6 +90,9 @@ const noOverflow = () => ev('document.documentElement.scrollWidth <= window.inne
 
 await send('Runtime.enable');
 await send('Page.enable');
+// Checks run without motion; the opening has its own section near the end.
+const motion = (value) => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value }] });
+await motion('reduce');
 // Watch the network from the first load on.
 await send('Network.enable');
 await send('Page.navigate', { url: URL_ });
@@ -1063,6 +1066,48 @@ const keyList = await ev(`[...document.querySelectorAll('#settings dt code')].ma
 check('About lists the new keys', keyList.includes('s') && keyList.includes('c'), keyList.join());
 await shot('footer-keys');
 await send('Emulation.clearDeviceMetricsOverride');
+
+// The opening: skipped with reduced motion, replayable, cut short by any input, never a trap.
+const introState = () => ev(`document.documentElement.dataset.intro ?? ''`);
+const animating = () => ev(`document.getAnimations().filter((a) => a.playState === 'running').length`);
+const winStyle = (name) => ev(`const w = document.querySelector('.win'); w ? getComputedStyle(w).${name} : 'no .win'`);
+await fresh();
+check('reduce motion: no intro, nothing hidden', (await introState()) === '' && (await animating()) === 0 && (await winStyle('opacity')) === '1', `${await introState()} ${await animating()}`);
+await press('.tabbar [data-action="settings"]');
+check('reduce motion hides Replay', await ev(`const b = document.querySelector('[data-action="intro-replay"]'); !!b && !b.offsetParent`));
+await escape();
+await motion('no-preference');
+await maybeClick('[data-action="settings"]');
+await maybeClick('[data-action="intro-replay"]');
+check('Replay plays the opening', (await introState()) === 'play' && (await animating()) > 0 && !(await dialogOpen()), `${await introState()} ${await animating()}`);
+await key('l');
+check('a key finishes it and still works', (await introState()) === '' && (await text('#stepLbl')) === 'step 1 / 12', await text('#stepLbl'));
+await escape();
+await maybeClick('[data-action="settings"]');
+await maybeClick('[data-action="intro-replay"]');
+await sleep(1300);
+check('it ends by itself', (await introState()) === '' && (await winStyle('transform')) === 'none');
+await send('Page.reload');
+// The context is gone for a moment while the page reloads, so a failed read just tries again.
+let played = false;
+for (let i = 0; i < 60 && !played; i++) {
+  await sleep(25);
+  played = (await introState().catch(() => '')) === 'play';
+}
+await sleep(1500);
+check('it plays on load and finishes', played && (await introState()) === '' && (await winStyle('opacity')) === '1', `${played} ${await introState()}`);
+await send('Network.setBlockedURLs', { urls: ['*.wasm'] });
+await open(URL_);
+check('an engine error stays readable', await ev(`const f = document.querySelector('.fatal'); !!f && f.offsetParent !== null && getComputedStyle(f).opacity === '1'`));
+await send('Network.setBlockedURLs', { urls: ['*.js'] });
+await send('Page.navigate', { url: URL_ });
+await sleep(500);
+check('window waits for the script', (await winStyle('opacity')) === '0', await winStyle('opacity'));
+await sleep(3100);
+check('window appears even without scripts', (await winStyle('opacity')) === '1', await winStyle('opacity'));
+await send('Network.setBlockedURLs', { urls: [] });
+await motion('reduce');
+await open(URL_);
 
 // Only the font files the page can use are built.
 const fonts = readdirSync(new URL('../../dist/assets/', import.meta.url)).filter((f) => /\.woff2?$/.test(f));

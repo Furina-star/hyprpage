@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- hyprpage: Hyprland VRAM workspace cache page replacement simulator (Rust + WASM engine). -->
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-intro="wait">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -322,10 +322,13 @@
               <div id="wallpapers" class="choices" role="group" aria-label="Wallpaper"></div>
               <p id="wallCredit" class="muted" aria-live="polite"></p>
             </div>
-            <label class="setting">
-              <span>Opening text</span>
-              <input id="titleInput" type="text" maxlength="24" placeholder="hyprpage" autocomplete="off" spellcheck="false" />
-            </label>
+            <div class="setting">
+              <label for="titleInput">Opening text</label>
+              <span class="seg">
+                <input id="titleInput" type="text" maxlength="24" placeholder="hyprpage" autocomplete="off" spellcheck="false" />
+                <button class="btn" data-action="intro-replay">Replay</button>
+              </span>
+            </div>
           </div>
           <div id="tab-sim" role="tabpanel" aria-labelledby="tabbtn-sim" hidden>
             <div class="setting">

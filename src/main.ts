@@ -16,6 +16,7 @@ import { EAT_INPUTS, renderAnalyze } from './views/analyze';
 import { render } from './views/app';
 import { $ } from './views/dom';
 import { closeGuide, initGuide, nextGuide, openGuide } from './views/guide';
+import { openingIntro, playIntro } from './views/intro';
 import { bindSettings, buildSettings, closeSettings, openSettings, pickWallpaper, settingsOpen, showTab } from './views/settings';
 import { buildAppsEditor } from './views/simulate';
 
@@ -140,6 +141,11 @@ function onClick(e: MouseEvent): void {
       break;
     case 'settings-close':
       closeSettings();
+      break;
+    case 'intro-replay':
+      closeSettings();
+      window.scrollTo(0, 0);
+      playIntro();
       break;
     case 'guide-again':
       closeSettings();
@@ -327,6 +333,7 @@ async function main(): Promise<void> {
   loadPreset('class');
   focusContent();
   initGuide();
+  openingIntro();
 }
 
 main().catch((err) => {
