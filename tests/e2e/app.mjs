@@ -795,6 +795,12 @@ for (let width = 701; width <= 1301; width += 20) {
   if (await ev(`const k = document.querySelector('.tabbar .keys'); !!k.offsetParent && k.scrollWidth > k.clientWidth`)) clipped.push(width);
 }
 check('key hints are never cut off', clipped.length === 0, clipped.join());
+const hintAt = async (width) => {
+  await screen(width, 800);
+  return ev(`document.querySelector('.tabbar .keys').innerText`);
+};
+const [narrowHint, wideHint] = [await hintAt(1200), await hintAt(1280)];
+check('palette and settings keys are hinted from 1280px', narrowHint.includes('t theme') && !narrowHint.includes('colours') && wideHint.includes('s settings'), `${narrowHint} | ${wideHint}`);
 check('key hints show on a wide window', await ev(`!!document.querySelector('.tabbar .keys').offsetParent`));
 
 await phone(420, 900);
@@ -970,6 +976,42 @@ check('reset preferences clears colours', (await root('palette')) === 'tokyo' &&
 await ev(`localStorage.setItem('hyprpage.palette', 'mud'); localStorage.setItem('hyprpage.tune', '{')`);
 await reload();
 check('corrupt stored colours give the defaults', (await root('palette')) === 'tokyo', await root('palette'));
+
+// Keys: `c` cycles the palette and `s` opens settings; fields, modifiers and the open dialog are left alone.
+const chord = (k, init = {}, sel = 'body') =>
+  ev(`document.querySelector(${JSON.stringify(sel)}).dispatchEvent(new KeyboardEvent('keydown', {key: '${k}', bubbles: true, cancelable: true, ...${JSON.stringify(init)}}))`);
+const settingsShown = () => ev(`document.querySelector('dialog#settings').open`);
+await screen(1280, 900);
+await chord('c');
+check('c picks the next palette', (await root('palette')) === 'catppuccin' && (await ev(`localStorage.getItem('hyprpage.palette')`)) === 'catppuccin', await root('palette'));
+await chord('C', { shiftKey: true });
+check('C does the same', (await root('palette')) === 'gruvbox', await root('palette'));
+for (const mod of ['ctrlKey', 'altKey', 'metaKey']) {
+  await chord('c', { [mod]: true });
+  await chord('s', { [mod]: true });
+}
+await chord('c', {}, '#preset');
+await chord('s', {}, '#preset');
+check('c and s skip fields and modifiers', (await root('palette')) === 'gruvbox' && !(await settingsShown()), await root('palette'));
+const sHandled = !(await chord('s'));
+check('s opens settings on the first tab', sHandled && (await settingsShown()) && (await visible('#palettes')));
+await chord('c');
+check('c is ignored while settings is open', (await root('palette')) === 'gruvbox', await root('palette'));
+await click('[data-action="settings-close"]');
+await chord('S', { shiftKey: true });
+check('S opens settings too', await settingsShown());
+await click('[data-action="settings-close"]');
+const hint = await text('.keys');
+check('footer names the new keys', hint.includes('c colours') && hint.includes('s settings'), hint);
+for (const width of [1280, 1024]) {
+  await screen(width, 900);
+  const lines = await ev(`const r = document.createRange(); r.selectNodeContents(document.querySelector('.keys')); new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size`);
+  check(`footer key hint is one line at ${width}px`, lines <= 1 && (await noOverflow()), `${lines}`);
+}
+check('settings button names its key', (await attr('.tabbar [data-action="settings"]', 'title')) === 'Settings (s)');
+const keyList = await ev(`[...document.querySelectorAll('#settings dt code')].map((c) => c.textContent)`);
+check('About lists the new keys', keyList.includes('s') && keyList.includes('c'), keyList.join());
+await shot('footer-keys');
 await send('Emulation.clearDeviceMetricsOverride');
 
 // Only the font files the page can use are built.

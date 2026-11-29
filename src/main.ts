@@ -5,7 +5,7 @@ import './styles/index.css';
 import init, { default_policy } from './pkg/hyprpage_engine.js';
 import { DEFAULT_APPS, assignApp, randomRefs, shuffleApps } from './core/apps';
 import { applyRefs, dockRef, go, guess, loadPreset, onChange, pickVictim, reset, setApps, setFrames, setPalette, setPolicy, setTune, showApps, stop, togglePlay, togglePredict } from './core/actions';
-import { parsePalette, tuneRole, type Accent, type Role } from './core/colours';
+import { nextPalette, parsePalette, tuneRole, type Accent, type Role } from './core/colours';
 import { toCsv, toMarkdown } from './core/export';
 import { loadPrefs } from './core/prefs';
 import { POLICIES, PRESETS, isPolicy } from './core/presets';
@@ -266,6 +266,13 @@ function onKey(e: KeyboardEvent): void {
   } else if (k === 'r') reset();
   else if (k === 'Escape') closeGuide();
   else if (k === 't' || k === 'T') toggleTheme();
+  else if (k === 'c' || k === 'C') setPalette(nextPalette(state.palette));
+  else if (k === 's' || k === 'S') {
+    // Keep the keystroke out of whatever the dialog focuses.
+    e.preventDefault();
+    openSettings();
+    render();
+  }
 }
 
 // Attach all listeners once; clicks are delegated.

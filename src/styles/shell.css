@@ -216,6 +216,13 @@
   }
 }
 
+/* The last two hints need a wider bar; narrower ones show the rest whole. */
+@media (max-width: 1279px) {
+  .keys-more {
+    display: none;
+  }
+}
+
 /* Filled like a pill so it stays readable on any wallpaper. */
 .repo {
   padding: 1px 12px;
