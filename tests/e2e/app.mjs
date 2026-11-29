@@ -230,8 +230,9 @@ check('predict wrong frame scores wrong', (await score_()) === 'score 3 / 4', aw
 check('predict says wrong', (await text('#explain')).startsWith('Wrong.'), await text('#explain'));
 await shot('predict-wrong');
 await click('[data-action="prev"]');
+const askedAgain = await visible('#guessBtns');
 await maybeClick('[data-action="next"]');
-check('predict does not score a step twice', (await score_()) === 'score 3 / 4' && (await text('#stepLbl')) === 'step 4 / 12', await score_());
+check('predict going back does not ask again', (await score_()) === 'score 3 / 4' && (await text('#stepLbl')) === 'step 4 / 12' && !askedAgain, await score_());
 await click('#dock [data-v="5"]');
 check('predict ignores the dock', (await text('#stepLbl')) === 'step 4 / 12', await text('#stepLbl'));
 await guess('miss');
@@ -475,6 +476,16 @@ await apply('1 2 3');
 await view('analyze');
 const marks = await ev(`[...document.querySelectorAll('#score .srow')].map(r => r.classList.contains('best') + ' ' + r.querySelector('.sbest').textContent).join()`);
 check('a full tie marks no policy lowest', marks === Array(4).fill('false all tied').join(), marks);
+
+// A matrix click cannot reveal an unanswered step either.
+await reload();
+await click('#predictBtn');
+await click('[data-action="guess"][data-v="miss"]');
+await click('[data-action="guess"][data-v="miss"]');
+await view('table');
+await click('.matrix th[data-col="7"]');
+await view('simulate');
+check('matrix click cannot skip ahead in Predict', (await text('#stepLbl')) === 'step 2 / 12', await text('#stepLbl'));
 
 check('no console errors', errors.length === 0, errors.join(' | '));
 console.log(results.join('\n'));
