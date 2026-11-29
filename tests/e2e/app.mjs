@@ -462,6 +462,13 @@ check('predict exposes on', (await attr('#predictBtn', 'aria-pressed')) === 'tru
 check('predict prompt is announced', (await attr('#predictPrompt', 'aria-live')) === 'polite');
 await shot('chips');
 
+// The victim question still names the incoming page.
+await reload();
+await click('#predictBtn');
+for (let k = 0; k < 4; k++) await click('[data-action="guess"][data-v="miss"]');
+const ask = await text('#predictPrompt');
+check('victim question names the page', ask === 'Which frame will be evicted for firefox (2)? Pick its card.', ask);
+
 check('no console errors', errors.length === 0, errors.join(' | '));
 console.log(results.join('\n'));
 const failed = results.filter((r) => r.startsWith('FAIL')).length;

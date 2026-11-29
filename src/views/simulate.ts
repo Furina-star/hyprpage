@@ -116,7 +116,7 @@ function renderPredict(sim: Simulation): void {
   } else if (asking) {
     const name = state.labels === 'apps' ? `${appName(page)} (${page})` : `page ${page}`;
     prompt.textContent = state.pendingMiss
-      ? 'Which frame will be evicted? Pick its card.'
+      ? `Which frame will be evicted for ${name}? Pick its card.`
       : `Request ${state.cursor + 1}: ${name}. Hit or miss?`;
   }
   // The guess buttons vanish at the end; keyboard focus moves to what comes next.
