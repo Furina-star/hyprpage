@@ -10,7 +10,7 @@
 ![WebAssembly](https://img.shields.io/badge/WebAssembly-wasm--pack-654ff0?logo=webassembly&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-no%20framework-3178c6?logo=typescript&logoColor=white)
 
-[**Open the live app**](https://furina-star.github.io/hyprpage/) · [github.com/Furina-star/hyprpage](https://github.com/Furina-star/hyprpage)
+[**Open the live app**](https://furina-star.github.io/hyprpage/)
 
 ![Simulate view](docs/images/simulate.png)
 
