@@ -86,6 +86,51 @@ await sleep(1500);
 await ev(`localStorage.clear(); localStorage.setItem('hyprpage.theme','dark'); location.reload()`);
 await sleep(1500);
 
+// First-run guide: shown once, steps through, closes, reopens from `?`.
+const reload = async () => {
+  await ev('location.reload()');
+  await sleep(1500);
+};
+const guideShown = () => ev(`!!document.getElementById('guide')?.offsetParent`);
+const guideText = () => ev(`document.getElementById('guideText')?.textContent ?? 'no #guideText'`);
+const guideClick = (a) => ev(`document.querySelector('[data-action="${a}"]')?.click()`);
+check('guide shows on first run', await guideShown());
+check('guide step 1', (await guideText()) === '1. Pick a workload and the number of frames.', await guideText());
+const guideBorders = await borders();
+check('guide has no borders', guideBorders.length === 0, guideBorders.join(' '));
+await shot('guide');
+await guideClick('guide-next');
+check('guide step 2', (await guideText()) === '2. Press Next ▶ to handle one request.', await guideText());
+await guideClick('guide-next');
+check('guide step 3', (await guideText()) === '3. Read the sentence above the frames: it says what happened and why.', await guideText());
+await guideClick('guide-next');
+check('finishing hides the guide', !(await guideShown()) && (await ev(`localStorage.getItem('hyprpage.guideSeen')`)) === '1');
+await reload();
+check('guide stays away after finishing', !(await guideShown()));
+await guideClick('guide-open');
+check('? reopens the guide at step 1', (await guideShown()) && (await guideText()).startsWith('1.'));
+await key('Escape');
+check('Escape closes the guide', !(await guideShown()));
+await ev(`localStorage.removeItem('hyprpage.guideSeen')`);
+await reload();
+await guideClick('guide-close');
+await reload();
+check('guide stays away after close', !(await guideShown()));
+
+// Storage that throws must not stop the app from loading (only on the `?blocked` URL).
+await send('Page.addScriptToEvaluateOnNewDocument', {
+  source: `if (location.search === '?blocked') Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });`,
+});
+const open = async (url) => {
+  await send('Page.navigate', { url });
+  await sleep(1500);
+};
+await open(`${URL_}?blocked`);
+check('loads with storage blocked', (await ev(`document.getElementById('explain')?.textContent ?? ''`)).includes('12 requests'));
+await open(URL_);
+await ev(`localStorage.setItem('hyprpage.guideSeen', '1')`);
+await reload();
+
 // Step 0: one view, an instruction, no totals.
 check('only one view visible', (await ev(`document.querySelectorAll('[id^="view-"]:not([hidden])').length`)) === 1);
 const intro = await text('#explain');

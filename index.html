@@ -22,6 +22,7 @@
           <button class="btn" data-action="view" data-v="table">Table</button>
         </nav>
         <button id="predictBtn" class="btn" data-action="predict" title="Guess each step before it is shown">Predict</button>
+        <button class="btn sq" data-action="guide-open" title="How to use this" aria-label="Show the guide">?</button>
         <span class="spacer"></span>
         <div class="seg" role="group" aria-label="Labels">
           <button class="btn" data-action="labels" data-v="apps">Apps+ID</button>
@@ -51,6 +52,11 @@
         <button class="btn" data-action="apply">Apply</button>
       </div>
       <div id="refsError" class="refs-error" role="alert" hidden></div>
+      <aside id="guide" class="guide" aria-label="Guide" hidden>
+        <p id="guideText" aria-live="polite"></p>
+        <button id="guideNext" class="btn primary" data-action="guide-next">Next tip</button>
+        <button class="btn" data-action="guide-close">Close</button>
+      </aside>
     </header>
 
     <main>

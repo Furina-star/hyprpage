@@ -10,6 +10,7 @@ import { KEY, readStore, writeStore } from './core/storage';
 import { renderAnalyze } from './views/analyze';
 import { render } from './views/app';
 import { $ } from './views/dom';
+import { closeGuide, initGuide, nextGuide, openGuide } from './views/guide';
 import { renderDock } from './views/simulate';
 
 const refsText = () => $<HTMLInputElement>('refs').value;
@@ -147,6 +148,15 @@ function onClick(e: MouseEvent): void {
       scanBelady();
       render();
       break;
+    case 'guide-open':
+      openGuide();
+      break;
+    case 'guide-next':
+      nextGuide();
+      break;
+    case 'guide-close':
+      closeGuide();
+      break;
     case 'copy-md':
       void copyText(toMarkdown(currentSim(), state.labels)).then((ok) => flash(btn, ok ? 'Copied ✓' : 'Copy failed'));
       break;
@@ -182,6 +192,7 @@ function onKey(e: KeyboardEvent): void {
     e.preventDefault();
     step(state.cursor + 1);
   } else if (k === 'r') reset();
+  else if (k === 'Escape') closeGuide();
   else if (k === 't' || k === 'T') toggleTheme();
 }
 
@@ -215,6 +226,7 @@ async function main(): Promise<void> {
   onChange(render);
   bind();
   loadPreset('class');
+  initGuide();
 }
 
 main().catch((err) => {
