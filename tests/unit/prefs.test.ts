@@ -1,8 +1,10 @@
 // Unit test: saved preferences load with defaults, precedence and validation.
 
 import assert from 'node:assert/strict';
+import { statSync } from 'node:fs';
 import test from 'node:test';
 import { loadPrefs } from '../../src/core/prefs.ts';
+import { CATALOG } from '../../src/core/wallpapers.ts';
 
 const env = { urlDefault: null, builtin: 'fifo', prefersLight: false };
 // A read function over a plain object instead of localStorage.
@@ -44,4 +46,19 @@ test('unknown stored values fall back', () => {
   const read = from({ 'hyprpage.speed': '9999', 'hyprpage.wallpaper': 'xyz', 'hyprpage.distro': 'gentoo', 'hyprpage.theme': 'blue' });
   const p = loadPrefs(read, { ...env, prefersLight: true });
   assert.deepEqual([p.speedMs, p.wallpaper, p.distro, p.theme], [800, 'ridges', 'arch', 'light']);
+});
+
+// Every catalog id is accepted, and each picture names its artist, licence and file page.
+test('every wallpaper id loads, and pictures are fully credited', () => {
+  for (const w of CATALOG) assert.equal(loadPrefs(from({ 'hyprpage.wallpaper': w.id }), env).wallpaper, w.id);
+  const pictures = CATALOG.filter((w) => w.source);
+  assert.deepEqual(pictures.map((w) => w.id), ['wave', 'rain', 'redfuji', 'snow', 'wheat', 'andes']);
+  for (const w of pictures) {
+    assert.ok(w.artist && w.year && w.licence, w.id);
+    assert.match(w.source!, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, w.id);
+    for (const dir of ['', 'thumb/']) {
+      const size = statSync(new URL(`../../src/assets/wallpapers/${dir}${w.id}.jpg`, import.meta.url)).size;
+      assert.ok(size < (dir ? 30_000 : 450_000), `${dir}${w.id} ${size}`);
+    }
+  }
 });

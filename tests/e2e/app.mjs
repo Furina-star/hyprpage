@@ -599,7 +599,7 @@ const first = await wallpaper();
 check('ridges by default', first[0] === 'ridges' && first[1] === 'wp-ridges', JSON.stringify(first));
 check('photos load only when chosen', (await photosFetched()).length === 0, JSON.stringify(await photosFetched()));
 await screen(1280, 900);
-for (const name of ['ridges', 'frames', 'wave', 'rain']) {
+for (const name of ['ridges', 'frames', 'wave', 'rain', 'redfuji', 'snow', 'wheat', 'andes']) {
   await ev(`localStorage.setItem('hyprpage.wallpaper', '${name}')`);
   await reload();
   await sleep(300);
@@ -941,7 +941,7 @@ check('default colours are Tokyo Night', (await colours()) === TOKYO, await colo
 const farBefore = await token('--wp-far');
 await pick('.tabbar [data-action="settings"]');
 const offered = await ev(`[document.querySelectorAll('[data-action="palette"]').length, document.querySelectorAll('[data-action="tune"]').length].join()`);
-check('5 palettes and 4 rows of 8 swatches', offered === '5,32', offered);
+check('11 palettes and 4 rows of 8 swatches', offered === '11,32', offered);
 check('default swatches are marked', (await chosen()) === 'blue,cyan,green,red', await chosen());
 await pick('[data-action="palette"][data-v="nord"]');
 check('a palette recolours at once', (await colours()) === '#2e3440,#88c0d0,#81a1c1,#a3be8c,#c87a81', await colours());

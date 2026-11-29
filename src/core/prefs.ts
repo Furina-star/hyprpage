@@ -4,9 +4,10 @@ import { parseApps } from './apps.ts';
 import { parsePalette, parseTune, type PaletteId, type Tune } from './colours.ts';
 import { isPolicy } from './presets.ts';
 import { KEY } from './storage.ts';
+import { CATALOG } from './wallpapers.ts';
 import type { DistroChoice, ExplainMode, Labels, PolicyId, Theme, WallpaperId } from './types';
 
-export const WALLPAPERS: WallpaperId[] = ['ridges', 'frames', 'wave', 'rain'];
+export const WALLPAPERS: WallpaperId[] = CATALOG.map((w) => w.id);
 export const DISTROS: DistroChoice[] = ['arch', 'debian', 'ubuntu', 'fedora', 'mint', 'nixos', 'random', 'match'];
 // Milliseconds per step, slowest first.
 export const SPEEDS = [1600, 800, 400, 200];

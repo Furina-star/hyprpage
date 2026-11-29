@@ -6,7 +6,7 @@ export type TraceTab = 'matrix' | 'exam' | 'audit';
 export type ViewId = 'simulate' | 'analyze' | 'table';
 export type ExplainMode = 'plain' | 'tech';
 export type Theme = 'dark' | 'light';
-export type WallpaperId = 'ridges' | 'frames' | 'wave' | 'rain';
+export type WallpaperId = 'ridges' | 'frames' | 'wave' | 'rain' | 'redfuji' | 'snow' | 'wheat' | 'andes';
 export type LogoId = 'arch' | 'debian' | 'ubuntu' | 'fedora' | 'mint' | 'nixos' | 'tux' | 'windows' | 'macos' | 'android';
 export type DistroChoice = 'arch' | 'debian' | 'ubuntu' | 'fedora' | 'mint' | 'nixos' | 'random' | 'match';
 

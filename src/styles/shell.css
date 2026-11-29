@@ -20,9 +20,13 @@
   display: block;
 }
 
-/* Photographs are oversized so the paper margin around each print is cropped away. */
+/* Pictures are oversized so the paper margin around each print is cropped away. */
 [data-wallpaper='wave'] .wallpaper::before,
-[data-wallpaper='rain'] .wallpaper::before {
+[data-wallpaper='rain'] .wallpaper::before,
+[data-wallpaper='redfuji'] .wallpaper::before,
+[data-wallpaper='snow'] .wallpaper::before,
+[data-wallpaper='wheat'] .wallpaper::before,
+[data-wallpaper='andes'] .wallpaper::before {
   content: '';
   position: absolute;
   inset: -5%;
@@ -34,6 +38,22 @@
 
 [data-wallpaper='rain'] .wallpaper::before {
   background: url('../assets/wallpapers/rain.jpg') center / cover;
+}
+
+[data-wallpaper='redfuji'] .wallpaper::before {
+  background: url('../assets/wallpapers/redfuji.jpg') center / cover;
+}
+
+[data-wallpaper='snow'] .wallpaper::before {
+  background: url('../assets/wallpapers/snow.jpg') center / cover;
+}
+
+[data-wallpaper='wheat'] .wallpaper::before {
+  background: url('../assets/wallpapers/wheat.jpg') center / cover;
+}
+
+[data-wallpaper='andes'] .wallpaper::before {
+  background: url('../assets/wallpapers/andes.jpg') center / cover;
 }
 
 [data-theme='dark'] .wallpaper::before {
