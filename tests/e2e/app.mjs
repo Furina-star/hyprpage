@@ -1096,6 +1096,20 @@ for (let i = 0; i < 60 && !played; i++) {
 }
 await sleep(1500);
 check('it plays on load and finishes', played && (await introState()) === '' && (await winStyle('opacity')) === '1', `${played} ${await introState()}`);
+// Elsewhere: a frame pops only when its step changes, and every effect is shorter than a 4x step.
+const popping = () => ev(`document.querySelectorAll('#frames .card.fx').length`);
+await fresh();
+await key('l');
+check('a loading frame pops once', (await popping()) === 1, `${await popping()}`);
+await key('t');
+check('redraws do not replay it', (await popping()) === 0, `${await popping()}`);
+const longest = await ev(`Math.max(0, ...[...document.querySelectorAll('.btn, .chip, .say, .card, .view')].flatMap((e) => { const s = getComputedStyle(e); return (s.transitionDuration + ',' + s.animationDuration).split(',').map(parseFloat); }))`);
+check('effects are shorter than a 4x step', longest > 0 && longest < 0.2, String(longest));
+await key('l');
+check('a new step pops again', (await popping()) === 1, `${await popping()}`);
+await click('[data-action="settings"]');
+check('the dialog eases in', await ev(`getComputedStyle(document.querySelector('#settings')).animationName !== 'none'`));
+await click('[data-action="settings-close"]');
 await send('Network.setBlockedURLs', { urls: ['*.wasm'] });
 await open(URL_);
 check('an engine error stays readable', await ev(`const f = document.querySelector('.fatal'); !!f && f.offsetParent !== null && getComputedStyle(f).opacity === '1'`));

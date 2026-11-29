@@ -1,4 +1,4 @@
-/* The opening: the window pops in, the title types itself and the rest settles into place. */
+/* Motion: the opening, then short effects for dialogs, views, controls and frames. */
 
 @media (prefers-reduced-motion: no-preference) {
   /* Held back until the script takes over, and shown anyway after 3 s if it never does. */
@@ -53,6 +53,92 @@
 
   .tabbar {
     --rise-at: 780ms;
+  }
+
+  /* After the opening, effects stay shorter than one step of 4x playback (200 ms). */
+  .prefs-dialog[open] {
+    animation: fx-rise 160ms ease-out;
+  }
+
+  .prefs-dialog[open]::backdrop {
+    animation: fx-fade 160ms ease-out;
+  }
+
+  /* A transition, so the opening's own animation on the guide does not start it a second time. */
+  .guide {
+    transition:
+      opacity 160ms ease-out,
+      translate 160ms ease-out;
+  }
+
+  @starting-style {
+    .guide {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+
+  .view,
+  [role='tabpanel'] {
+    animation: fx-fade 140ms ease-out;
+  }
+
+  .btn,
+  select,
+  .swatch,
+  .chip {
+    transition:
+      background-color 120ms,
+      color 120ms,
+      translate 120ms;
+  }
+
+  :is(.btn, .swatch, .chip):active {
+    translate: 0 1px;
+  }
+
+  /* Hit and miss tints, palettes and light or dark blend instead of switching. */
+  .say,
+  .win,
+  .pane,
+  .app,
+  .tabbar {
+    transition:
+      background-color 180ms,
+      color 180ms;
+  }
+
+  .card.fx.loaded {
+    animation: fx-pop 180ms ease-out;
+  }
+
+  .card.fx.hit {
+    animation: fx-pulse 180ms ease-out;
+  }
+
+  @keyframes fx-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fx-rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  @keyframes fx-pop {
+    from {
+      transform: scale(0.92);
+    }
+  }
+
+  @keyframes fx-pulse {
+    50% {
+      transform: scale(1.04);
+    }
   }
 
   @keyframes intro-hold {

@@ -18,6 +18,8 @@ const QUEUE_HINT: Record<PolicyId, string> = {
 
 let timelineKey = '';
 let shownCursor = -1;
+// The step the cards last showed.
+let cardsKey = '';
 
 let dockApps: number[] | null = null;
 
@@ -174,6 +176,10 @@ function renderFrames(sim: Simulation, st: Step | null): void {
   const frames = st ? st.frames : Array(sim.frame_count).fill(null);
   $('queue').textContent = `queue [${st ? st.order_queue.join(' ') : ''}] ${QUEUE_HINT[state.policy]}`;
   const was = document.activeElement;
+  // Hit and load effects play only when the step itself changes, not on every redraw.
+  const key = `${state.version}|${state.policy}|${state.frames}|${state.cursor}`;
+  const changed = key !== cardsKey;
+  cardsKey = key;
   $('frames').innerHTML = (frames as Step['frames'])
     .map((f, i) => {
       if (!f)
@@ -183,6 +189,7 @@ function renderFrames(sim: Simulation, st: Step | null): void {
       if (st && i === st.hit_or_loaded_slot) {
         const kind = st.is_hit ? 'hit' : 'loaded';
         cls.push(kind);
+        if (changed) cls.push('fx');
         tags.push(`<span class="tag ${kind}">${kind.toUpperCase()}</span>`);
       }
       if (!state.predict && st && i === st.next_evict_slot) {
