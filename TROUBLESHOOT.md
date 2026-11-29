@@ -1,0 +1,15 @@
+# hyprpage troubleshooting
+
+Verified 2026-11-29 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
+
+| Symptom                                                 | Fix                                                                                                   |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `wasm-pack: command not found`                          | `cargo install wasm-pack --locked` (`npm run wasm` prepends `~/.cargo/bin` to `PATH`).                |
+| `can't find crate for core` (wasm32)                    | `rustup target add wasm32-unknown-unknown`.                                                           |
+| Vite: cannot resolve `./pkg/hyprpage_engine.js`         | Run `npm run wasm` (writes gitignored `src/pkg/`).                                                    |
+| First `npm run wasm` hangs/fails offline                | It downloads the matching `wasm-bindgen` CLI + `wasm-opt` once into `~/.cache/.wasm-pack`.            |
+| wasm-bindgen warns `target_features section is missing` | Do not set `strip = true` in `engine/Cargo.toml`.                                                     |
+| `wasm-opt` validation errors                            | Feature flags live in `[package.metadata.wasm-pack.profile.release]`.                                 |
+| Totals look wrong                                       | `npm test`; Class Notes must be FIFO 10M/2H, LRU 9M/3H, LFU 8M/4H, MFU 10M/2H.                        |
+| Wrong default policy                                    | Priority: `?default=` → `localStorage['hyprpage.default']` → `DEFAULT_POLICY` in `engine/src/lib.rs`. |
+| E2E                                                     | `npm run build && npm run preview`, then `npm run e2e` (headless Brave on CDP port 9333).             |
