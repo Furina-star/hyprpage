@@ -170,7 +170,9 @@ export function syncSettings(): void {
   const title = $<HTMLInputElement>('titleInput');
   if (cleanTitle(title.value) !== state.title) title.value = state.title;
   const picture = CATALOG.find((w) => w.id === state.wallpaper)!;
-  $('wallCredit').textContent = picture.artist ? `${picture.name} — ${picture.artist}, ${picture.year}` : picture.name;
+  const line = picture.artist ? `${picture.name} — ${picture.artist}, ${picture.year}` : picture.name;
+  // A live region: rewriting the same words would have a screen reader repeat them.
+  if ($('wallCredit').textContent !== line) $('wallCredit').textContent = line;
   const roles = resolveRoles(state.palette, state.tune);
   for (const b of $('swatches').querySelectorAll<HTMLElement>('[data-action="tune"]')) pressed(b, roles[b.dataset.role as Role] === b.dataset.v);
 }

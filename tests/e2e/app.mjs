@@ -1140,6 +1140,10 @@ await send('Input.insertText', { text: 'X' });
 const atLimit = await field();
 check('typing into a full field keeps the caret', atLimit[0] === 24 && atLimit[1].startsWith('X') && atLimit[2] === 1, JSON.stringify(atLimit));
 
+// A screen reader is not told the picture credit again on every keystroke.
+const repeats = await ev(`const seen = new MutationObserver(() => {}); seen.observe(document.getElementById('wallCredit'), { childList: true, characterData: true, subtree: true }); const i = document.getElementById('titleInput'); i.value = 'abc'; i.dispatchEvent(new Event('input')); const n = seen.takeRecords().length; seen.disconnect(); n`);
+check('the picture credit is not re-announced', repeats === 0, `${repeats}`);
+
 await click('[data-action="settings-close"]');
 await send('Emulation.clearDeviceMetricsOverride');
 await send('Network.setBlockedURLs', { urls: ['*.wasm'] });
