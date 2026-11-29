@@ -4,6 +4,7 @@ import { POLICIES, PRESETS, upper } from '../core/presets';
 import { state } from '../core/state';
 import { renderAnalyze } from './analyze';
 import { $, keepFocus, markOn, pressed } from './dom';
+import { renderPane } from './pane';
 import { renderSimulate } from './simulate';
 import { renderTable } from './table';
 
@@ -66,6 +67,7 @@ export function render(): void {
   $<HTMLSelectElement>('speed').value = String(state.speedMs);
   renderPolicies();
   renderSetup();
+  renderPane();
   for (const id of Object.keys(VIEWS)) $(`view-${id}`).hidden = id !== state.view;
   VIEWS[state.view]();
   $('solveTime').textContent = `engine: rust-wasm · solve ${state.solveMs.toFixed(2)} ms`;

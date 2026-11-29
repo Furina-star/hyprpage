@@ -524,6 +524,33 @@ for (const theme of ['dark', 'light']) {
   await key('t');
 }
 
+// Fastfetch pane: shown on wide screens and counting only the steps taken.
+const paneWidth = () => ev(`document.getElementById('pane')?.getBoundingClientRect().width ?? -1`);
+const paneText = () => ev(`document.getElementById('pane')?.textContent ?? ''`);
+const paneHas = async (...parts) => {
+  const t = await paneText();
+  return [parts.every((p) => t.includes(p)), t];
+};
+await reload();
+await screen(1280, 900);
+await sleep(200);
+check('pane shows at 1280', (await paneWidth()) > 0);
+await screen(1000, 900);
+await sleep(200);
+check('pane hides at 1000', (await paneWidth()) === 0, String(await paneWidth()));
+await send('Emulation.clearDeviceMetricsOverride');
+check('pane starts at Arch with no counts', ...(await paneHas('fastfetch', 'guest@hyprpage', 'Arch Linux', 'Step0 / 12', 'Faults0')));
+for (let k = 0; k < 4; k++) await click('[data-action="next"]');
+check('pane follows the steps', ...(await paneHas('Step4 / 12', 'Faults4')));
+await shot('pane');
+await reload();
+await click('#predictBtn');
+await click('[data-action="guess"][data-v="miss"]');
+await click('[data-action="guess"][data-v="miss"]');
+check('pane cannot run ahead in Predict', ...(await paneHas('Step2 / 12')));
+await view('analyze');
+check('pane cannot run ahead on Analyze', ...(await paneHas('Step2 / 12')));
+
 check('no console errors', errors.length === 0, errors.join(' | '));
 console.log(results.join('\n'));
 const failed = results.filter((r) => r.startsWith('FAIL')).length;
