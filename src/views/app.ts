@@ -3,7 +3,7 @@
 import { POLICIES, PRESETS, upper } from '../core/presets';
 import { state } from '../core/state';
 import { renderAnalyze } from './analyze';
-import { $, keepFocus, markOn } from './dom';
+import { $, keepFocus, markOn, pressed } from './dom';
 import { renderSimulate } from './simulate';
 import { renderTable } from './table';
 
@@ -20,7 +20,7 @@ function renderPolicies(): void {
   keepFocus($('tabs'), () => {
     $('tabs').innerHTML = POLICIES.map(
       (p, i) =>
-        `<button class="btn tab${p === state.policy ? ' active' : ''}" data-action="policy" data-v="${p}">` +
+        `<button class="btn tab${p === state.policy ? ' active' : ''}" data-action="policy" data-v="${p}" aria-pressed="${p === state.policy}">` +
         `${i + 1}:${upper(p)}${p === state.defaultPolicy ? '*' : ''}</button>`,
     ).join('');
   });
@@ -28,7 +28,7 @@ function renderPolicies(): void {
   const pin = $('pinBtn');
   pin.textContent = pinned ? `★ ${upper(state.policy)} is default` : `☆ pin ${upper(state.policy)} default`;
   pin.title = pinned ? `${upper(state.policy)} is the default policy` : `Make ${upper(state.policy)} the default policy`;
-  pin.classList.toggle('on', pinned);
+  pressed(pin, pinned);
 }
 
 // Workload, frame count and the reference editor.
@@ -38,7 +38,9 @@ function renderSetup(): void {
   preset.title = PRESETS.find((p) => p.id === state.preset)?.note ?? '';
   $('framesVal').textContent = String(state.frames);
   $('refsEditor').hidden = !state.editing;
-  document.querySelector('[data-action="edit-refs"]')!.classList.toggle('on', state.editing);
+  const edit = document.querySelector('[data-action="edit-refs"]')!;
+  edit.classList.toggle('on', state.editing);
+  edit.setAttribute('aria-expanded', String(state.editing));
 
   // Rewrite the input only when the list changed, so typed text survives re-renders.
   const input = $<HTMLInputElement>('refs');
@@ -60,7 +62,7 @@ export function render(): void {
   $('themeBtn').textContent = state.theme === 'dark' ? 'Dark (T)' : 'Light (T)';
   markOn('view', state.view);
   markOn('labels', state.labels);
-  $('predictBtn').classList.toggle('on', state.predict);
+  pressed($('predictBtn'), state.predict);
   renderPolicies();
   renderSetup();
   for (const id of Object.keys(VIEWS)) $(`view-${id}`).hidden = id !== state.view;

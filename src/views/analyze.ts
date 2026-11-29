@@ -4,7 +4,7 @@ import { eat_demand, eat_tlb } from '../pkg/hyprpage_engine.js';
 import { pct } from '../core/export';
 import { POLICIES, upper } from '../core/presets';
 import { currentSim, state } from '../core/state';
-import { $, bar, keepFocus } from './dom';
+import { $, bar, keepFocus, pressed } from './dom';
 
 export const EAT_INPUTS = ['ma', 'tpf', 'alpha', 'ttlb', 'tmem'];
 
@@ -30,7 +30,7 @@ function renderEat(missRatio: number): void {
 // FIFO faults per frame count, shown while the scanner is open.
 function renderBelady(): void {
   const b = state.belady;
-  document.querySelector('[data-action="belady"]')!.classList.toggle('on', state.beladyOpen);
+  pressed(document.querySelector('[data-action="belady"]')!, state.beladyOpen);
   if (!b) {
     $('belady').innerHTML = '';
     return;

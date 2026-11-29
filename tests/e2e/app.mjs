@@ -443,6 +443,25 @@ await reload();
 await view('analyze');
 check('stepping does not rebuild Analyze', await ev(`const n = document.querySelector('#score .srow'); document.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight'})); n === document.querySelector('#score .srow')`));
 
+// State is exposed to assistive tech and does not rely on colour.
+await reload();
+const pressedViews = [await attr('[data-action="view"][data-v="simulate"]', 'aria-pressed'), await attr('[data-action="view"][data-v="table"]', 'aria-pressed')];
+check('view tabs expose the pressed one', pressedViews.join() === 'true,false', pressedViews.join());
+check('policy tab exposes pressed', (await attr('#tabs .tab.active', 'aria-pressed')) === 'true');
+check('edit refs exposes collapsed', (await attr('[data-action="edit-refs"]', 'aria-expanded')) === 'false');
+await click('[data-action="edit-refs"]');
+check('edit refs exposes expanded', (await attr('[data-action="edit-refs"]', 'aria-expanded')) === 'true');
+await click('[data-action="next"]');
+const chip = [await attr('#timeline [data-step="1"]', 'aria-label'), await attr('#timeline [data-step="1"]', 'aria-current'), await attr('#timeline [data-step="2"]', 'aria-label')];
+check('timeline names the result', String(chip[0]).endsWith(', miss') && chip[1] === 'step' && !String(chip[2]).includes(', '), JSON.stringify(chip));
+const mark = await ev(`getComputedStyle(document.querySelector('#timeline [data-step="1"]'), '::after').content`);
+check('timeline marks a miss without colour', mark === '"M"', mark);
+check('predict exposes off', (await attr('#predictBtn', 'aria-pressed')) === 'false');
+await click('#predictBtn');
+check('predict exposes on', (await attr('#predictBtn', 'aria-pressed')) === 'true');
+check('predict prompt is announced', (await attr('#predictPrompt', 'aria-live')) === 'polite');
+await shot('chips');
+
 check('no console errors', errors.length === 0, errors.join(' | '));
 console.log(results.join('\n'));
 const failed = results.filter((r) => r.startsWith('FAIL')).length;

@@ -48,7 +48,12 @@ function renderTimeline(sim: Simulation): void {
     chip.classList.toggle('miss', past && !hit);
     chip.classList.toggle('now', i + 1 === state.cursor);
     chip.classList.toggle('ask', state.predict && i === state.revealed && state.cursor === state.revealed);
-    if (i + 1 === state.cursor) now = chip;
+    // The result and the current step are also said, not only tinted.
+    chip.setAttribute('aria-label', chip.title + (past ? (hit ? ', hit' : ', miss') : ''));
+    if (i + 1 === state.cursor) {
+      now = chip;
+      chip.setAttribute('aria-current', 'step');
+    } else chip.removeAttribute('aria-current');
   });
   // Follow the cursor only when it moved, so manual scrolling is not undone.
   if (state.cursor !== shownCursor) {

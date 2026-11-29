@@ -30,10 +30,16 @@ export function keepFocus(box: HTMLElement, draw: () => void): void {
   if (want) box.querySelector<HTMLElement>(want)?.focus();
 }
 
+// Show a toggle as on, both visually and to assistive tech.
+export function pressed(b: Element, on: boolean): void {
+  b.classList.toggle('on', on);
+  b.setAttribute('aria-pressed', String(on));
+}
+
 // Mark the pressed option of a segmented control.
 export function markOn(action: string, value: string): void {
   for (const b of document.querySelectorAll<HTMLElement>(`[data-action="${action}"]`))
-    b.classList.toggle('on', b.dataset.v === value);
+    pressed(b, b.dataset.v === value);
 }
 
 // Scroll a child into view inside its own scroll container only (never the page).
