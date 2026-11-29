@@ -1,0 +1,244 @@
+/* Simulate view: timeline, explanation, frame cards, playback, dock and running counts. */
+
+.timeline-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.timeline {
+  display: flex;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  /* Room for the focus ring inside the scroll box. */
+  padding: 3px;
+}
+
+.chip {
+  flex: 0 0 auto;
+  min-width: 32px;
+  padding: 3px 8px;
+  background: var(--panel);
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: var(--bg-hl);
+}
+
+.chip.hit {
+  background: var(--tint-hit);
+  color: var(--green);
+}
+
+.chip.miss {
+  background: var(--tint-miss);
+  color: var(--red);
+}
+
+.chip.now {
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.chip.hit.now {
+  background: var(--green);
+}
+
+.chip.miss.now {
+  background: var(--red);
+}
+
+#stepLbl {
+  white-space: nowrap;
+}
+
+/* Explanation */
+.say {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 16px;
+  min-height: 76px;
+  background: var(--panel);
+}
+
+.say.hit {
+  background: var(--tint-hit);
+}
+
+.say.miss {
+  background: var(--tint-miss);
+}
+
+.explain {
+  flex: 1 1 320px;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.explain pre {
+  font: inherit;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--fg-dim);
+}
+
+.say.hit .verdict {
+  color: var(--green);
+}
+
+.say.miss .verdict {
+  color: var(--red);
+}
+
+/* Frame cards */
+.frames {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.card {
+  background: var(--panel);
+  padding: 10px 14px;
+  min-height: 118px;
+}
+
+.card.hit {
+  background: var(--tint-hit);
+}
+
+.card.loaded {
+  background: var(--tint-loaded);
+}
+
+.card.evict {
+  background: var(--tint-next);
+}
+
+.card.empty {
+  color: var(--muted);
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.tag.hit {
+  color: var(--green);
+}
+
+.tag.loaded {
+  color: var(--cyan);
+}
+
+.tag.evict {
+  color: var(--orange);
+}
+
+.card-id {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.card-app {
+  color: var(--fg-dim);
+}
+
+.card-meta {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Frames and their queue hint read as one block. */
+#queue {
+  margin-top: -8px;
+  font-size: 12px;
+}
+
+.playback {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.playback .btn {
+  min-height: 34px;
+  padding: 4px 16px;
+}
+
+.dock,
+.dock-apps,
+.sofar,
+.swap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.dock {
+  gap: 8px;
+}
+
+.dock-apps {
+  gap: 4px;
+}
+
+.dock-app {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+}
+
+.dock-app .ws {
+  color: var(--blue);
+}
+
+.dock-app .glyph {
+  color: var(--cyan);
+}
+
+.sofar {
+  gap: 12px;
+}
+
+.swap {
+  gap: 6px;
+}
+
+.swapped {
+  background: var(--panel);
+  color: var(--fg-dim);
+  padding: 0 6px;
+}
+
+#transfer,
+.live {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+#transfer {
+  margin-top: -8px;
+}

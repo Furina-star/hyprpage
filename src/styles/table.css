@@ -1,0 +1,138 @@
+/* Table view: matrix, exam table and audit log, separated by cell fills. */
+
+.trace {
+  min-width: 0;
+}
+
+.scroll-x {
+  overflow-x: auto;
+}
+
+.scroll-y {
+  max-height: 70vh;
+  overflow: auto;
+}
+
+table {
+  border-collapse: separate;
+  border-spacing: 2px;
+}
+
+.matrix th,
+.matrix td {
+  min-width: 38px;
+  padding: 3px 6px;
+  text-align: center;
+  background: var(--panel);
+  cursor: pointer;
+}
+
+.matrix .rh {
+  position: sticky;
+  left: 0;
+  background: var(--control);
+  color: var(--muted);
+  text-align: left;
+  cursor: default;
+  z-index: 1;
+}
+
+.matrix td.app {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.matrix td.hit {
+  background: var(--tint-hit);
+  color: var(--green);
+  font-weight: 700;
+}
+
+.matrix td.loaded {
+  background: var(--tint-loaded);
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+td.h {
+  color: var(--green);
+  font-weight: 700;
+}
+
+td.m {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.matrix td.ev {
+  color: var(--yellow);
+}
+
+.matrix th.active {
+  background: var(--blue);
+  color: var(--on-accent);
+}
+
+.matrix td.active {
+  background: var(--tint-on);
+}
+
+.future {
+  opacity: 0.38;
+}
+
+.exam {
+  width: 100%;
+}
+
+.exam th,
+.exam td {
+  padding: 3px 8px;
+  text-align: left;
+  vertical-align: top;
+  background: var(--panel);
+}
+
+.exam thead th {
+  position: sticky;
+  top: 0;
+  background: var(--control);
+  color: var(--muted);
+}
+
+.exam tr {
+  cursor: pointer;
+}
+
+.exam tr.active td {
+  background: var(--tint-on);
+}
+
+.exam .reason {
+  font-size: 12px;
+  color: var(--fg-dim);
+}
+
+.audit {
+  background: var(--panel);
+  padding: 8px 10px;
+}
+
+.log-line {
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding: 0 6px;
+  cursor: pointer;
+}
+
+.log-line.h {
+  color: var(--green);
+}
+
+.log-line.m {
+  color: var(--fg-dim);
+}
+
+.log-line.active {
+  background: var(--tint-on);
+}

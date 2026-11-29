@@ -1,0 +1,37 @@
+// Small DOM helpers shared by the views.
+
+import { appName } from '../core/presets';
+import type { Labels } from '../core/types';
+
+export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+
+export const esc = (s: string) =>
+  s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+// Block bar like ████░░░░ for a 0..1 fraction.
+export function bar(frac: number, width = 16): string {
+  const n = Math.max(0, Math.min(width, Math.round(frac * width)));
+  return '█'.repeat(n) + '░'.repeat(width - n);
+}
+
+// Plain reasons gain app names in Apps+ID mode.
+export function plainWithApps(text: string, labels: Labels): string {
+  if (labels === 'raw') return text;
+  return text.replace(/\b([Pp]age) (\d+)/g, (_, w, d) => `${w} ${d} (${appName(Number(d))})`);
+}
+
+// Mark the pressed option of a segmented control.
+export function markOn(action: string, value: string): void {
+  for (const b of document.querySelectorAll<HTMLElement>(`[data-action="${action}"]`))
+    b.classList.toggle('on', b.dataset.v === value);
+}
+
+// Scroll a child into view inside its own scroll container only (never the page).
+export function keepVisible(box: HTMLElement, child: HTMLElement): void {
+  const b = box.getBoundingClientRect();
+  const c = child.getBoundingClientRect();
+  if (c.left < b.left + 40) box.scrollLeft -= b.left + 40 - c.left;
+  else if (c.right > b.right - 40) box.scrollLeft += c.right - b.right + 40;
+  if (c.top < b.top + 30) box.scrollTop -= b.top + 30 - c.top;
+  else if (c.bottom > b.bottom) box.scrollTop += c.bottom - b.bottom;
+}

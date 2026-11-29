@@ -1,0 +1,47 @@
+/* Tokyo Night (dark) / Tokyo Day (light) colours and the fills that replace outlines. */
+
+:root,
+[data-theme='dark'] {
+  --bg: #1a1b26;
+  --bg-hl: #292e42;
+  --fg: #c0caf5;
+  --fg-dim: #a9b1d6;
+  --muted: #737aa2;
+  --dot: #24283b;
+  --blue: #7aa2f7;
+  --cyan: #7dcfff;
+  --green: #9ece6a;
+  --yellow: #e0af68;
+  --orange: #ff9e64;
+  --red: #f7768e;
+  --on-accent: #16161e;
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --bg: #e1e2e7;
+  --bg-hl: #c4c8da;
+  --fg: #343b58;
+  --fg-dim: #3760bf;
+  --muted: #6172b0;
+  --dot: #cfd1d9;
+  --blue: #2e7de9;
+  --cyan: #007197;
+  --green: #587539;
+  --yellow: #8c6c3e;
+  --orange: #b15c00;
+  --red: #c4214f;
+  --on-accent: #e1e2e7;
+  color-scheme: light;
+}
+
+/* Derived from the palette above, so both themes follow. */
+:root {
+  --panel: color-mix(in srgb, var(--fg) 5%, var(--bg));
+  --control: color-mix(in srgb, var(--fg) 9%, var(--bg));
+  --tint-hit: color-mix(in srgb, var(--green) 14%, var(--bg));
+  --tint-miss: color-mix(in srgb, var(--red) 13%, var(--bg));
+  --tint-loaded: color-mix(in srgb, var(--cyan) 14%, var(--bg));
+  --tint-next: color-mix(in srgb, var(--orange) 13%, var(--bg));
+  --tint-on: color-mix(in srgb, var(--blue) 18%, var(--bg));
+}

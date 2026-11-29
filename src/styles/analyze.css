@@ -1,0 +1,172 @@
+/* Analyze view: final totals, scoreboard, access time and Belady panels. */
+
+.scope {
+  color: var(--blue);
+}
+
+.kpis,
+.duo {
+  display: grid;
+  gap: 8px;
+}
+
+.kpis {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.duo {
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  align-items: start;
+}
+
+.panel {
+  background: var(--panel);
+  padding: 12px 16px;
+  min-width: 0;
+}
+
+.panel h3 {
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.big {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.blk {
+  letter-spacing: -1px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.panel.hit .big,
+.panel.hit .blk {
+  color: var(--green);
+}
+
+.panel.miss .big,
+.panel.miss .blk {
+  color: var(--red);
+}
+
+.badge {
+  font-size: 15px;
+  padding: 2px 10px;
+}
+
+.badge.good {
+  color: var(--green);
+  background: var(--tint-hit);
+}
+
+.badge.bad {
+  color: var(--red);
+  background: var(--tint-miss);
+}
+
+/* Scoreboard rows double as policy buttons. */
+.score {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.score .srow {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 76px 76px;
+  gap: 8px;
+  align-items: center;
+  text-align: left;
+  background: transparent;
+  color: var(--fg);
+  font-weight: 400;
+}
+
+.score .srow:hover {
+  background: var(--bg-hl);
+}
+
+.score .srow.active {
+  background: var(--tint-on);
+}
+
+.sname {
+  font-weight: 700;
+}
+
+.srow .blk {
+  color: var(--red);
+}
+
+.srow.best .blk,
+.srow.best .sbest {
+  color: var(--green);
+}
+
+.sbest {
+  font-size: 11px;
+}
+
+.eat-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 6px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.eat-inputs label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.eat-inputs input {
+  width: 72px;
+}
+
+.belady {
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.belady .warn {
+  color: var(--yellow);
+}
+
+.belady .ok {
+  color: var(--green);
+}
+
+.brow {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 28px;
+  gap: 6px;
+  color: var(--fg-dim);
+}
+
+.brow .blk {
+  color: var(--blue);
+}
+
+.brow.bad,
+.brow.bad .blk {
+  color: var(--yellow);
+}
+
+@media (max-width: 560px) {
+  .duo {
+    grid-template-columns: 1fr;
+  }
+
+  .score .srow {
+    grid-template-columns: 44px minmax(0, 1fr) 76px;
+  }
+
+  .sbest {
+    display: none;
+  }
+}

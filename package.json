@@ -10,7 +10,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "e2e": "node scripts/e2e.mjs /tmp"
+    "e2e": "node tests/e2e/app.mjs /tmp"
   },
   "devDependencies": {
     "typescript": "^5.6.0",

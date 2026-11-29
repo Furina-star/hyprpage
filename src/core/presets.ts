@@ -1,6 +1,6 @@
-// Hyprland app catalog (page ID -> app) and workload presets for hyprpage.
+// Hyprland app catalog (page ID to app), workload presets and reference-string parsing.
 
-export type PolicyId = 'fifo' | 'lru' | 'lfu' | 'mfu';
+import type { Labels, PolicyId } from './types';
 
 export const POLICIES: PolicyId[] = ['fifo', 'lru', 'lfu', 'mfu'];
 
@@ -60,8 +60,14 @@ export const PRESETS: Preset[] = [
   },
 ];
 
+export const MIN_FRAMES = 2;
+export const MAX_FRAMES = 6;
 export const MAX_PAGE_ID = 99;
 export const MAX_REFS = 64;
+
+export const isPolicy = (s: string | null): s is PolicyId => !!s && (POLICIES as string[]).includes(s);
+
+export const upper = (p: PolicyId) => p.toUpperCase();
 
 // App name for a page ID; IDs beyond the catalog become app-{id}.
 export function appName(id: number): string {
@@ -70,6 +76,11 @@ export function appName(id: number): string {
 
 export function appGlyph(id: number): string {
   return APPS[id]?.glyph ?? '□';
+}
+
+// Page label honoring the Apps+ID / Raw ID toggle.
+export function pageLabel(id: number, labels: Labels): string {
+  return labels === 'apps' ? `${id}:${appName(id)}` : `${id}`;
 }
 
 // Parse "7, 0 1;2" into page IDs; returns an error string on bad input.

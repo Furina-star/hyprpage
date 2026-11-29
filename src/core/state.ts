@@ -1,0 +1,86 @@
+// App state and the Rust/WASM solve step; no DOM access.
+
+import { belady_scan, compare_all } from '../pkg/hyprpage_engine.js';
+import type { BeladyReport, CompareAll, ExplainMode, Labels, PolicyId, Simulation, Step, Theme, TraceTab, ViewId } from './types';
+
+export interface AppState {
+  policy: PolicyId;
+  defaultPolicy: PolicyId;
+  frames: number;
+  refs: number[];
+  preset: string;
+  refsError: string | null;
+  sims: Record<PolicyId, Simulation> | null;
+  hitPrefix: Record<PolicyId, Uint16Array> | null;
+  solveMs: number;
+  cursor: number;
+  playing: boolean;
+  speedMs: number;
+  labels: Labels;
+  explain: ExplainMode;
+  trace: TraceTab;
+  theme: Theme;
+  belady: BeladyReport | null;
+  beladyOpen: boolean;
+  view: ViewId;
+  editing: boolean;
+  // Bumped by every solve, so views know when to rebuild.
+  version: number;
+}
+
+export const state: AppState = {
+  policy: 'fifo',
+  defaultPolicy: 'fifo',
+  frames: 3,
+  refs: [],
+  preset: 'class',
+  refsError: null,
+  sims: null,
+  hitPrefix: null,
+  solveMs: 0,
+  cursor: 0,
+  playing: false,
+  speedMs: 800,
+  labels: 'apps',
+  explain: 'plain',
+  trace: 'matrix',
+  theme: 'dark',
+  belady: null,
+  beladyOpen: false,
+  view: 'simulate',
+  editing: false,
+  version: 0,
+};
+
+// FIFO faults for 1..8 frames, computed only while the scanner is open.
+export function scanBelady(): void {
+  state.belady = state.beladyOpen ? (belady_scan(Uint32Array.from(state.refs)) as BeladyReport) : null;
+}
+
+// Re-run all four policies in Rust; stepping afterwards is pure array lookup.
+export function solve(): void {
+  const out = compare_all(state.frames, Uint32Array.from(state.refs)) as CompareAll;
+  const sims = {} as Record<PolicyId, Simulation>;
+  const prefix = {} as Record<PolicyId, Uint16Array>;
+  for (const s of out.results) {
+    sims[s.policy] = s;
+    const pre = new Uint16Array(s.steps.length + 1);
+    s.steps.forEach((st, i) => (pre[i + 1] = pre[i] + (st.is_hit ? 1 : 0)));
+    prefix[s.policy] = pre;
+  }
+  state.sims = sims;
+  state.hitPrefix = prefix;
+  state.solveMs = out.solve_ms;
+  state.cursor = Math.min(state.cursor, state.refs.length);
+  state.version++;
+  scanBelady();
+}
+
+export function currentSim(): Simulation {
+  return state.sims![state.policy];
+}
+
+// Step shown at the cursor, or null before the first request.
+export function currentStep(): Step | null {
+  return state.cursor > 0 ? currentSim().steps[state.cursor - 1] : null;
+}

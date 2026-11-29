@@ -1,0 +1,216 @@
+/* Page frame, controls, header rows and footer. Areas are separated by fill and spacing. */
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  font: 13px/1.6 'JetBrainsMono Nerd Font Mono', 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+  color: var(--fg);
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 16px 16px;
+  padding: 16px 16px 48px;
+  min-height: 100vh;
+  font-variant-ligatures: none;
+}
+
+header,
+main {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+h2,
+h3 {
+  margin: 0;
+  font-size: 13px;
+}
+
+p,
+pre {
+  margin: 0;
+}
+
+b {
+  font-weight: 700;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* Controls */
+button,
+input,
+select,
+output {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  border-radius: 0;
+}
+
+.btn,
+select,
+input {
+  background: var(--control);
+  padding: 3px 10px;
+  min-height: 28px;
+}
+
+.btn,
+select,
+summary {
+  cursor: pointer;
+}
+
+.btn {
+  white-space: nowrap;
+}
+
+.btn:hover,
+select:hover {
+  background: var(--bg-hl);
+}
+
+.btn.on,
+.btn.active,
+.btn.primary {
+  background: var(--blue);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.btn.sq {
+  width: 28px;
+  padding: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 1px;
+}
+
+input.bad {
+  background: var(--tint-miss);
+}
+
+.row,
+.seg,
+.field {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.row {
+  gap: 8px;
+}
+
+.seg {
+  gap: 2px;
+}
+
+.field {
+  gap: 6px;
+}
+
+.seg.mini .btn {
+  min-height: 24px;
+  padding: 1px 8px;
+  font-size: 12px;
+}
+
+/* Header */
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.title {
+  font-weight: 700;
+  color: var(--blue);
+  margin-right: 8px;
+}
+
+#pinBtn.on {
+  background: var(--control);
+  color: var(--yellow);
+}
+
+#framesVal {
+  min-width: 18px;
+  text-align: center;
+  font-weight: 700;
+}
+
+#refs {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.refs-error {
+  color: var(--red);
+  background: var(--tint-miss);
+  padding: 4px 10px;
+}
+
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* tmux status bar */
+.status {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 3px 12px;
+  font-size: 12px;
+  background: var(--bg-hl);
+  color: var(--fg-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  z-index: 10;
+}
+
+#solveTime {
+  margin-left: auto;
+}
+
+.fatal {
+  color: var(--red);
+  padding: 16px;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 700px) {
+  body {
+    padding: 10px 10px 44px;
+  }
+
+  .status .keys {
+    display: none;
+  }
+}

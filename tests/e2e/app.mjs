@@ -1,0 +1,240 @@
+// Headless Brave (CDP) end-to-end check of hyprpage; needs `npm run preview` on :4173. Usage: node tests/e2e/app.mjs <screenshot dir>
+import { spawn } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+
+const OUT = process.argv[2] ?? '/tmp';
+const URL_ = 'http://127.0.0.1:4173/';
+const PORT = 9333;
+const brave = spawn('brave', [
+  '--headless=new', '--disable-gpu', `--remote-debugging-port=${PORT}`,
+  '--user-data-dir=/tmp/hyprpage-brave', '--window-size=1280,1100', '--no-first-run', 'about:blank',
+], { stdio: 'ignore' });
+// Never leave a stray browser behind, even when a selector is missing.
+process.on('exit', () => brave.kill());
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Wait for the DevTools endpoint, then attach to the first page.
+let ws;
+for (let i = 0; i < 75 && !ws; i++) {
+  await sleep(200);
+  try {
+    const list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
+    const page = list.find((t) => t.type === 'page');
+    if (page) ws = new WebSocket(page.webSocketDebuggerUrl);
+  } catch {}
+}
+if (!ws) {
+  console.log('brave did not expose CDP');
+  process.exit(2);
+}
+await new Promise((r) => ws.addEventListener('open', r));
+
+let id = 0;
+const pending = new Map();
+const errors = [];
+ws.addEventListener('message', (e) => {
+  const m = JSON.parse(e.data);
+  if (m.id && pending.has(m.id)) {
+    pending.get(m.id)(m);
+    pending.delete(m.id);
+  }
+  if (m.method === 'Runtime.exceptionThrown')
+    errors.push(m.params.exceptionDetails.text + ' ' + (m.params.exceptionDetails.exception?.description ?? ''));
+  if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error')
+    errors.push(m.params.args.map((a) => a.value ?? a.description).join(' '));
+});
+
+const send = (method, params = {}) =>
+  new Promise((r) => {
+    const i = ++id;
+    pending.set(i, r);
+    ws.send(JSON.stringify({ id: i, method, params }));
+  });
+
+// Evaluate in a block so repeated `const` declarations do not clash.
+const ev = async (expr) => {
+  const r = await send('Runtime.evaluate', { expression: `{${expr}}`, awaitPromise: true, returnByValue: true });
+  if (r.result.exceptionDetails) throw new Error(`${expr} -> ${r.result.exceptionDetails.exception?.description}`);
+  return r.result.result.value;
+};
+
+const shot = async (name) => {
+  const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+  writeFileSync(`${OUT}/${name}.png`, Buffer.from(r.result.data, 'base64'));
+};
+
+const results = [];
+const check = (name, ok, info = '') => results.push(`${ok ? 'PASS' : 'FAIL'} ${name} ${ok ? '' : info}`.trim());
+
+// Page helpers.
+const click = (sel) => ev(`document.querySelector(${JSON.stringify(sel)}).click()`);
+const text = (sel) => ev(`document.querySelector(${JSON.stringify(sel)}).textContent.trim()`);
+const view = (v) => click(`[data-action="view"][data-v="${v}"]`);
+const key = (k) => ev(`document.dispatchEvent(new KeyboardEvent('keydown', {key: ${JSON.stringify(k)}}))`);
+const preset = (v) => ev(`const s = document.getElementById('preset'); s.value = '${v}'; s.dispatchEvent(new Event('change'))`);
+const apply = (refs) =>
+  ev(`document.getElementById('refs').value = ${JSON.stringify(refs)}; document.querySelector('[data-action="apply"]').click()`);
+const borders = () =>
+  ev(`[...document.querySelectorAll('body *')].filter(e => { const s = getComputedStyle(e); return ['Top','Right','Bottom','Left'].some(d => parseFloat(s['border' + d + 'Width']) > 0); }).map(e => e.tagName + '.' + e.className).slice(0, 5)`);
+const noOverflow = () => ev('document.documentElement.scrollWidth <= window.innerWidth + 1');
+
+await send('Runtime.enable');
+await send('Page.enable');
+await send('Page.navigate', { url: URL_ });
+await sleep(1500);
+await ev(`localStorage.clear(); localStorage.setItem('hyprpage.theme','dark'); location.reload()`);
+await sleep(1500);
+
+// Step 0: one view, an instruction, no totals.
+check('only one view visible', (await ev(`document.querySelectorAll('[id^="view-"]:not([hidden])').length`)) === 1);
+const intro = await text('#explain');
+check('step 0 says what to do', intro === '12 requests, 3 frames, FIFO. Press Next ▶ to see the first decision.', intro);
+check('no totals in simulate', !(await ev(`document.getElementById('view-simulate').textContent`)).includes('final'));
+
+// Analyze holds the final numbers.
+await view('analyze');
+check('only analyze visible', (await ev(`document.querySelector('[id^="view-"]:not([hidden])').id`)) === 'view-analyze');
+check('analyze scope label', (await text('#analyzeScope')) === 'final, after all 12 requests', await text('#analyzeScope'));
+const totals = [await text('#kHits'), await text('#kMiss')];
+check('analyze final totals', totals.join() === '2,10', totals.join());
+const score = await ev(`[...document.querySelectorAll('.srow')].map(r => r.querySelector('.sname').textContent + ' ' + r.querySelector('.scount').textContent)`);
+check('class-notes totals', JSON.stringify(score) === JSON.stringify(['FIFO* 10M/2H', 'LRU 9M/3H', 'LFU 8M/4H', 'MFU 10M/2H']), JSON.stringify(score));
+
+// Step through all 12 on each policy and read the running counts.
+await view('simulate');
+for (const [i, p, h, m] of [[1, 'FIFO', 2, 10], [2, 'LRU', 3, 9], [3, 'LFU', 4, 8], [4, 'MFU', 2, 10]]) {
+  await click(`#tabs .tab:nth-child(${i})`);
+  await click('[data-action="reset"]');
+  for (let k = 0; k < 12; k++) await click('[data-action="next"]');
+  const so = await text('#sofar');
+  check(`${p} running counts at step 12`, so === `so far: ${h} hits · ${m} misses`, so);
+}
+
+// Timeline replaces the slider.
+await click('#tabs .tab:nth-child(3)');
+await click('#timeline [data-step="4"]');
+check('timeline click jumps', (await text('#stepLbl')) === 'step 4 / 12', await text('#stepLbl'));
+const chips = await ev(`[...document.querySelectorAll('#timeline [data-step]')].map(c => (c.classList.contains('hit') ? 'h' : c.classList.contains('miss') ? 'm' : '-') + (c.classList.contains('now') ? '!' : '')).join('')`);
+check('timeline tints only past steps', chips === 'mmmm!--------', chips);
+await click('[data-action="explain"][data-v="tech"]');
+const tech = await text('#explain');
+check('LFU tie-break explain at step 4', tech.includes('tied with p=0,p=1 -> FIFO tie-break'), tech.slice(0, 120));
+await click('[data-action="explain"][data-v="plain"]');
+
+// Matrix follows and drives the cursor.
+await view('table');
+check('matrix active column = cursor', (await text('.matrix th.active')) === '4');
+await click('.matrix th[data-col="7"]');
+check('matrix column click moves highlight', (await text('.matrix th.active')) === '7');
+await view('simulate');
+check('matrix column click jumps', (await text('#stepLbl')) === 'step 7 / 12', await text('#stepLbl'));
+check('timeline survives step', await ev(`const n = document.querySelector('#timeline [data-step="1"]'); document.querySelector('[data-action="next"]').click(); n === document.querySelector('#timeline [data-step="1"]')`));
+await click('[data-action="prev"]');
+await click('[data-action="explain"][data-v="tech"]');
+await shot('dark-simulate-tech');
+await click('[data-action="explain"][data-v="plain"]');
+
+// Dock appends a request and jumps to it.
+await click('#dock [data-v="5"]');
+const dock = [await ev(`document.getElementById('refs').value`), await text('#stepLbl'), await text('#transfer')];
+check('dock appends + steps', dock[0].endsWith('3, 5') && dock[1] === 'step 13 / 13' && dock[2].includes('5'), JSON.stringify(dock));
+
+// Per-policy running faults stay reachable.
+const live = await text('#liveAll');
+check('running faults per policy', ['FIFO', 'LRU', 'LFU', 'MFU'].every((p) => live.includes(p)), live);
+
+// Labels toggle.
+const apps = await text('.card .card-app');
+await click('[data-action="labels"][data-v="raw"]');
+const raw = await text('.card .card-app');
+check('labels toggle', /[a-z]{3,}/.test(apps) && raw.startsWith('page '), `${apps} | ${raw}`);
+await click('[data-action="labels"][data-v="apps"]');
+
+// Belady preset and scanner.
+await preset('belady');
+await click('#tabs .tab:nth-child(1)');
+await view('analyze');
+await click('[data-action="belady"]');
+const bel = await text('#belady');
+check('belady scanner 3->4', bel.includes('3→4 (9→10)'), bel.slice(0, 80));
+await click('[data-action="frames-inc"]');
+check('belady fifo 4 frames = 10', (await text('.srow .scount')) === '10M/2H');
+await ev(`const i = document.getElementById('tpf'); i.value = '0'; i.dispatchEvent(new Event('input'))`);
+check('EAT input updates', (await text('#kEat')) === '33.3 ns', await text('#kEat'));
+await ev(`const i = document.getElementById('tpf'); i.value = '8'; i.dispatchEvent(new Event('input'))`);
+
+// Exports.
+await view('table');
+await ev(`window.__copied = ''; navigator.clipboard.writeText = async (t) => { window.__copied = t; }; const o = URL.createObjectURL; URL.createObjectURL = (b) => { b.text().then(t => window.__csv = t); return o(b); }; 1`);
+await click('[data-action="copy-md"]');
+await click('[data-action="csv"]');
+await sleep(300);
+const md = await ev('window.__copied');
+const csv = await ev('window.__csv');
+check('markdown export', md.includes('| Step | Ref | F0 | F1 | F2 | F3 |') && md.includes('**Misses:** 10'), md.split('\n')[2]);
+check('csv export', csv.startsWith('Step,Ref,F0,F1,F2,F3,Status') && csv.trim().split('\n').length === 13, csv.split('\n')[1]);
+
+// Trace tabs.
+await click('[data-action="trace"][data-v="exam"]');
+check('exam table rows', (await ev(`document.querySelectorAll('.exam tbody tr').length`)) === 12);
+await click('[data-action="trace"][data-v="audit"]');
+check('audit log lines', (await ev(`document.querySelectorAll('.log-line[data-col]').length`)) === 12);
+await click('[data-action="trace"][data-v="matrix"]');
+
+// Keyboard and pin.
+await view('simulate');
+await key('2');
+await key('l');
+await key('l');
+const keys = `${await text('#tabs .tab.active')} ${await text('#stepLbl')}`;
+check('keys 2 + l l', keys === '2:LRU step 2 / 12', keys);
+await click('[data-action="pin"]');
+check('pin default', (await ev(`localStorage.getItem('hyprpage.default') + ' ' + document.querySelector('#tabs .tab.active').textContent`)) === 'lru 2:LRU*');
+await ev(`localStorage.removeItem('hyprpage.default')`);
+
+// Reference editor and errors.
+const editorHidden = () => ev(`document.getElementById('refsEditor').hidden`);
+check('editor closed by default', (await editorHidden()) === true);
+await click('[data-action="edit-refs"]');
+check('edit refs opens editor', (await editorHidden()) === false);
+await click('[data-action="edit-refs"]');
+await apply('1, x');
+check('bad input error visible', await ev(`document.getElementById('refsError').offsetParent !== null`));
+
+// Every view in both themes: screenshots and no borders.
+await preset('class');
+await click('#tabs .tab:nth-child(1)');
+for (let k = 0; k < 4; k++) await click('[data-action="next"]');
+for (const theme of ['dark', 'light']) {
+  for (const v of ['simulate', 'analyze', 'table']) {
+    await view(v);
+    const b = await borders();
+    check(`${theme} ${v}: no borders`, b.length === 0, b.join(' '));
+    await shot(`${theme}-${v}`);
+  }
+  await key('t');
+  if (theme === 'dark') check('theme light', (await ev('document.documentElement.dataset.theme')) === 'light');
+}
+
+// 64 requests on a phone-width screen.
+await view('simulate');
+await apply(Array.from({ length: 64 }, (_, i) => i % 8).join(' '));
+await click('#dock [data-v="1"]');
+check('dock at 64 shows error', (await ev(`document.getElementById('refsError').offsetParent !== null`)) && (await text('#refsError')).includes('max 64'));
+await send('Emulation.setDeviceMetricsOverride', { width: 420, height: 900, deviceScaleFactor: 1, mobile: true });
+await sleep(200);
+for (const v of ['simulate', 'analyze', 'table']) {
+  await view(v);
+  check(`64 refs ${v}: no page overflow`, await noOverflow());
+  await shot(`narrow-${v}`);
+}
+await view('simulate');
+check('64 refs: timeline scrolls itself', await ev(`const t = document.getElementById('timeline'); t.scrollWidth > t.clientWidth`));
+
+check('no console errors', errors.length === 0, errors.join(' | '));
+console.log(results.join('\n'));
+const failed = results.filter((r) => r.startsWith('FAIL')).length;
+console.log(`${results.length - failed}/${results.length} passed`);
+ws.close();
+process.exit(failed ? 1 : 0);
