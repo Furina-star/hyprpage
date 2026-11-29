@@ -1,5 +1,6 @@
 /* hyprpage styles: tokens first, then shared parts, then one file per view. */
 
+@import './fonts.css';
 @import './tokens.css';
 @import './base.css';
 @import './shell.css';

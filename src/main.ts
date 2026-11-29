@@ -1,9 +1,6 @@
 // hyprpage entry: loads the WASM engine, restores preferences and wires clicks and keys.
 
 import { version } from '../package.json';
-import '@fontsource/jetbrains-mono/400.css';
-import '@fontsource/jetbrains-mono/600.css';
-import '@fontsource/jetbrains-mono/700.css';
 import './styles/index.css';
 import init, { default_policy } from './pkg/hyprpage_engine.js';
 import { applyRefs, dockRef, go, guess, loadPreset, onChange, pickVictim, reset, setFrames, setPolicy, stop, togglePlay, togglePredict } from './core/actions';
