@@ -182,6 +182,16 @@ input.bad {
   margin-right: 8px;
 }
 
+/* A visitor's own title can be long; it is cut rather than widening the row. */
+#titleText {
+  display: inline-block;
+  max-width: min(24ch, 45vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+  vertical-align: bottom;
+}
+
 #pinBtn.on {
   background: var(--control);
   color: var(--yellow);

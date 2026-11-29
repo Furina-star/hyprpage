@@ -67,6 +67,12 @@ function renderColours(): void {
   for (const role of ROLES) root.style.setProperty(ROLE_TOKEN[role], `var(--a-${roles[role]})`);
 }
 
+// The visitor's title or the app's name, always as plain text.
+function renderTitle(): void {
+  const text = state.title || 'hyprpage';
+  if ($('titleText').textContent !== text) $('titleText').textContent = text;
+}
+
 // Draw the chrome, then only the view that is on screen.
 export function render(): void {
   document.documentElement.dataset.theme = state.theme;
@@ -76,6 +82,7 @@ export function render(): void {
   markOn('labels', state.labels);
   pressed($('predictBtn'), state.predict);
   $<HTMLSelectElement>('speed').value = String(state.speedMs);
+  renderTitle();
   renderPolicies();
   renderSetup();
   renderPane();

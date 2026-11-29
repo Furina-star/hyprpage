@@ -1006,6 +1006,27 @@ await ev(`localStorage.setItem('hyprpage.palette', 'mud'); localStorage.setItem(
 await reload();
 check('corrupt stored colours give the defaults', (await root('palette')) === 'tokyo', await root('palette'));
 
+// Opening text: plain, saved, cleared by reset and cut off on a narrow screen.
+const typeTitle = (v) => ev(`const i = document.getElementById('titleInput'); if (i) { i.value = ${JSON.stringify(v)}; i.dispatchEvent(new Event('input')) } !!i`);
+const titleNow = () => ev(`const t = document.getElementById('titleText'); t ? [t.textContent, t.children.length, document.getElementById('titleInput')?.value].join('|') : 'none'`);
+await typeTitle('<b>hi</b>');
+check('opening text shows as plain text', (await titleNow()) === '<b>hi</b>|0|<b>hi</b>', await titleNow());
+await reload();
+check('opening text survives a reload', (await titleNow()) === '<b>hi</b>|0|<b>hi</b>', await titleNow());
+await pick('[data-action="prefs-reset"]');
+check('reset restores the opening text', (await titleNow()) === 'hyprpage|0|', await titleNow());
+await typeTitle('furina ');
+check('typing is not rewritten', (await titleNow()) === 'furina|0|furina ', await titleNow());
+await typeTitle('   ');
+check('blank text gives the default title', (await titleNow()).startsWith('hyprpage|0|'), await titleNow());
+await typeTitle('W'.repeat(24));
+await phone(360, 800);
+const cut = await ev(`const t = document.getElementById('titleText'); !!t && t.scrollWidth > t.clientWidth && getComputedStyle(t).textOverflow === 'ellipsis'`);
+check('a long title is cut on a phone', cut && (await noOverflow()), await titleNow());
+await shot('phone-title');
+await screen(1280, 900);
+await pick('[data-action="prefs-reset"]');
+
 // Keys: `c` cycles the palette and `s` opens settings; fields, modifiers and the open dialog are left alone.
 const chord = (k, init = {}, sel = 'body') =>
   ev(`document.querySelector(${JSON.stringify(sel)}).dispatchEvent(new KeyboardEvent('keydown', {key: '${k}', bubbles: true, cancelable: true, ...${JSON.stringify(init)}}))`);

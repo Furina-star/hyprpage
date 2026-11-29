@@ -4,6 +4,7 @@ import { parseApps } from './apps.ts';
 import { parsePalette, parseTune, type PaletteId, type Tune } from './colours.ts';
 import { isPolicy } from './presets.ts';
 import { KEY } from './storage.ts';
+import { cleanTitle } from './title.ts';
 import { CATALOG } from './wallpapers.ts';
 import type { DistroChoice, ExplainMode, Labels, PolicyId, Theme, WallpaperId } from './types';
 
@@ -25,6 +26,8 @@ export interface Prefs {
   palette: PaletteId;
   // Fine-tuned role colours, kept per palette.
   tune: Tune;
+  // Own title text; empty shows the default.
+  title: string;
 }
 
 // A stored value when it is one of the allowed ones, else the fallback.
@@ -50,5 +53,6 @@ export function loadPrefs(
     apps: parseApps(read(KEY.apps)),
     palette: parsePalette(read(KEY.palette)),
     tune: parseTune(read(KEY.tune)),
+    title: cleanTitle(read(KEY.title)),
   };
 }

@@ -102,7 +102,7 @@
             <!-- Top row and setup row stay on every view. -->
             <header class="top">
               <div class="row">
-                <span class="title">❯ hyprpage</span>
+                <span class="title">❯ <span id="titleText">hyprpage</span></span>
                 <button id="predictBtn" class="btn" data-action="predict" title="Guess each step before it is shown">Predict</button>
                 <button class="btn sq" data-action="guide-open" title="How to use this" aria-label="Show the guide">?</button>
               </div>
@@ -322,6 +322,10 @@
               <div id="wallpapers" class="choices" role="group" aria-label="Wallpaper"></div>
               <p id="wallCredit" class="muted" aria-live="polite"></p>
             </div>
+            <label class="setting">
+              <span>Opening text</span>
+              <input id="titleInput" type="text" maxlength="24" placeholder="hyprpage" autocomplete="off" spellcheck="false" />
+            </label>
           </div>
           <div id="tab-sim" role="tabpanel" aria-labelledby="tabbtn-sim" hidden>
             <div class="setting">

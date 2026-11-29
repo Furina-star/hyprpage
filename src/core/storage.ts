@@ -11,6 +11,7 @@ export const KEY = {
   apps: 'hyprpage.apps',
   palette: 'hyprpage.palette',
   tune: 'hyprpage.tune',
+  title: 'hyprpage.title',
   guide: 'hyprpage.guideSeen',
 };
 

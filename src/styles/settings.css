@@ -84,7 +84,8 @@
   padding: 5px 0;
 }
 
-.setting select {
+.setting select,
+.setting input {
   max-width: 100%;
 }
 

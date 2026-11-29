@@ -1,4 +1,4 @@
-// The settings dialog: opening it, switching its pages, and its drop-down, colour and wallpaper choices.
+// The settings dialog: opening it, switching its pages, and its drop-down, colour, wallpaper and title choices.
 
 import { stop } from '../core/actions';
 import { ACCENTS, PALETTES, ROLES, resolveRoles, type Role } from '../core/colours';
@@ -6,6 +6,7 @@ import { DISTROS, SPEEDS, WALLPAPERS } from '../core/prefs';
 import { isPolicy } from '../core/presets';
 import { state } from '../core/state';
 import { KEY, writeStore } from '../core/storage';
+import { cleanTitle } from '../core/title';
 import type { DistroChoice, WallpaperId } from '../core/types';
 import { CATALOG } from '../core/wallpapers';
 import { $, markOn, pressed } from './dom';
@@ -78,7 +79,7 @@ function onTabKey(e: KeyboardEvent): void {
   next.focus();
 }
 
-// Apply and remember a drop-down choice, then ask for a redraw.
+// Apply and remember a drop-down choice or typed title, then ask for a redraw.
 export function bindSettings(redraw: () => void): void {
   dialog().querySelector<HTMLElement>('[role="tablist"]')!.addEventListener('keydown', onTabKey);
   for (const s of SELECTS)
@@ -88,6 +89,11 @@ export function bindSettings(redraw: () => void): void {
       writeStore(s.key, value);
       redraw();
     });
+  $('titleInput').addEventListener('input', (e) => {
+    state.title = cleanTitle((e.target as HTMLInputElement).value);
+    writeStore(KEY.title, state.title);
+    redraw();
+  });
 }
 
 // Apply and remember a wallpaper; unknown names are ignored.
@@ -148,6 +154,9 @@ export function syncSettings(): void {
   markOn('explain', state.explain);
   markOn('palette', state.palette);
   markOn('wallpaper', state.wallpaper);
+  // Rewritten only when it means something else, so typing is left as it is.
+  const title = $<HTMLInputElement>('titleInput');
+  if (cleanTitle(title.value) !== state.title) title.value = state.title;
   const picture = CATALOG.find((w) => w.id === state.wallpaper)!;
   $('wallCredit').textContent = picture.artist ? `${picture.name} — ${picture.artist}, ${picture.year}` : picture.name;
   const roles = resolveRoles(state.palette, state.tune);

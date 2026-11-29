@@ -29,6 +29,7 @@ export interface AppState {
   apps: number[];
   palette: PaletteId;
   tune: Tune;
+  title: string;
   belady: BeladyReport | null;
   beladyOpen: boolean;
   view: ViewId;
@@ -66,6 +67,7 @@ export const state: AppState = {
   apps: [...DEFAULT_APPS],
   palette: 'tokyo',
   tune: {},
+  title: '',
   belady: null,
   beladyOpen: false,
   view: 'simulate',

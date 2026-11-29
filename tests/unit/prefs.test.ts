@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { statSync } from 'node:fs';
 import test from 'node:test';
 import { loadPrefs } from '../../src/core/prefs.ts';
+import { cleanTitle } from '../../src/core/title.ts';
 import { CATALOG } from '../../src/core/wallpapers.ts';
 
 const env = { urlDefault: null, builtin: 'fifo', prefersLight: false };
@@ -22,6 +23,7 @@ test('empty storage gives the defaults', () => {
     apps: [0, 1, 2, 3, 4, 5, 6, 7],
     palette: 'tokyo',
     tune: {},
+    title: '',
   });
 });
 
@@ -46,6 +48,15 @@ test('unknown stored values fall back', () => {
   const read = from({ 'hyprpage.speed': '9999', 'hyprpage.wallpaper': 'xyz', 'hyprpage.distro': 'gentoo', 'hyprpage.theme': 'blue' });
   const p = loadPrefs(read, { ...env, prefersLight: true });
   assert.deepEqual([p.speedMs, p.wallpaper, p.distro, p.theme], [800, 'ridges', 'arch', 'light']);
+});
+
+// Markup stays text; only control characters, outer spaces and anything past 24 characters go.
+test('opening text is trimmed, bounded and plain', () => {
+  assert.equal(cleanTitle(null), '');
+  assert.equal(cleanTitle('   '), '');
+  assert.equal(cleanTitle('  furina os \n'), 'furina os');
+  assert.equal(cleanTitle('<b>x</b>'), '<b>x</b>');
+  assert.equal(Array.from(cleanTitle('😀'.repeat(100))).length, 24);
 });
 
 // Every catalog id is accepted, and each picture names its artist, licence and file page.
