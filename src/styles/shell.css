@@ -208,6 +208,13 @@
   margin-left: auto;
 }
 
+/* Hidden rather than cut off where they do not fit. */
+@media (max-width: 1099px) {
+  .tabbar .keys {
+    display: none;
+  }
+}
+
 /* Filled like a pill so it stays readable on any wallpaper. */
 .repo {
   padding: 1px 12px;
@@ -261,7 +268,8 @@
     z-index: 10;
   }
 
-  .tabbar .keys {
+  /* Without the solve time the phone bar fits on one row. */
+  #solveTime {
     display: none;
   }
 }

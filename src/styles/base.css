@@ -125,8 +125,10 @@ input.bad {
   gap: 6px;
 }
 
-.setup {
-  margin-left: auto;
+/* Takes the spare room, so setup sits right of it, or at the left once wrapped. */
+.policy {
+  flex: 1 1 auto;
+  column-gap: 8px;
 }
 
 .seg.mini .btn {
