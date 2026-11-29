@@ -71,7 +71,8 @@ read only while the distro setting is "Match my system". The version in About th
 - Hidden views are not rendered. Analyze also skips its redraw while its inputs are unchanged.
 - One delegated click listener serves every control.
 - Playback is a `setTimeout` chain, so nothing runs while paused.
-- No framework. The one runtime dependency is the bundled font (`@fontsource/jetbrains-mono`).
+- No framework. The one runtime dependency is the bundled font (`@fontsource/jetbrains-mono`);
+  `src/styles/fonts.css` declares only its Latin and Greek woff2 files.
 - Wallpaper photographs are fetched only when selected.
 
 ## Style rules

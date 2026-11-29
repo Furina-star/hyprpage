@@ -9,7 +9,7 @@ The app now looks like a terminal window on a desktop, with one place for prefer
 - Kitty-style window on a wallpaper, with the views and `⚙ settings` in its bottom bar.
 - Fastfetch side pane (1100 px and wider) with a choice of distro logo, random or your system's.
 - Four wallpapers: Flat ridges, Page frames, The Great Wave off Kanagawa, Night Rain at Karasaki.
-- Settings dialog with About the app and About Me.
+- Settings dialog with About the app and About Me; arrow keys move between its tabs.
 - Link to the repository under the window.
 - MIT licence and third-party notices.
 
@@ -18,6 +18,7 @@ The app now looks like a terminal window on a desktop, with one place for prefer
 - Theme and labels moved from the header to settings.
 - Explanation style and playback speed are remembered.
 - The setup controls wrap as one group.
+- Key hints show from 1100 px wide; the phone tab bar leaves out the solve time.
 
 ### Fixed
 

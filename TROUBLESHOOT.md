@@ -25,5 +25,8 @@ Verified 2026-11-30 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | Keyboard shortcuts do nothing                           | The settings dialog is open: close it with `Close` or `Esc`.                                          |
 | "Match my system" shows Tux                             | Expected: most Linux browsers report only "Linux". Pick a distro in settings instead.                 |
 | `PageDown` or the arrows do not scroll                  | Focus is outside the content, such as on a tab bar button reached by keyboard: `Tab` into the page or click it. |
+| Key hints are missing from the tab bar                  | The window is narrower than 1100 px; button tooltips still name the keys.                             |
+| Solve time is missing                                   | Hidden at 700 px and narrower to keep the tab bar on one row.                                         |
+| A character renders in another font                     | Only the Latin and Greek woff2 files are declared; add the subset to `src/styles/fonts.css`.          |
 | Settings are not remembered                             | The browser blocks storage (private window or blocked site data).                                     |
 | Wallpaper or font missing after deploying `dist/`       | Copy all of `dist/`, including `dist/assets/`.                                                        |
