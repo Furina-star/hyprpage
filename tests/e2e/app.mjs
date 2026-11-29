@@ -540,6 +540,11 @@ await view('simulate');
 for (const theme of ['dark', 'light']) {
   const g = await gradients();
   check(`${theme}: no gradients`, g.length === 0, g.join(' '));
+  // Square window floating on a halo: accent blue in the dark theme, black in the light one.
+  const [radius, shadow] = await ev(`const s = getComputedStyle(document.querySelector('.win')); [s.borderRadius, s.boxShadow]`);
+  check(`${theme}: window has square corners`, radius === '0px', radius);
+  const halo = theme === 'dark' ? /^color\(srgb 0\.47\d* 0\.63\d* 0\.96\d* \/ [\d.]+\) 0px 0px 36px/ : /^rgba\(0, 0, 0, [\d.]+\) 0px 0px 36px/;
+  check(`${theme}: window halo colour`, halo.test(shadow), shadow);
   await key('t');
 }
 
@@ -614,6 +619,8 @@ for (const theme of ['dark', 'light']) {
   check(`theme ${theme} applies at once`, (await root('theme')) === theme, await root('theme'));
   const b = await borders();
   check(`${theme}: dialog has no borders`, (await dialogOpen()) && b.length === 0, b.join(' '));
+  const corner = await ev(`getComputedStyle(document.querySelector('.prefs-dialog')).borderRadius`);
+  check(`${theme}: dialog has square corners`, corner === '0px', corner);
   await shot(`settings-${theme}`);
 }
 await escape();
