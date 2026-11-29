@@ -107,7 +107,7 @@
 /* The fastfetch split, only where there is room for it. */
 .pane {
   display: none;
-  width: 240px;
+  width: 220px;
   flex-shrink: 0;
   overflow: hidden auto;
   padding: 16px 14px;
@@ -166,6 +166,7 @@
   flex: 1;
   min-width: 0;
   overflow-y: auto;
+  scrollbar-width: thin;
   padding: 16px 20px 24px;
 }
 

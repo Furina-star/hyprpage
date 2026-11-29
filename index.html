@@ -56,18 +56,20 @@
                 <span class="muted">policy</span>
                 <nav id="tabs" class="seg" aria-label="Replacement policy"></nav>
                 <button id="pinBtn" class="btn" data-action="pin">pin default</button>
-                <span class="spacer"></span>
-                <label class="field">
-                  <span class="muted">workload</span>
-                  <select id="preset"></select>
-                </label>
-                <div class="field" role="group" aria-label="Frame count">
-                  <span class="muted">frames</span>
-                  <button class="btn sq" data-action="frames-dec" aria-label="Fewer frames">−</button>
-                  <output id="framesVal">3</output>
-                  <button class="btn sq" data-action="frames-inc" aria-label="More frames">+</button>
+                <!-- Wraps as one group, so a control never ends up alone on a line. -->
+                <div class="field setup">
+                  <label class="field">
+                    <span class="muted">workload</span>
+                    <select id="preset"></select>
+                  </label>
+                  <div class="field" role="group" aria-label="Frame count">
+                    <span class="muted">frames</span>
+                    <button class="btn sq" data-action="frames-dec" aria-label="Fewer frames">−</button>
+                    <output id="framesVal">3</output>
+                    <button class="btn sq" data-action="frames-inc" aria-label="More frames">+</button>
+                  </div>
+                  <button class="btn" data-action="edit-refs" aria-controls="refsEditor">edit refs</button>
                 </div>
-                <button class="btn" data-action="edit-refs" aria-controls="refsEditor">edit refs</button>
               </div>
               <div id="refsEditor" class="row" hidden>
                 <input id="refs" type="text" spellcheck="false" autocomplete="off" aria-label="Reference string" />

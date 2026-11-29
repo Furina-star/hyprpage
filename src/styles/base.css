@@ -125,6 +125,10 @@ input.bad {
   gap: 6px;
 }
 
+.setup {
+  margin-left: auto;
+}
+
 .seg.mini .btn {
   min-height: 24px;
   padding: 1px 8px;

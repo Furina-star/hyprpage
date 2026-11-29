@@ -502,6 +502,14 @@ check('repo link', repo[0] === 'https://github.com/Furina-star/hyprpage' && repo
 await screen(1280, 900);
 await sleep(200);
 check('window leaves a margin on desktop', await ev(`const r = document.querySelector('.win')?.getBoundingClientRect(); !!r && r.left > 0 && r.bottom < innerHeight`));
+// A 1280px laptop keeps the setup controls on one line, with and without a scrollbar.
+await screen(1280, 800);
+for (const v of ['simulate', 'analyze']) {
+  await view(v);
+  await sleep(200);
+  const mids = await ev(`['#tabs', '#pinBtn', '#preset', '[data-action="edit-refs"]'].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return Math.round(r.top + r.height / 2); })`);
+  check(`setup row is one line (${v})`, Math.max(...mids) - Math.min(...mids) <= 2, mids.join());
+}
 await screen(1366, 600);
 await view('analyze');
 await sleep(200);
