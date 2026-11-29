@@ -18,6 +18,8 @@
 - Scrollbars are a slim square thumb on a clear track that turns blue under the pointer.
 - App icons are drawn SVG instead of Unicode characters, so they line up with their names.
 - The app is published on GitHub Pages and updates on every push to `main`.
+- Faint accents are a shade darker or lighter and the current-row tint is paler, so coloured text
+  reads on every fill.
 
 ## 0.3.0
 

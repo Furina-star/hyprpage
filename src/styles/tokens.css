@@ -37,7 +37,7 @@
   --fg-dim: #3760bf;
   --muted: #6172b0;
   --chrome: #d4d6e0;
-  --a-blue: #2e7de9;
+  --a-blue: #2b74d9;
   --a-cyan: #007197;
   --a-purple: #8c4ae0;
   --a-red: #c4214f;
@@ -74,6 +74,6 @@
   --tint-miss: color-mix(in srgb, var(--red) 13%, var(--bg));
   --tint-loaded: color-mix(in srgb, var(--cyan) 14%, var(--bg));
   --tint-next: color-mix(in srgb, var(--orange) 13%, var(--bg));
-  --tint-on: color-mix(in srgb, var(--blue) 18%, var(--bg));
+  --tint-on: color-mix(in srgb, var(--blue) 10%, var(--bg));
   --thumb: color-mix(in srgb, var(--fg) 24%, transparent);
 }

@@ -944,11 +944,11 @@ const offered = await ev(`[document.querySelectorAll('[data-action="palette"]').
 check('5 palettes and 4 rows of 8 swatches', offered === '5,32', offered);
 check('default swatches are marked', (await chosen()) === 'blue,cyan,green,red', await chosen());
 await pick('[data-action="palette"][data-v="nord"]');
-check('a palette recolours at once', (await colours()) === '#2e3440,#88c0d0,#81a1c1,#a3be8c,#c57179', await colours());
+check('a palette recolours at once', (await colours()) === '#2e3440,#88c0d0,#81a1c1,#a3be8c,#c87a81', await colours());
 check('its swatches are marked', (await chosen()) === 'cyan,blue,green,red', await chosen());
 check('drawn wallpaper follows the palette', (await token('--wp-far')) !== farBefore, await token('--wp-far'));
 await press(swatch('primary', 'orange'));
-check('fine-tuning changes one role', (await colours()) === '#2e3440,#d08770,#81a1c1,#a3be8c,#c57179', await colours());
+check('fine-tuning changes one role', (await colours()) === '#2e3440,#d08770,#81a1c1,#a3be8c,#c87a81', await colours());
 check('focus stays on the swatch', (await ev('`${document.activeElement.dataset.role} ${document.activeElement.dataset.v}`')) === 'primary orange');
 await shot('colours-nord');
 await pick('[data-action="theme-set"][data-v="light"]');

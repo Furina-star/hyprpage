@@ -27,13 +27,13 @@
   --chrome: #e6e9ef;
   --on-accent: #eff1f5;
   --a-blue: #1e66f5;
-  --a-cyan: #0491ca;
+  --a-cyan: #0487bc;
   --a-purple: #8839ef;
   --a-red: #d20f39;
-  --a-orange: #ea5c0a;
-  --a-yellow: #c07a19;
-  --a-green: #3f9d2a;
-  --a-teal: #179299;
+  --a-orange: #d75509;
+  --a-yellow: #b17017;
+  --a-green: #3a9027;
+  --a-teal: #168c93;
 }
 
 :root[data-palette='gruvbox'] {
@@ -45,7 +45,7 @@
   --chrome: #1d2021;
   --on-accent: #1d2021;
   --a-blue: #83a598;
-  --a-cyan: #458588;
+  --a-cyan: #4e8b8e;
   --a-purple: #d3869b;
   --a-red: #fb4934;
   --a-orange: #fe8019;
@@ -67,7 +67,7 @@
   --a-purple: #8f3f71;
   --a-red: #9d0006;
   --a-orange: #af3a03;
-  --a-yellow: #b57614;
+  --a-yellow: #ac7013;
   --a-green: #79740e;
   --a-teal: #427b58;
 }
@@ -83,7 +83,7 @@
   --a-blue: #81a1c1;
   --a-cyan: #88c0d0;
   --a-purple: #b48ead;
-  --a-red: #c57179;
+  --a-red: #c87a81;
   --a-orange: #d08770;
   --a-yellow: #ebcb8b;
   --a-green: #a3be8c;
@@ -98,14 +98,14 @@
   --muted: #4c566a;
   --chrome: #e5e9f0;
   --on-accent: #eceff4;
-  --a-blue: #5e81ac;
-  --a-cyan: #658e9a;
-  --a-purple: #9e7d98;
+  --a-blue: #5d80aa;
+  --a-cyan: #5e848f;
+  --a-purple: #93748d;
   --a-red: #bf616a;
-  --a-orange: #b77763;
-  --a-yellow: #9b865c;
-  --a-green: #798d68;
-  --a-teal: #6d8f8e;
+  --a-orange: #aa6f5c;
+  --a-yellow: #8f7b55;
+  --a-green: #718361;
+  --a-teal: #648483;
 }
 
 :root[data-palette='rosepine'] {
@@ -122,7 +122,7 @@
   --a-red: #eb6f92;
   --a-orange: #ebbcba;
   --a-yellow: #f6c177;
-  --a-green: #31748f;
+  --a-green: #3b7b95;
   --a-teal: #95b1ac;
 }
 
@@ -134,14 +134,14 @@
   --muted: #797593;
   --chrome: #f2e9e1;
   --on-accent: #faf4ed;
-  --a-blue: #7387a4;
-  --a-cyan: #56949f;
-  --a-purple: #907aa9;
+  --a-blue: #7184a1;
+  --a-cyan: #518b95;
+  --a-purple: #8f79a7;
   --a-red: #b4637a;
-  --a-orange: #c27571;
-  --a-yellow: #bb7e2a;
+  --a-orange: #b66e6a;
+  --a-yellow: #b07627;
   --a-green: #286983;
-  --a-teal: #6d8f89;
+  --a-teal: #698984;
 }
 
 /* Drawn wallpapers of these palettes follow their primary, hit and miss colours. */

@@ -76,23 +76,52 @@ test('every palette defines every colour in both themes, readable on its backgro
   }
 });
 
-test('the miss colour reads on its own fill in every dark theme', () => {
+// `share` of colour `a` over colour `b`, like color-mix() in the stylesheets.
+const mix = (a: string, b: string, share: number) =>
+  '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * share + parseInt(b.slice(i, i + 2), 16) * (1 - share)).toString(16).padStart(2, '0')).join('');
+
+test('coloured text reads on every fill it can sit on', () => {
   const tokens = css('tokens.css');
   const sheet = css('palettes.css');
+  // How much of its colour a derived fill in tokens.css carries.
+  const share = (name: string) => {
+    const found = tokens.match(new RegExp(`${name}: color-mix\\(in srgb, var\\(--[\\w-]+\\) (\\d+)%`));
+    assert.ok(found, `missing ${name}`);
+    return Number(found[1]) / 100;
+  };
+  const ownShare = Math.max(...['hit', 'miss', 'loaded', 'next', 'on'].map((t) => share(`--tint-${t}`)));
+  const faint: string[] = [];
   for (const { id } of PALETTES) {
-    const found = id === 'tokyo' ? block(tokens, ':root,') : block(sheet, `:root[data-palette='${id}'] `);
-    const [red, bg] = [found['--a-red'], found['--bg']];
-    // The miss fill is 13% of the miss colour over the background, as in tokens.css.
-    const fill = '#' + [1, 3, 5].map((i) => Math.round(parseInt(red.slice(i, i + 2), 16) * 0.13 + parseInt(bg.slice(i, i + 2), 16) * 0.87).toString(16).padStart(2, '0')).join('');
-    assert.ok(contrast(red, fill) >= 3, `${id} ${contrast(red, fill).toFixed(2)}`);
+    for (const light of [false, true]) {
+      const found =
+        id === 'tokyo'
+          ? block(tokens, light ? "[data-theme='light']" : ':root,')
+          : block(sheet, `:root[data-palette='${id}']${light ? "[data-theme='light']" : ' '}`);
+      const [bg, fg] = [found['--bg'], found['--fg']];
+      for (const name of ACCENTS) {
+        const colour = found[`--a-${name}`];
+        const fills: [string, string][] = [
+          ['background', bg],
+          ['chrome', found['--chrome']],
+          ['panel', mix(fg, bg, share('--panel'))],
+          ['control', mix(fg, bg, share('--control'))],
+          ['own tint', mix(colour, bg, ownShare)],
+          // The active row is tinted with the primary role, which can be any accent.
+          ...ACCENTS.map((a): [string, string] => [`active ${a}`, mix(found[`--a-${a}`], bg, share('--tint-on'))]),
+        ];
+        const [fill, worst] = fills.map(([f, hex]): [string, number] => [f, contrast(colour, hex)]).sort((x, y) => x[1] - y[1])[0];
+        if (worst < 3) faint.push(`${id} ${light ? 'light' : 'dark'} ${name} ${worst.toFixed(2)} on ${fill}`);
+      }
+    }
   }
+  assert.deepEqual(faint, []);
 });
 
-test('the default theme colours are unchanged', () => {
+test('the default theme keeps its colours, light blue one step darker', () => {
   const dark = block(css('tokens.css'), ':root,');
   const light = block(css('tokens.css'), "[data-theme='light']");
   assert.deepEqual(
     [dark['--a-blue'], dark['--a-cyan'], dark['--a-green'], dark['--a-red'], light['--a-blue'], light['--a-red']],
-    ['#7aa2f7', '#7dcfff', '#9ece6a', '#f7768e', '#2e7de9', '#c4214f'],
+    ['#7aa2f7', '#7dcfff', '#9ece6a', '#f7768e', '#2b74d9', '#c4214f'],
   );
 });
