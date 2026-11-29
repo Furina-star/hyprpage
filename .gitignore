@@ -1,0 +1,7 @@
+# hyprpage ignores: deps, build output, Rust target, generated wasm package.
+node_modules/
+dist/
+engine/target/
+src/pkg/
+*.log
+.DS_Store
