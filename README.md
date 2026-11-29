@@ -41,6 +41,7 @@ The math runs in a pure **Rust → WebAssembly** engine; the UI is plain **TypeS
 - Four workload presets, your own reference strings or a random list, 2 to 6 frames.
 - Choose which of sixteen apps stands for each page, or shuffle them.
 - A kitty-style window with a Fastfetch pane, four wallpapers and a dark and a light theme.
+- Five colour palettes, with the primary, secondary, hit and miss colours adjustable.
 - A settings dialog with pages about the app and its author, and a three-step guide on first visit.
 
 ## Quick start
@@ -99,6 +100,7 @@ remembered there too.
 | Setting           | Choices                                                                         |
 | ----------------- | ------------------------------------------------------------------------------- |
 | Theme             | Dark, Light (follows the system until you choose)                               |
+| Colours           | Tokyo Night (default), Catppuccin, Gruvbox, Nord, Rosé Pine; see below          |
 | Labels            | Apps+ID, Raw ID                                                                 |
 | Wallpaper         | Flat ridges (default), Page frames, The Great Wave off Kanagawa, Night Rain at Karasaki |
 | Distro            | Arch (default), Debian, Ubuntu, Fedora, Mint, NixOS, Random, Match my system    |
@@ -107,6 +109,11 @@ remembered there too.
 | Default policy    | FIFO, LRU, LFU, MFU                                                             |
 | Guide             | Show again                                                                      |
 | Saved preferences | Reset (forgets every `hyprpage.*` key)                                          |
+
+**Colours** apply to the window, the text, the controls, the dark theme's halo and the two drawn
+wallpapers; the photographs and the light theme's black halo stay as they are. Under the palettes,
+primary, secondary, hit and miss each take one of eight accents. That fine-tuning is kept for each
+palette, in both themes. "reset colours" returns to Tokyo Night and forgets it.
 
 **Distro** changes the Fastfetch logo. Random picks one of the six distros once per page load.
 Match my system can show Windows, macOS, Android, Ubuntu or Fedora when the browser says so, and
@@ -121,6 +128,8 @@ Tux otherwise: most Linux browsers report only "Linux".
 | `←` `→` or `h` `l` | previous / next step                                       |
 | `r`                | reset                                                      |
 | `t`                | dark / light theme                                         |
+| `c`                | next colour palette                                        |
+| `s`                | open settings                                              |
 | `Esc`              | close settings or the guide, or leave a field              |
 
 The other shortcuts do nothing while settings is open.
@@ -197,6 +206,7 @@ See [TROUBLESHOOT.md](TROUBLESHOOT.md). Changes are listed in [CHANGELOG.md](CHA
 - Hiroshige, [*Night Rain at Karasaki*](https://commons.wikimedia.org/wiki/File:%E8%BF%91%E6%B1%9F%E5%85%AB%E6%99%AF%E4%B9%8B%E5%86%85_%E5%94%90%E5%B4%8E%E5%A4%9C%E9%9B%A8-Night_Rain_at_Karasaki,_from_the_series_Eight_Views_of_%C5%8C-mi_MET_DP122118.jpg) (CC0, The Met), via Wikimedia Commons.
 - ASCII logos from [fastfetch](https://github.com/fastfetch-cli/fastfetch) (MIT).
 - [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (OFL).
+- Colour palettes from [Tokyo Night](https://github.com/folke/tokyonight.nvim), [Catppuccin](https://github.com/catppuccin/catppuccin), [Gruvbox](https://github.com/morhetz/gruvbox), [Nord](https://github.com/nordtheme/nord) and [Rosé Pine](https://github.com/rose-pine/rose-pine-theme), some shades adjusted to stay readable.
 
 Full notices are in [THIRD-PARTY.md](THIRD-PARTY.md). Distribution names and logos are trademarks of their owners. hyprpage is not affiliated with them.
 

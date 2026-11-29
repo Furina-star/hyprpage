@@ -43,6 +43,12 @@ preferences (`prefs.ts`), storage (`storage.ts`), system detection (`system.ts`)
 The engine only knows page numbers. `apps.ts` holds the 16-app catalog and the app chosen for each
 of pages 0 to 7; views ask it for a name or an icon. `icons.ts` follows the catalog's order.
 
+`colours.ts` lists the palettes and the roles that can be fine-tuned. Each palette defines eight
+accents, `--a-blue` to `--a-teal`, for both themes (`tokens.css` for Tokyo Night, `palettes.css` for
+the rest). `<html data-palette>` picks the set, and `render()` points `--blue`, `--cyan`, `--green`
+and `--red` at the accent each role uses. A new palette needs an entry in `colours.ts` and a dark and
+a light block in `palettes.css`; the unit test checks completeness and contrast.
+
 Predict mode is state, not a separate screen: `revealed` is the last step shown, and stepping cannot
 pass it until the next request has been answered.
 
@@ -81,4 +87,5 @@ read only while the distro setting is "Match my system". The version in About th
 ## Style rules
 
 Areas are separated by fill and spacing, without borders or accent stripes. The keyboard focus
-outline is the one exception. Colours come from the tokens in `src/styles/tokens.css`.
+outline is the one exception. Colours come from the tokens in `src/styles/tokens.css` and
+`src/styles/palettes.css`.

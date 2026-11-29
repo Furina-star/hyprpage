@@ -7,6 +7,9 @@
 - "edit apps" on the dock: choose which of sixteen apps stands for each page, shuffle them or
   restore the defaults. The choice is remembered and cleared by "reset preferences".
 - "random list": a new reference string of 12 requests.
+- Colour palettes in settings: Tokyo Night (default), Catppuccin, Gruvbox, Nord and Rosé Pine,
+  with the primary, secondary, hit and miss colours adjustable.
+- Keys: `c` for the next palette, `s` for settings.
 
 ### Changed
 
