@@ -543,7 +543,7 @@ for (const theme of ['dark', 'light']) {
   // Square window floating on a halo: accent blue in the dark theme, black in the light one.
   const [radius, shadow] = await ev(`const s = getComputedStyle(document.querySelector('.win')); [s.borderRadius, s.boxShadow]`);
   check(`${theme}: window has square corners`, radius === '0px', radius);
-  const halo = theme === 'dark' ? /^color\(srgb 0\.47\d* 0\.63\d* 0\.96\d* \/ [\d.]+\) 0px 0px 36px/ : /^rgba\(0, 0, 0, [\d.]+\) 0px 0px 36px/;
+  const halo = theme === 'dark' ? /^color\(srgb 0\.47\d* 0\.63\d* 0\.96\d* \/ [\d.]+\) 0px 0px 22px/ : /^rgba\(0, 0, 0, [\d.]+\) 0px 0px 22px/;
   check(`${theme}: window halo colour`, halo.test(shadow), shadow);
   await key('t');
 }

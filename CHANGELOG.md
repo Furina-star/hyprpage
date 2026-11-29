@@ -5,7 +5,7 @@
 ### Changed
 
 - The window and the settings dialog have square corners.
-- The window floats on a halo: accent blue in the dark theme, black in the light one.
+- The window floats on a soft halo: accent blue in the dark theme, black in the light one.
 - Scrollbars are a slim square thumb on a clear track that turns blue under the pointer.
 - App icons are drawn SVG instead of Unicode characters, so they line up with their names.
 
