@@ -75,6 +75,18 @@ function renderExplain(sim: Simulation, st: Step | null): void {
   markOn('explain', state.explain);
 }
 
+// What the following request asks for, and whether it is already in a frame.
+function renderNextUp(sim: Simulation, st: Step | null): void {
+  const page = sim.reference[state.cursor];
+  let text = 'Run complete. Open Analyze for the results.';
+  if (page !== undefined) {
+    const name = state.labels === 'apps' ? `${appName(page)} (${page})` : `page ${page}`;
+    const loaded = st?.frames.some((f) => f?.page_id === page);
+    text = `Next: ${name}, ${loaded ? 'already loaded' : 'not loaded'}.`;
+  }
+  $('nextUp').textContent = text;
+}
+
 // VRAM cards for the current step.
 function renderFrames(sim: Simulation, st: Step | null): void {
   const frames = st ? st.frames : Array(sim.frame_count).fill(null);
@@ -83,19 +95,20 @@ function renderFrames(sim: Simulation, st: Step | null): void {
     .map((f, i) => {
       if (!f)
         return `<div class="card empty" data-slot="${i}"><div class="card-head">F${i}</div><div class="card-id">—</div><div class="card-app">free</div></div>`;
-      let cls = '';
+      const cls: string[] = [];
       const tags: string[] = [];
       if (st && i === st.hit_or_loaded_slot) {
-        cls = st.is_hit ? 'hit' : 'loaded';
-        tags.push(`<span class="tag ${cls}">${st.is_hit ? 'HIT' : 'LOADED'}</span>`);
+        const kind = st.is_hit ? 'hit' : 'loaded';
+        cls.push(kind);
+        tags.push(`<span class="tag ${kind}">${kind.toUpperCase()}</span>`);
       }
       if (st && i === st.next_evict_slot) {
-        cls ||= 'evict';
-        tags.push('<span class="tag evict">EVICT NEXT</span>');
+        cls.push('victim');
+        tags.push('<span class="tag victim">first in line to evict</span>');
       }
       const app = state.labels === 'apps' ? `${appGlyph(f.page_id)} ${appName(f.page_id)}` : `page ${f.page_id}`;
       return (
-        `<div class="card ${cls}" data-slot="${i}"><div class="card-head">F${i}<span class="tags">${tags.join('')}</span></div>` +
+        `<div class="card ${cls.join(' ')}" data-slot="${i}"><div class="card-head">F${i}<span class="tags">${tags.join('')}</span></div>` +
         `<div class="card-id">${f.page_id}</div><div class="card-app">${esc(app)}</div>` +
         `<div class="card-meta">in: t${f.loaded_at} · used: t${f.last_used_at} · freq: ${f.freq}</div></div>`
       );
@@ -136,6 +149,7 @@ export function renderSimulate(): void {
   renderTimeline(sim);
   $('stepLbl').textContent = `step ${state.cursor} / ${sim.reference.length}`;
   renderExplain(sim, st);
+  renderNextUp(sim, st);
   renderFrames(sim, st);
   renderTransfer(st);
   renderCounts();

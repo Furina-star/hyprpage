@@ -74,10 +74,18 @@
   background: var(--tint-miss);
 }
 
-.explain {
+.say-text {
   flex: 1 1 320px;
   min-width: 0;
+}
+
+.explain {
   font-size: 14px;
+}
+
+.next-up {
+  margin-top: 6px;
+  color: var(--muted);
 }
 
 .explain pre {
@@ -109,16 +117,17 @@
   min-height: 118px;
 }
 
+/* Declared first: a hit or loaded tint wins when the same card is also next to go. */
+.card.victim {
+  background: var(--tint-next);
+}
+
 .card.hit {
   background: var(--tint-hit);
 }
 
 .card.loaded {
   background: var(--tint-loaded);
-}
-
-.card.evict {
-  background: var(--tint-next);
 }
 
 .card.empty {
@@ -149,7 +158,7 @@
   color: var(--cyan);
 }
 
-.tag.evict {
+.tag.victim {
   color: var(--orange);
 }
 

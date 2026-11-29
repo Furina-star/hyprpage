@@ -122,6 +122,25 @@ const tech = await text('#explain');
 check('LFU tie-break explain at step 4', tech.includes('tied with p=0,p=1 -> FIFO tie-break'), tech.slice(0, 120));
 await click('[data-action="explain"][data-v="plain"]');
 
+// Next-up hint and eviction candidate (FIFO).
+const next = () => ev(`document.getElementById('nextUp')?.textContent.trim() ?? 'no #nextUp'`);
+await click('#tabs .tab:nth-child(1)');
+await click('[data-action="reset"]');
+check('next-up at step 0', (await next()) === 'Next: thunar (7), not loaded.', await next());
+await click('#timeline [data-step="4"]');
+check('next-up names a loaded page', (await next()) === 'Next: kitty (0), already loaded.', await next());
+const victims = await ev(`[...document.querySelectorAll('.card.victim')].map(c => c.dataset.slot + ':' + c.querySelector('.tag.victim')?.textContent).join()`);
+check('next eviction candidate marked', victims === '1:first in line to evict', victims);
+await click('[data-action="labels"][data-v="raw"]');
+check('next-up in raw mode', (await next()) === 'Next: page 0, already loaded.', await next());
+await click('[data-action="labels"][data-v="apps"]');
+await click('#timeline [data-step="5"]');
+check('next-up names a missing page', (await next()) === 'Next: vesktop (3), not loaded.', await next());
+await click('#timeline [data-step="12"]');
+check('next-up at the end', (await next()) === 'Run complete. Open Analyze for the results.', await next());
+await click('#tabs .tab:nth-child(3)');
+await click('#timeline [data-step="4"]');
+
 // Matrix follows and drives the cursor.
 await view('table');
 check('matrix active column = cursor', (await text('.matrix th.active')) === '4');
