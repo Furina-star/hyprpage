@@ -599,12 +599,12 @@ const first = await wallpaper();
 check('ridges by default', first[0] === 'ridges' && first[1] === 'wp-ridges', JSON.stringify(first));
 check('photos load only when chosen', (await photosFetched()).length === 0, JSON.stringify(await photosFetched()));
 await screen(1280, 900);
-for (const name of ['ridges', 'frames', 'wave', 'rain', 'redfuji', 'snow', 'wheat', 'andes']) {
+for (const name of ['ridges', 'frames', 'tiles', 'stars', 'contours', 'wave', 'rain', 'redfuji', 'snow', 'wheat', 'andes']) {
   await ev(`localStorage.setItem('hyprpage.wallpaper', '${name}')`);
   await reload();
   await sleep(300);
   const [id, art, image] = await wallpaper();
-  const drawn = name === 'ridges' || name === 'frames';
+  const drawn = ['ridges', 'frames', 'tiles', 'stars', 'contours'].includes(name);
   check(`wallpaper ${name} applies`, id === name && (drawn ? art === `wp-${name}` : art === '' && image.includes(name)), `${id} ${art} ${image}`);
   await shot(`wp-${name}-dark`);
   await key('t');

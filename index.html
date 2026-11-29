@@ -9,34 +9,88 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231a1b26'/%3E%3Crect x='2' y='2' width='5' height='5' fill='%237aa2f7'/%3E%3Crect x='9' y='2' width='5' height='5' fill='%239ece6a'/%3E%3Crect x='2' y='9' width='5' height='5' fill='%23e0af68'/%3E%3Crect x='9' y='9' width='5' height='5' fill='%23565f89'/%3E%3C/svg%3E" />
   </head>
   <body>
+    <!-- Shared patterns, kept rendered so hidden wallpapers and thumbnails can use them. -->
+    <svg class="wp-defs" width="0" height="0" aria-hidden="true">
+      <defs>
+        <pattern id="wp-tile" width="40" height="30" patternUnits="userSpaceOnUse">
+          <rect class="wp-cell" x="1" y="1" width="8" height="8" rx="1.5" />
+          <rect class="wp-sky" x="11" y="1" width="8" height="8" rx="1.5" />
+          <rect class="wp-load" x="21" y="1" width="8" height="8" rx="1.5" />
+          <rect class="wp-sky" x="31" y="1" width="8" height="8" rx="1.5" />
+          <rect class="wp-sky" x="1" y="11" width="8" height="8" rx="1.5" />
+          <rect class="wp-hit" x="11" y="11" width="8" height="8" rx="1.5" />
+          <rect class="wp-sky" x="21" y="11" width="8" height="8" rx="1.5" />
+          <rect class="wp-cell" x="31" y="11" width="8" height="8" rx="1.5" />
+          <rect class="wp-cell" x="1" y="21" width="8" height="8" rx="1.5" />
+          <rect class="wp-sky" x="11" y="21" width="8" height="8" rx="1.5" />
+          <rect class="wp-sky" x="21" y="21" width="8" height="8" rx="1.5" />
+          <rect class="wp-miss" x="31" y="21" width="8" height="8" rx="1.5" />
+        </pattern>
+      </defs>
+    </svg>
     <!-- Wallpapers drawn for the app; the pictures are CSS backgrounds. -->
     <div class="wallpaper" aria-hidden="true">
       <svg class="wp-ridges" viewBox="0 0 160 90" preserveAspectRatio="xMidYMax slice">
-        <rect class="wp-sky" width="160" height="90" />
-        <circle class="wp-sun" cx="128" cy="20" r="9" />
-        <path class="wp-far" d="M0 62 L28 34 L52 56 L82 26 L118 60 L138 46 L160 62 V90 H0Z" />
-        <path class="wp-mid" d="M0 74 L36 54 L64 72 L100 50 L132 74 L160 60 V90 H0Z" />
-        <path class="wp-near" d="M0 84 L44 72 L88 84 L124 70 L160 82 V90 H0Z" />
+        <g id="art-ridges">
+          <rect class="wp-sky" width="160" height="90" />
+          <circle class="wp-sun" cx="128" cy="20" r="9" />
+          <path class="wp-far" d="M0 62 L28 34 L52 56 L82 26 L118 60 L138 46 L160 62 V90 H0Z" />
+          <path class="wp-mid" d="M0 74 L36 54 L64 72 L100 50 L132 74 L160 60 V90 H0Z" />
+          <path class="wp-near" d="M0 84 L44 72 L88 84 L124 70 L160 82 V90 H0Z" />
+        </g>
       </svg>
       <svg class="wp-frames" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <pattern id="wp-tile" width="40" height="30" patternUnits="userSpaceOnUse">
-            <rect class="wp-cell" x="1" y="1" width="8" height="8" rx="1.5" />
-            <rect class="wp-sky" x="11" y="1" width="8" height="8" rx="1.5" />
-            <rect class="wp-load" x="21" y="1" width="8" height="8" rx="1.5" />
-            <rect class="wp-sky" x="31" y="1" width="8" height="8" rx="1.5" />
-            <rect class="wp-sky" x="1" y="11" width="8" height="8" rx="1.5" />
-            <rect class="wp-hit" x="11" y="11" width="8" height="8" rx="1.5" />
-            <rect class="wp-sky" x="21" y="11" width="8" height="8" rx="1.5" />
-            <rect class="wp-cell" x="31" y="11" width="8" height="8" rx="1.5" />
-            <rect class="wp-cell" x="1" y="21" width="8" height="8" rx="1.5" />
-            <rect class="wp-sky" x="11" y="21" width="8" height="8" rx="1.5" />
-            <rect class="wp-sky" x="21" y="21" width="8" height="8" rx="1.5" />
-            <rect class="wp-miss" x="31" y="21" width="8" height="8" rx="1.5" />
-          </pattern>
-        </defs>
-        <rect class="wp-near" width="160" height="90" />
-        <rect width="160" height="90" fill="url(#wp-tile)" />
+        <g id="art-frames">
+          <rect class="wp-near" width="160" height="90" />
+          <rect width="160" height="90" fill="url(#wp-tile)" />
+        </g>
+      </svg>
+      <svg class="wp-tiles" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice">
+        <g id="art-tiles">
+          <rect class="wp-sky" width="160" height="90" />
+          <rect class="wp-load" x="3" y="3" width="52" height="84" />
+          <rect class="wp-near" x="3" y="3" width="52" height="3.4" />
+          <rect class="wp-sun" x="4.4" y="4.2" width="4" height="1" />
+          <rect class="wp-far" fill-opacity="0.55" x="57" y="3" width="50" height="41" />
+          <rect class="wp-near" x="57" y="3" width="50" height="3.4" />
+          <rect class="wp-sun" x="58.4" y="4.2" width="4" height="1" />
+          <rect class="wp-hit" x="57" y="46" width="50" height="41" />
+          <rect class="wp-near" x="57" y="46" width="50" height="3.4" />
+          <rect class="wp-sun" x="58.4" y="47.2" width="4" height="1" />
+          <rect class="wp-miss" x="109" y="3" width="48" height="26" />
+          <rect class="wp-near" x="109" y="3" width="48" height="3.4" />
+          <rect class="wp-sun" x="110.4" y="4.2" width="4" height="1" />
+          <rect class="wp-far" fill-opacity="0.55" x="109" y="31" width="48" height="56" />
+          <rect class="wp-near" x="109" y="31" width="48" height="3.4" />
+          <rect class="wp-sun" x="110.4" y="32.2" width="4" height="1" />
+        </g>
+      </svg>
+      <svg class="wp-stars" viewBox="0 0 160 90" preserveAspectRatio="xMidYMax slice">
+        <g id="art-stars">
+          <rect class="wp-sky" width="160" height="90" />
+          <path class="wp-star" d="M139.8 38.9h0.4v0.4h-0.4zM30.9 8.4h0.6v0.6h-0.6zM57.7 0.4h0.3v0.3h-0.3zM82 6.3h0.4v0.4h-0.4zM123 5.3h0.3v0.3h-0.3zM0 58h0.3v0.3h-0.3zM125.6 2.6h0.4v0.4h-0.4zM42.5 38.5h0.3v0.3h-0.3zM63.8 8.7h0.6v0.6h-0.6zM33 52.8h0.6v0.6h-0.6zM30 55.6h0.4v0.4h-0.4zM34.2 36.4h0.6v0.6h-0.6zM155.3 19.9h0.4v0.4h-0.4zM82 23.2h0.3v0.3h-0.3zM149.7 2.9h0.3v0.3h-0.3zM16.4 22.5h0.6v0.6h-0.6zM46.4 48.1h0.3v0.3h-0.3zM32.5 17.4h0.3v0.3h-0.3zM112.2 13.4h0.4v0.4h-0.4zM39.8 21.6h0.4v0.4h-0.4zM85.8 13.4h0.4v0.4h-0.4zM86.1 51.3h0.3v0.3h-0.3zM0.8 15.3h0.3v0.3h-0.3zM11.6 25.4h0.6v0.6h-0.6zM56.7 4.3h0.4v0.4h-0.4zM28 42.6h0.3v0.3h-0.3zM62 12.5h0.6v0.6h-0.6zM146.6 37.4h0.3v0.3h-0.3zM69.4 43.1h0.4v0.4h-0.4zM73 32.6h0.6v0.6h-0.6zM147.8 37.4h0.4v0.4h-0.4zM60.5 52.4h0.3v0.3h-0.3zM23.1 23.4h0.4v0.4h-0.4zM14.8 27.5h0.6v0.6h-0.6zM17.1 22.7h0.6v0.6h-0.6zM145.3 24.4h0.6v0.6h-0.6zM33 26.8h0.4v0.4h-0.4zM3.7 25.6h0.3v0.3h-0.3zM103.5 56.4h0.3v0.3h-0.3zM105.3 48.6h0.3v0.3h-0.3zM71.1 5.5h0.4v0.4h-0.4zM33.4 5.6h0.4v0.4h-0.4zM49.6 30h0.4v0.4h-0.4z" />
+          <path class="wp-star" fill-opacity="0.7" d="M28 44h0.4v0.4h-0.4zM30.9 23.7h0.3v0.3h-0.3zM25.7 52.7h0.3v0.3h-0.3zM21.2 49.3h0.3v0.3h-0.3zM20.9 35h0.6v0.6h-0.6zM54.2 49h0.3v0.3h-0.3zM131.6 9.3h0.3v0.3h-0.3zM109 55.4h0.3v0.3h-0.3zM67.5 22.8h0.4v0.4h-0.4zM133.7 35.2h0.6v0.6h-0.6zM36.5 44.4h0.4v0.4h-0.4zM68 8.8h0.3v0.3h-0.3zM152.2 8.6h0.6v0.6h-0.6zM5.6 15.4h0.6v0.6h-0.6zM95.3 14.9h0.3v0.3h-0.3zM122 48.5h0.6v0.6h-0.6zM71.7 15.9h0.3v0.3h-0.3zM2.9 10.5h0.6v0.6h-0.6zM102.6 24.6h0.4v0.4h-0.4zM66.7 26.5h0.6v0.6h-0.6zM135.6 59.7h0.4v0.4h-0.4zM108.9 15.5h0.3v0.3h-0.3zM159 18.7h0.3v0.3h-0.3zM28.9 48.4h0.6v0.6h-0.6zM148.5 12.3h0.4v0.4h-0.4zM12.6 33.3h0.6v0.6h-0.6zM106.1 54.3h0.4v0.4h-0.4zM98.8 10.8h0.4v0.4h-0.4zM103.9 46.3h0.4v0.4h-0.4zM66.6 51.7h0.3v0.3h-0.3zM104.8 20.4h0.3v0.3h-0.3zM56.7 46.3h0.6v0.6h-0.6zM109.2 48.9h0.4v0.4h-0.4zM14.9 21.7h0.3v0.3h-0.3zM99.7 16.6h0.4v0.4h-0.4zM45.8 16.5h0.4v0.4h-0.4zM67.8 52.9h0.3v0.3h-0.3zM30.5 54.9h0.3v0.3h-0.3zM116.8 50.6h0.6v0.6h-0.6zM2.3 34.7h0.4v0.4h-0.4zM85.5 27.4h0.6v0.6h-0.6zM26.4 4.4h0.4v0.4h-0.4zM128.7 31.2h0.4v0.4h-0.4zM91.2 51.2h0.3v0.3h-0.3zM3.1 1.8h0.4v0.4h-0.4zM91.5 10.8h0.4v0.4h-0.4zM133.1 44.2h0.3v0.3h-0.3zM103.7 31.5h0.3v0.3h-0.3zM2.9 7.2h0.3v0.3h-0.3zM136.2 39h0.4v0.4h-0.4zM137.3 28.8h0.6v0.6h-0.6z" />
+          <path class="wp-star" fill-opacity="0.4" d="M57 42.5h0.3v0.3h-0.3zM47.7 1.2h0.3v0.3h-0.3zM120.6 18.6h0.6v0.6h-0.6zM85.8 54.7h0.4v0.4h-0.4zM124.8 57.9h0.6v0.6h-0.6zM134.1 5.5h0.6v0.6h-0.6zM159.7 57.2h0.3v0.3h-0.3zM81.5 40.8h0.3v0.3h-0.3zM13.7 21.3h0.4v0.4h-0.4zM33.2 11.2h0.3v0.3h-0.3zM109.8 10.3h0.6v0.6h-0.6zM129.9 25.8h0.6v0.6h-0.6zM123.3 37.2h0.3v0.3h-0.3zM25.1 11.8h0.3v0.3h-0.3zM95.4 49.1h0.6v0.6h-0.6zM42 54h0.6v0.6h-0.6zM155.2 54h0.3v0.3h-0.3zM53.4 53h0.3v0.3h-0.3zM106 50.4h0.6v0.6h-0.6zM57.2 48.3h0.6v0.6h-0.6zM39.6 61.9h0.4v0.4h-0.4zM91.5 35.7h0.6v0.6h-0.6zM69.1 20.9h0.3v0.3h-0.3zM127.8 0.1h0.6v0.6h-0.6zM17.3 12.2h0.6v0.6h-0.6zM145.7 20.4h0.3v0.3h-0.3zM81 47.4h0.6v0.6h-0.6zM153.4 14.2h0.6v0.6h-0.6zM51.5 21.7h0.4v0.4h-0.4zM151.5 36.2h0.4v0.4h-0.4zM104.5 1.9h0.6v0.6h-0.6zM5.7 6.4h0.6v0.6h-0.6zM50.7 53.5h0.3v0.3h-0.3zM114.5 20.7h0.4v0.4h-0.4zM80.3 45.2h0.4v0.4h-0.4zM14.8 24.6h0.4v0.4h-0.4zM51.8 14h0.6v0.6h-0.6zM44.9 9.6h0.6v0.6h-0.6zM88.3 52.7h0.6v0.6h-0.6zM69.2 56.7h0.6v0.6h-0.6zM90.2 1.8h0.4v0.4h-0.4zM17.2 27.1h0.4v0.4h-0.4zM8.1 18.5h0.6v0.6h-0.6zM154.7 13.2h0.6v0.6h-0.6zM138.4 26.4h0.3v0.3h-0.3zM66.9 9.1h0.6v0.6h-0.6zM11.7 18.7h0.4v0.4h-0.4zM129.9 9h0.6v0.6h-0.6zM54.1 12.4h0.4v0.4h-0.4zM37 20.6h0.3v0.3h-0.3zM155.5 21h0.4v0.4h-0.4zM36.4 27.7h0.6v0.6h-0.6zM101.3 55.9h0.6v0.6h-0.6zM44 23.5h0.4v0.4h-0.4zM40.6 14.3h0.4v0.4h-0.4zM151.7 26.1h0.3v0.3h-0.3z" />
+          <circle class="wp-sun" cx="133" cy="17" r="7.4" />
+          <circle class="wp-sky" cx="129.8" cy="15" r="6.6" />
+          <path class="wp-far" fill-opacity="0.6" d="M0 70L40 56L76 72L118 54L160 69V90H0Z" />
+          <path class="wp-near" d="M0 80L30 73L70 83L110 72L160 82V90H0Z" />
+        </g>
+      </svg>
+      <svg class="wp-contours" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice">
+        <g id="art-contours">
+          <rect class="wp-sky" width="160" height="90" />
+          <path class="wp-load" fill-opacity="0.35" d="M-36 72C-36 33.3 7.4 24.7 35.3 37.6S94.2 63.4 78.7 87S29.1 117.2 -1.9 104.2S-36 89.2 -36 72z" />
+          <path class="wp-load" fill-opacity="0.35" d="M82 18C82 -18 121.2 -26 146.4 -14S199.6 10 185.6 32S140.8 60 112.8 48S82 34 82 18z" />
+          <path class="wp-load" fill-opacity="0.35" d="M-25.5 72C-25.5 39.9 10.6 32.7 33.7 43.4S82.6 64.9 69.7 84.5S28.6 109.5 2.8 98.8S-25.5 86.3 -25.5 72z" />
+          <path class="wp-load" fill-opacity="0.35" d="M91.5 18C91.5 -11.9 124.1 -18.5 145 -8.6S189.1 11.4 177.5 29.6S140.3 52.9 117.1 42.9S91.5 31.3 91.5 18z" />
+          <path class="wp-load" fill-opacity="0.35" d="M-14.9 72C-14.9 46.5 13.7 40.8 32.1 49.3S71 66.3 60.8 81.9S28 101.8 7.6 93.3S-14.9 83.4 -14.9 72z" />
+          <path class="wp-load" fill-opacity="0.35" d="M101 18C101 -5.8 126.9 -11 143.5 -3.1S178.7 12.7 169.4 27.2S139.8 45.7 121.4 37.8S101 28.6 101 18z" />
+          <path class="wp-load" fill-opacity="0.35" d="M-4.4 72C-4.4 53 16.9 48.8 30.6 55.1S59.4 67.8 51.8 79.4S27.5 94.1 12.3 87.8S-4.4 80.4 -4.4 72z" />
+          <path class="wp-load" fill-opacity="0.35" d="M110.6 18C110.6 0.4 129.8 -3.6 142.1 2.3S168.2 14.1 161.3 24.9S139.4 38.6 125.7 32.7S110.6 25.8 110.6 18z" />
+          <path class="wp-load" fill-opacity="0.35" d="M6.2 72C6.2 59.6 20 56.9 29 61S47.8 69.2 42.9 76.8S27 86.4 17.1 82.3S6.2 77.5 6.2 72z" />
+          <path class="wp-load" fill-opacity="0.35" d="M120.1 18C120.1 6.5 132.6 3.9 140.7 7.8S157.7 15.4 153.2 22.5S138.9 31.4 129.9 27.6S120.1 23.1 120.1 18z" />
+        </g>
       </svg>
     </div>
     <!-- A terminal window on the desktop: the app, then its tab bar. -->
@@ -268,6 +322,9 @@
             <select id="wallpaperSel">
               <option value="ridges">Flat ridges</option>
               <option value="frames">Page frames</option>
+              <option value="tiles">Tiled windows</option>
+              <option value="stars">Night sky</option>
+              <option value="contours">Contours</option>
               <option value="wave">The Great Wave off Kanagawa</option>
               <option value="rain">Night Rain at Karasaki</option>
               <option value="redfuji">South Wind, Clear Sky (Red Fuji)</option>

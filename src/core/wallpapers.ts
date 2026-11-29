@@ -15,6 +15,9 @@ export interface Wallpaper {
 export const CATALOG: readonly Wallpaper[] = [
   { id: 'ridges', name: 'Flat ridges' },
   { id: 'frames', name: 'Page frames' },
+  { id: 'tiles', name: 'Tiled windows' },
+  { id: 'stars', name: 'Night sky' },
+  { id: 'contours', name: 'Contours' },
   {
     id: 'wave',
     name: 'The Great Wave off Kanagawa',

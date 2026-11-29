@@ -8,6 +8,11 @@
   overflow: hidden;
 }
 
+/* Holds the shared patterns without taking any space. */
+.wp-defs {
+  position: absolute;
+}
+
 .wallpaper svg {
   display: none;
   position: absolute;
@@ -16,7 +21,10 @@
 }
 
 [data-wallpaper='ridges'] .wp-ridges,
-[data-wallpaper='frames'] .wp-frames {
+[data-wallpaper='frames'] .wp-frames,
+[data-wallpaper='tiles'] .wp-tiles,
+[data-wallpaper='stars'] .wp-stars,
+[data-wallpaper='contours'] .wp-contours {
   display: block;
 }
 
@@ -56,6 +64,11 @@
   background: url('../assets/wallpapers/andes.jpg') center / cover;
 }
 
+/* White stars vanish on a pale sky. */
+[data-theme='light'] {
+  --wp-star: var(--wp-near);
+}
+
 [data-theme='dark'] .wallpaper::before {
   filter: brightness(0.55);
 }
@@ -66,6 +79,11 @@
 
 .wp-sun {
   fill: var(--wp-sun);
+}
+
+/* A custom property, so the light theme also reaches the stars inside thumbnails. */
+.wp-star {
+  fill: var(--wp-star, var(--wp-sun));
 }
 
 .wp-far {
