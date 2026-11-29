@@ -16,7 +16,7 @@ import { EAT_INPUTS, renderAnalyze } from './views/analyze';
 import { render } from './views/app';
 import { $ } from './views/dom';
 import { closeGuide, initGuide, nextGuide, openGuide } from './views/guide';
-import { bindSettings, buildColours, closeSettings, openSettings, settingsOpen, showTab } from './views/settings';
+import { bindSettings, buildSettings, closeSettings, openSettings, pickWallpaper, settingsOpen, showTab } from './views/settings';
 import { buildAppsEditor } from './views/simulate';
 
 // Text currently in the references field.
@@ -116,6 +116,10 @@ function onClick(e: MouseEvent): void {
       break;
     case 'theme-set':
       setTheme(v === 'light' ? 'light' : 'dark');
+      break;
+    case 'wallpaper':
+      pickWallpaper(v);
+      render();
       break;
     case 'palette':
       setPalette(parsePalette(v));
@@ -316,7 +320,7 @@ async function main(): Promise<void> {
   $('preset').innerHTML =
     PRESETS.map((p) => `<option value="${p.id}">${p.label}</option>`).join('') + '<option value="custom" disabled>Custom</option>';
   buildAppsEditor();
-  buildColours();
+  buildSettings();
   $('appVersion').textContent = version;
   onChange(render);
   bind();

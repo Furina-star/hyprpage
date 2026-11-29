@@ -1,8 +1,8 @@
-/* The settings dialog: tab row on top, one preference per line, then the two About pages. */
+/* The settings dialog: a side menu (a row on phones), preference pages and the two About pages. */
 
 .prefs-dialog {
-  width: min(560px, calc(100vw - 24px));
-  height: min(520px, calc(100dvh - 24px));
+  width: min(760px, calc(100vw - 24px));
+  height: min(560px, calc(100dvh - 24px));
   padding: 0;
   border: 0;
   overflow: hidden;
@@ -23,15 +23,54 @@
 
 .dlg-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px;
+  padding: 8px 8px 8px 18px;
   background: var(--chrome);
+}
+
+/* Menu beside the page; only the page scrolls. */
+.dlg-main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.dlg-menu {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 150px;
+  gap: 2px;
+  padding: 8px;
+  overflow: auto;
+  background: var(--chrome);
+}
+
+.dlg-menu .btn {
+  flex: none;
+  text-align: left;
+}
+
+.dlg-menu .btn:not(.on):not(:hover) {
+  background: transparent;
+}
+
+@media (max-width: 600px) {
+  .dlg-main {
+    flex-direction: column;
+  }
+
+  .dlg-menu {
+    flex: none;
+    flex-direction: row;
+    padding-top: 4px;
+  }
 }
 
 .dlg-body {
   flex: 1;
+  min-width: 0;
   overflow-y: auto;
   padding: 14px 18px 18px;
 }
@@ -49,23 +88,107 @@
   max-width: 100%;
 }
 
-/* Colours: palette buttons, then a row of square swatches per role. */
-.colours {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+/* A headed block of choices shown as a grid. */
+.group {
+  margin: 12px 0;
+}
+
+.group h3 {
+  margin-bottom: 6px;
+}
+
+.choices {
+  display: grid;
   gap: 6px;
-  margin: 8px 0;
-  padding: 8px 10px;
-  background: var(--panel);
+}
+
+#palettes {
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+}
+
+#palettes .btn {
+  text-align: left;
+}
+
+#wallpapers {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+}
+
+#wallCredit {
+  margin-top: 6px;
+}
+
+/* Fine-tuning stays folded until asked for. */
+.group summary {
+  padding: 6px 0;
 }
 
 #swatches {
-  align-self: stretch;
+  margin-bottom: 6px;
 }
 
 #swatches .setting {
   padding: 2px 0;
+}
+
+/* Wallpaper thumbnails; the chosen one carries the same square mark as a swatch. */
+.wp-choice {
+  position: relative;
+  padding: 0;
+  background: var(--panel);
+  cursor: pointer;
+}
+
+.wp-choice:hover {
+  opacity: 0.8;
+}
+
+.wp-choice.on::after {
+  content: '';
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  width: 6px;
+  height: 6px;
+  background: var(--on-accent);
+  box-shadow: 0 0 0 5px var(--blue);
+}
+
+.thumb {
+  display: block;
+  aspect-ratio: 16 / 9;
+  background-position: center;
+  background-size: cover;
+}
+
+.thumb svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.thumb-wave {
+  background-image: url('../assets/wallpapers/thumb/wave.jpg');
+}
+
+.thumb-rain {
+  background-image: url('../assets/wallpapers/thumb/rain.jpg');
+}
+
+.thumb-redfuji {
+  background-image: url('../assets/wallpapers/thumb/redfuji.jpg');
+}
+
+.thumb-snow {
+  background-image: url('../assets/wallpapers/thumb/snow.jpg');
+}
+
+.thumb-wheat {
+  background-image: url('../assets/wallpapers/thumb/wheat.jpg');
+}
+
+.thumb-andes {
+  background-image: url('../assets/wallpapers/thumb/andes.jpg');
 }
 
 /* The dots sit on the page colour so they stay visible on a selected button. */
@@ -100,9 +223,13 @@
 }
 
 /* About pages: headed sections of plain text, no tables, so they wrap on phones. */
+#tab-app h3,
+.group h3 {
+  color: var(--blue);
+}
+
 #tab-app h3 {
   margin: 14px 0 4px;
-  color: var(--blue);
 }
 
 #tab-app h3:first-child {

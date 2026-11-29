@@ -1,4 +1,4 @@
-// The settings dialog: opening it, switching its tabs, its drop-down and colour choices.
+// The settings dialog: opening it, switching its pages, and its drop-down, colour and wallpaper choices.
 
 import { stop } from '../core/actions';
 import { ACCENTS, PALETTES, ROLES, resolveRoles, type Role } from '../core/colours';
@@ -7,16 +7,11 @@ import { isPolicy } from '../core/presets';
 import { state } from '../core/state';
 import { KEY, writeStore } from '../core/storage';
 import type { DistroChoice, WallpaperId } from '../core/types';
+import { CATALOG } from '../core/wallpapers';
 import { $, markOn, pressed } from './dom';
 
 // Each drop-down with the preference it edits; `set` rejects values it does not know.
 const SELECTS: { id: string; key: string; get: () => string; set: (v: string) => boolean }[] = [
-  {
-    id: 'wallpaperSel',
-    key: KEY.wallpaper,
-    get: () => state.wallpaper,
-    set: (v) => WALLPAPERS.includes(v as WallpaperId) && !!(state.wallpaper = v as WallpaperId),
-  },
   {
     id: 'distroSel',
     key: KEY.distro,
@@ -43,7 +38,7 @@ const dialog = () => $<HTMLDialogElement>('settings');
 // True while the modal is up, so page shortcuts can stand aside.
 export const settingsOpen = (): boolean => dialog().open;
 
-// Switch to one of the dialog's tabs.
+// Show one of the dialog's pages and mark it in the menu.
 export function showTab(id: string): void {
   for (const tab of dialog().querySelectorAll<HTMLElement>('[role="tab"]')) {
     const on = tab.dataset.v === id;
@@ -56,11 +51,14 @@ export function showTab(id: string): void {
   dialog().querySelector('.dlg-body')!.scrollTop = 0;
 }
 
-// Open on the Settings tab; playback would otherwise run on behind the dialog.
+// Open on Appearance; playback would otherwise run on behind the dialog.
 export function openSettings(): void {
   stop();
-  showTab('prefs');
+  showTab('look');
   dialog().showModal();
+  // The menu is a column or a row depending on width, which only the open dialog knows.
+  const menu = dialog().querySelector<HTMLElement>('[role="tablist"]')!;
+  menu.setAttribute('aria-orientation', getComputedStyle(menu).flexDirection === 'row' ? 'horizontal' : 'vertical');
 }
 
 // Close the modal.
@@ -68,11 +66,11 @@ export function closeSettings(): void {
   dialog().close();
 }
 
-// Left, Right, Home and End move between the tabs, as a tab list is expected to.
+// Arrows, Home and End move through the menu; both axes work, whichever way it is laid out.
 function onTabKey(e: KeyboardEvent): void {
   const tabs = [...dialog().querySelectorAll<HTMLElement>('[role="tab"]')];
   const at = tabs.indexOf(e.target as HTMLElement);
-  const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: tabs.length - 1 }[e.key];
+  const to = { ArrowUp: at - 1, ArrowLeft: at - 1, ArrowDown: at + 1, ArrowRight: at + 1, Home: 0, End: tabs.length - 1 }[e.key];
   if (at < 0 || to === undefined) return;
   e.preventDefault();
   const next = tabs[(to + tabs.length) % tabs.length];
@@ -92,8 +90,23 @@ export function bindSettings(redraw: () => void): void {
     });
 }
 
-// Fill the Colours group once: a button per palette and a row of swatches per role.
-export function buildColours(): void {
+// Apply and remember a wallpaper; unknown names are ignored.
+export function pickWallpaper(id: string): void {
+  if (!WALLPAPERS.includes(id as WallpaperId)) return;
+  state.wallpaper = id as WallpaperId;
+  writeStore(KEY.wallpaper, id);
+}
+
+// Fill the grids once: palettes, a row of swatches per role and wallpaper thumbnails.
+export function buildSettings(): void {
+  // Pictures get their thumbnail from CSS, fetched only when shown; drawn ones reuse the page's own shapes.
+  $('wallpapers').innerHTML = CATALOG.map(
+    (w) =>
+      `<button class="wp-choice" data-action="wallpaper" data-v="${w.id}" title="${w.name}" aria-label="${w.name}">` +
+      `<span class="thumb thumb-${w.id}">` +
+      (w.artist ? '' : `<svg viewBox="0 0 160 90" aria-hidden="true"><use href="#art-${w.id}"/></svg>`) +
+      `</span></button>`,
+  ).join('');
   $('palettes').innerHTML = PALETTES.map(
     (p) =>
       `<button class="btn" data-action="palette" data-v="${p.id}">` +
@@ -119,6 +132,9 @@ export function syncSettings(): void {
   // Simulate marks these only while it is the view on screen.
   markOn('explain', state.explain);
   markOn('palette', state.palette);
+  markOn('wallpaper', state.wallpaper);
+  const picture = CATALOG.find((w) => w.id === state.wallpaper)!;
+  $('wallCredit').textContent = picture.artist ? `${picture.name} — ${picture.artist}, ${picture.year}` : picture.name;
   const roles = resolveRoles(state.palette, state.tune);
   for (const b of $('swatches').querySelectorAll<HTMLElement>('[data-action="tune"]')) pressed(b, roles[b.dataset.role as Role] === b.dataset.v);
 }

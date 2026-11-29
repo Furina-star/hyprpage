@@ -288,182 +288,183 @@
     <!-- Preferences and the two About pages, shown as a modal. -->
     <dialog id="settings" class="prefs-dialog" aria-label="Settings">
       <div class="dlg-head">
-        <div class="seg" role="tablist" aria-label="Settings sections">
-          <button class="btn" role="tab" id="tabbtn-prefs" aria-controls="tab-prefs" data-action="settings-tab" data-v="prefs">Settings</button>
+        <h2>Settings</h2>
+        <button class="btn dlg-close" data-action="settings-close">Close</button>
+      </div>
+      <div class="dlg-main">
+        <div class="dlg-menu" role="tablist" aria-label="Settings sections">
+          <button class="btn" role="tab" id="tabbtn-look" aria-controls="tab-look" data-action="settings-tab" data-v="look" autofocus>Appearance</button>
+          <button class="btn" role="tab" id="tabbtn-sim" aria-controls="tab-sim" data-action="settings-tab" data-v="sim">Simulation</button>
+          <button class="btn" role="tab" id="tabbtn-system" aria-controls="tab-system" data-action="settings-tab" data-v="system">System</button>
           <button class="btn" role="tab" id="tabbtn-app" aria-controls="tab-app" data-action="settings-tab" data-v="app">About the app</button>
           <button class="btn" role="tab" id="tabbtn-me" aria-controls="tab-me" data-action="settings-tab" data-v="me">About Me</button>
         </div>
-        <button class="btn dlg-close" data-action="settings-close">Close</button>
-      </div>
-      <div class="dlg-body">
-        <div id="tab-prefs" role="tabpanel" aria-labelledby="tabbtn-prefs">
-          <div class="setting">
-            <span>Theme</span>
-            <div class="seg" role="group" aria-label="Theme">
-              <button class="btn" data-action="theme-set" data-v="dark">Dark</button>
-              <button class="btn" data-action="theme-set" data-v="light">Light</button>
+        <div class="dlg-body">
+          <div id="tab-look" role="tabpanel" aria-labelledby="tabbtn-look">
+            <div class="setting">
+              <span>Theme</span>
+              <div class="seg" role="group" aria-label="Theme">
+                <button class="btn" data-action="theme-set" data-v="dark">Dark</button>
+                <button class="btn" data-action="theme-set" data-v="light">Light</button>
+              </div>
+            </div>
+            <div class="group" role="group" aria-label="Colours">
+              <h3>Colours</h3>
+              <div id="palettes" class="choices" role="group" aria-label="Palette"></div>
+              <details>
+                <summary>fine-tune colours</summary>
+                <div id="swatches"></div>
+                <button class="btn" data-action="colours-reset">reset colours</button>
+              </details>
+            </div>
+            <div class="group">
+              <h3>Wallpaper</h3>
+              <div id="wallpapers" class="choices" role="group" aria-label="Wallpaper"></div>
+              <p id="wallCredit" class="muted" aria-live="polite"></p>
             </div>
           </div>
-          <div class="colours" role="group" aria-label="Colours">
-            <span>Colours</span>
-            <div id="palettes" class="seg" role="group" aria-label="Palette"></div>
-            <div id="swatches"></div>
-            <button class="btn" data-action="colours-reset">reset colours</button>
+          <div id="tab-sim" role="tabpanel" aria-labelledby="tabbtn-sim" hidden>
+            <div class="setting">
+              <span>Labels</span>
+              <div class="seg" role="group" aria-label="Labels">
+                <button class="btn" data-action="labels" data-v="apps">Apps+ID</button>
+                <button class="btn" data-action="labels" data-v="raw">Raw ID</button>
+              </div>
+            </div>
+            <div class="setting">
+              <span>Explanation style</span>
+              <div class="seg" role="group" aria-label="Explanation style">
+                <button class="btn" data-action="explain" data-v="plain">Plain English</button>
+                <button class="btn" data-action="explain" data-v="tech">Technical</button>
+              </div>
+            </div>
+            <label class="setting">
+              <span>Playback speed</span>
+              <select id="setSpeed">
+                <option value="1600">0.5×</option>
+                <option value="800">1×</option>
+                <option value="400">2×</option>
+                <option value="200">4×</option>
+              </select>
+            </label>
+            <label class="setting">
+              <span>Default policy</span>
+              <select id="defaultSel">
+                <option value="fifo">FIFO</option>
+                <option value="lru">LRU</option>
+                <option value="lfu">LFU</option>
+                <option value="mfu">MFU</option>
+              </select>
+            </label>
           </div>
-          <div class="setting">
-            <span>Labels</span>
-            <div class="seg" role="group" aria-label="Labels">
-              <button class="btn" data-action="labels" data-v="apps">Apps+ID</button>
-              <button class="btn" data-action="labels" data-v="raw">Raw ID</button>
+          <div id="tab-system" role="tabpanel" aria-labelledby="tabbtn-system" hidden>
+            <label class="setting">
+              <span>Distro</span>
+              <select id="distroSel">
+                <option value="arch">Arch</option>
+                <option value="debian">Debian</option>
+                <option value="ubuntu">Ubuntu</option>
+                <option value="fedora">Fedora</option>
+                <option value="mint">Mint</option>
+                <option value="nixos">NixOS</option>
+                <option value="random">Random</option>
+                <option value="match">Match my system</option>
+              </select>
+            </label>
+            <div class="setting">
+              <span>Guide</span>
+              <button class="btn" data-action="guide-again">Show again</button>
+            </div>
+            <div class="setting">
+              <span>Saved preferences</span>
+              <button class="btn" data-action="prefs-reset">Reset</button>
             </div>
           </div>
-          <label class="setting">
-            <span>Wallpaper</span>
-            <select id="wallpaperSel">
-              <option value="ridges">Flat ridges</option>
-              <option value="frames">Page frames</option>
-              <option value="tiles">Tiled windows</option>
-              <option value="stars">Night sky</option>
-              <option value="contours">Contours</option>
-              <option value="wave">The Great Wave off Kanagawa</option>
-              <option value="rain">Night Rain at Karasaki</option>
-              <option value="redfuji">South Wind, Clear Sky (Red Fuji)</option>
-              <option value="snow">Evening Snow at Kanbara</option>
-              <option value="wheat">Wheat Field with Cypresses</option>
-              <option value="andes">Heart of the Andes</option>
-            </select>
-          </label>
-          <label class="setting">
-            <span>Distro</span>
-            <select id="distroSel">
-              <option value="arch">Arch</option>
-              <option value="debian">Debian</option>
-              <option value="ubuntu">Ubuntu</option>
-              <option value="fedora">Fedora</option>
-              <option value="mint">Mint</option>
-              <option value="nixos">NixOS</option>
-              <option value="random">Random</option>
-              <option value="match">Match my system</option>
-            </select>
-          </label>
-          <div class="setting">
-            <span>Explanation style</span>
-            <div class="seg" role="group" aria-label="Explanation style">
-              <button class="btn" data-action="explain" data-v="plain">Plain English</button>
-              <button class="btn" data-action="explain" data-v="tech">Technical</button>
-            </div>
+          <div id="tab-app" role="tabpanel" aria-labelledby="tabbtn-app" hidden>
+            <h3>What it is</h3>
+            <p>hyprpage is an Operating Systems page replacement simulator, themed as the VRAM workspace cache of the Hyprland compositor. Each page is an app window and each frame is a slot in video memory.</p>
+            <h3>What it does</h3>
+            <ul>
+              <li>Steps through a reference string under FIFO, LRU, LFU or MFU and explains each decision.</li>
+              <li>Lets you predict each hit, miss and evicted frame before it is shown.</li>
+              <li>Compares the four policies with the theoretical optimum, OPT.</li>
+              <li>Works out effective access time, diagnoses thrashing and scans for Belady’s anomaly.</li>
+              <li>Shows the whole run as a table, with Markdown copy and CSV export.</li>
+            </ul>
+            <h3>How to use it</h3>
+            <ul>
+              <li>Pick a workload and the number of frames, or type your own references with <b>edit refs</b>.</li>
+              <li><b>Simulate</b> shows one step at a time: press Next and read the sentence above the frames.</li>
+              <li><b>Analyze</b> holds the results after all requests.</li>
+              <li><b>Table</b> shows the whole run; click a column or line to jump to it.</li>
+              <li><b>Predict</b> asks for your answer before each step is shown.</li>
+            </ul>
+            <h3>Policy rules</h3>
+            <dl>
+              <dt>FIFO</dt>
+              <dd>Evicts the oldest arrival.</dd>
+              <dt>LRU</dt>
+              <dd>Evicts the page with the oldest last use.</dd>
+              <dt>LFU</dt>
+              <dd>Evicts the lowest frequency; ties go to the oldest arrival. The counter resets on eviction.</dd>
+              <dt>MFU</dt>
+              <dd>Evicts the highest frequency; ties go to the oldest arrival. The counter resets on eviction.</dd>
+              <dt>OPT</dt>
+              <dd>Evicts the page used again farthest in the future. It needs the future, so it is only a baseline.</dd>
+            </dl>
+            <h3>Formulas</h3>
+            <dl>
+              <dt>Demand paging EAT</dt>
+              <dd><code>(1 - p) * ma + p * t_pf</code></dd>
+              <dt>TLB EAT</dt>
+              <dd><code>alpha * (t_tlb + t_mem) + (1 - alpha) * (t_tlb + 2 * t_mem)</code></dd>
+              <dt>Thrashing</dt>
+              <dd>Miss ratio of 75% or more, with at least <code>frames + 2</code> references.</dd>
+            </dl>
+            <h3>Keys</h3>
+            <dl>
+              <dt><code>1</code> to <code>4</code></dt>
+              <dd>FIFO, LRU, LFU, MFU</dd>
+              <dt><code>Space</code></dt>
+              <dd>Play or pause (not in Predict), or press the focused button</dd>
+              <dt><code>←</code> <code>→</code> or <code>h</code> <code>l</code></dt>
+              <dd>Previous or next step</dd>
+              <dt><code>r</code></dt>
+              <dd>Reset</dd>
+              <dt><code>t</code></dt>
+              <dd>Dark or light theme</dd>
+              <dt><code>c</code></dt>
+              <dd>Next colour palette</dd>
+              <dt><code>s</code></dt>
+              <dd>Open settings</dd>
+              <dt><code>Esc</code></dt>
+              <dd>Close settings or the guide, or leave a field</dd>
+            </dl>
+            <h3>Built with</h3>
+            <p>The engine is Rust compiled to WebAssembly with wasm-pack. The interface is TypeScript and CSS with no framework, bundled by Vite.</p>
+            <h3>Privacy</h3>
+            <p>Everything runs in your browser and nothing is sent anywhere. Preferences stay on this device. The system name is read only when you choose Match my system.</p>
+            <h3>Credits</h3>
+            <ul>
+              <li>Hokusai, <i>The Great Wave off Kanagawa</i> (public domain), via Wikimedia Commons.</li>
+              <li>Hiroshige, <i>Night Rain at Karasaki</i> (CC0, The Met), via Wikimedia Commons.</li>
+              <li>ASCII logos from fastfetch (MIT).</li>
+              <li>JetBrains Mono (OFL).</li>
+            </ul>
+            <p>Distribution names and logos are trademarks of their owners. hyprpage is not affiliated with them.</p>
+            <p>Version <span id="appVersion"></span> · MIT licence · <a href="https://github.com/Furina-star/hyprpage" target="_blank" rel="noopener">github.com/Furina-star/hyprpage</a></p>
           </div>
-          <label class="setting">
-            <span>Playback speed</span>
-            <select id="setSpeed">
-              <option value="1600">0.5×</option>
-              <option value="800">1×</option>
-              <option value="400">2×</option>
-              <option value="200">4×</option>
-            </select>
-          </label>
-          <label class="setting">
-            <span>Default policy</span>
-            <select id="defaultSel">
-              <option value="fifo">FIFO</option>
-              <option value="lru">LRU</option>
-              <option value="lfu">LFU</option>
-              <option value="mfu">MFU</option>
-            </select>
-          </label>
-          <div class="setting">
-            <span>Guide</span>
-            <button class="btn" data-action="guide-again">Show again</button>
+          <div id="tab-me" role="tabpanel" aria-labelledby="tabbtn-me" hidden>
+            <div class="monogram" aria-hidden="true">MB</div>
+            <h3>Michael Bello</h3>
+            <p class="muted">@Furina-star</p>
+            <p>I like Furina very much.</p>
+            <p>I built hyprpage to make page replacement something you can watch and test yourself.</p>
+            <p class="me-links">
+              <a href="https://github.com/Furina-star" target="_blank" rel="noopener">GitHub profile</a>
+              <a href="https://github.com/Furina-star/hyprpage" target="_blank" rel="noopener">hyprpage repository</a>
+            </p>
           </div>
-          <div class="setting">
-            <span>Saved preferences</span>
-            <button class="btn" data-action="prefs-reset">Reset</button>
-          </div>
-        </div>
-        <div id="tab-app" role="tabpanel" aria-labelledby="tabbtn-app" hidden>
-          <h3>What it is</h3>
-          <p>hyprpage is an Operating Systems page replacement simulator, themed as the VRAM workspace cache of the Hyprland compositor. Each page is an app window and each frame is a slot in video memory.</p>
-          <h3>What it does</h3>
-          <ul>
-            <li>Steps through a reference string under FIFO, LRU, LFU or MFU and explains each decision.</li>
-            <li>Lets you predict each hit, miss and evicted frame before it is shown.</li>
-            <li>Compares the four policies with the theoretical optimum, OPT.</li>
-            <li>Works out effective access time, diagnoses thrashing and scans for Belady’s anomaly.</li>
-            <li>Shows the whole run as a table, with Markdown copy and CSV export.</li>
-          </ul>
-          <h3>How to use it</h3>
-          <ul>
-            <li>Pick a workload and the number of frames, or type your own references with <b>edit refs</b>.</li>
-            <li><b>Simulate</b> shows one step at a time: press Next and read the sentence above the frames.</li>
-            <li><b>Analyze</b> holds the results after all requests.</li>
-            <li><b>Table</b> shows the whole run; click a column or line to jump to it.</li>
-            <li><b>Predict</b> asks for your answer before each step is shown.</li>
-          </ul>
-          <h3>Policy rules</h3>
-          <dl>
-            <dt>FIFO</dt>
-            <dd>Evicts the oldest arrival.</dd>
-            <dt>LRU</dt>
-            <dd>Evicts the page with the oldest last use.</dd>
-            <dt>LFU</dt>
-            <dd>Evicts the lowest frequency; ties go to the oldest arrival. The counter resets on eviction.</dd>
-            <dt>MFU</dt>
-            <dd>Evicts the highest frequency; ties go to the oldest arrival. The counter resets on eviction.</dd>
-            <dt>OPT</dt>
-            <dd>Evicts the page used again farthest in the future. It needs the future, so it is only a baseline.</dd>
-          </dl>
-          <h3>Formulas</h3>
-          <dl>
-            <dt>Demand paging EAT</dt>
-            <dd><code>(1 - p) * ma + p * t_pf</code></dd>
-            <dt>TLB EAT</dt>
-            <dd><code>alpha * (t_tlb + t_mem) + (1 - alpha) * (t_tlb + 2 * t_mem)</code></dd>
-            <dt>Thrashing</dt>
-            <dd>Miss ratio of 75% or more, with at least <code>frames + 2</code> references.</dd>
-          </dl>
-          <h3>Keys</h3>
-          <dl>
-            <dt><code>1</code> to <code>4</code></dt>
-            <dd>FIFO, LRU, LFU, MFU</dd>
-            <dt><code>Space</code></dt>
-            <dd>Play or pause (not in Predict), or press the focused button</dd>
-            <dt><code>←</code> <code>→</code> or <code>h</code> <code>l</code></dt>
-            <dd>Previous or next step</dd>
-            <dt><code>r</code></dt>
-            <dd>Reset</dd>
-            <dt><code>t</code></dt>
-            <dd>Dark or light theme</dd>
-            <dt><code>c</code></dt>
-            <dd>Next colour palette</dd>
-            <dt><code>s</code></dt>
-            <dd>Open settings</dd>
-            <dt><code>Esc</code></dt>
-            <dd>Close settings or the guide, or leave a field</dd>
-          </dl>
-          <h3>Built with</h3>
-          <p>The engine is Rust compiled to WebAssembly with wasm-pack. The interface is TypeScript and CSS with no framework, bundled by Vite.</p>
-          <h3>Privacy</h3>
-          <p>Everything runs in your browser and nothing is sent anywhere. Preferences stay on this device. The system name is read only when you choose Match my system.</p>
-          <h3>Credits</h3>
-          <ul>
-            <li>Hokusai, <i>The Great Wave off Kanagawa</i> (public domain), via Wikimedia Commons.</li>
-            <li>Hiroshige, <i>Night Rain at Karasaki</i> (CC0, The Met), via Wikimedia Commons.</li>
-            <li>ASCII logos from fastfetch (MIT).</li>
-            <li>JetBrains Mono (OFL).</li>
-          </ul>
-          <p>Distribution names and logos are trademarks of their owners. hyprpage is not affiliated with them.</p>
-          <p>Version <span id="appVersion"></span> · MIT licence · <a href="https://github.com/Furina-star/hyprpage" target="_blank" rel="noopener">github.com/Furina-star/hyprpage</a></p>
-        </div>
-        <div id="tab-me" role="tabpanel" aria-labelledby="tabbtn-me" hidden>
-          <div class="monogram" aria-hidden="true">MB</div>
-          <h3>Michael Bello</h3>
-          <p class="muted">@Furina-star</p>
-          <p>I like Furina very much.</p>
-          <p>I built hyprpage to make page replacement something you can watch and test yourself.</p>
-          <p class="me-links">
-            <a href="https://github.com/Furina-star" target="_blank" rel="noopener">GitHub profile</a>
-            <a href="https://github.com/Furina-star/hyprpage" target="_blank" rel="noopener">hyprpage repository</a>
-          </p>
         </div>
       </div>
     </dialog>

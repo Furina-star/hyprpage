@@ -655,7 +655,7 @@ const saved = [
 await openDialog();
 await maybeClick('dialog [data-action="labels"][data-v="raw"]');
 await maybeClick('dialog [data-action="explain"][data-v="tech"]');
-await choose('wallpaperSel', 'frames');
+await maybeClick('[data-action="wallpaper"][data-v="frames"]');
 await choose('distroSel', 'fedora');
 await choose('setSpeed', '200');
 await choose('defaultSel', 'lfu');
@@ -665,8 +665,9 @@ await shot('settings-chosen');
 await reload();
 for (const [name, read, want] of saved) check(`${name} survives a reload`, (await read()) === want, await read());
 await openDialog();
-const shownValues = await ev(`['wallpaperSel', 'distroSel', 'setSpeed', 'defaultSel'].map(i => document.getElementById(i)?.value).join()`);
-check('dialog shows the saved choices', shownValues === 'frames,fedora,200,lfu', shownValues);
+const shownValues = await ev(`['distroSel', 'setSpeed', 'defaultSel'].map(i => document.getElementById(i)?.value).join()`);
+check('dialog shows the saved choices', shownValues === 'fedora,200,lfu', shownValues);
+check('the saved wallpaper is marked', await ev(`!!document.querySelector('[data-action="wallpaper"][data-v="frames"].on')`));
 
 // Reset forgets everything without reloading.
 await ev('window.marker = 1');
@@ -702,7 +703,7 @@ await click('[data-action="settings-tab"][data-v="app"]');
 const [aboutText, aboutLinks] = await panel('tab-app');
 const aboutMissing = ['FIFO', 'OPT', 'Rust', 'WebAssembly', '(1 - p) * ma + p * t_pf', 'MIT', '0.3.0', 'trademarks', 'nothing is sent'].filter((w) => !aboutText.includes(w));
 check('about app', aboutMissing.length === 0 && aboutLinks.includes(REPO), `missing ${aboutMissing.join()} ${aboutLinks.join()}`);
-check('about tab is the selected one', (await ev(`[...document.querySelectorAll('dialog [role="tab"]')].map(t => t.getAttribute('aria-selected')).join()`)) === 'false,true,false');
+check('about tab is the selected one', (await ev(`[...document.querySelectorAll('dialog [role="tab"]')].map(t => t.getAttribute('aria-selected')).join()`)) === 'false,false,false,true,false');
 await shot('about-app');
 await click('[data-action="settings-tab"][data-v="me"]');
 const [meText, meLinks] = await panel('tab-me');
@@ -761,19 +762,39 @@ const fresh = async () => {
   await reload();
 };
 const focusedId = () => ev('document.activeElement.id');
+
+// Settings is a side menu on wide screens and a row on phones; choices are shown as grids.
+await fresh();
+await press('.tabbar [data-action="settings"]');
+check('settings opens on Appearance', await ev(`document.getElementById('tab-look')?.hidden === false`));
+const choices = await ev(`[document.querySelectorAll('#palettes .btn').length, document.querySelectorAll('[data-action="wallpaper"]').length].join()`);
+check('grids offer every choice', choices === '11,11', choices);
+await maybeClick('[data-action="wallpaper"][data-v="wave"]');
+const credit = () => ev(`document.getElementById('wallCredit')?.textContent ?? 'missing'`);
+check('picture shows its credit', (await credit()).includes('Hokusai'), await credit());
+await maybeClick('[data-action="wallpaper"][data-v="ridges"]');
+check('drawn wallpaper shows its name only', (await credit()) === 'Flat ridges', await credit());
+await phone(360, 700);
+await sleep(200);
+const row = await ev(`const m = document.querySelector('.dlg-menu')?.getBoundingClientRect(); const b = document.querySelector('.dlg-body'); [!!m && m.bottom <= b.getBoundingClientRect().top + 1, b.scrollWidth <= b.clientWidth]`);
+check('phone menu is a row above the page', row[0] && row[1] && (await noOverflow()), JSON.stringify(row));
+await shot('phone-settings');
+await send('Emulation.clearDeviceMetricsOverride');
+
 await fresh();
 await screen(1280, 900);
 await press('.tabbar [data-action="settings"]');
-await ev(`document.getElementById('tabbtn-prefs').focus()`);
+await ev(`document.getElementById('tabbtn-look')?.focus()`);
 const walk = [];
-for (const [name, code] of [['ArrowRight', 39], ['ArrowRight', 39], ['ArrowRight', 39], ['ArrowLeft', 37], ['Home', 36], ['End', 35]]) {
+const [down, up, home, end] = [['ArrowDown', 40], ['ArrowUp', 38], ['Home', 36], ['End', 35]];
+for (const [name, code] of [down, down, down, down, down, up, home, end]) {
   await tap(name, code);
   walk.push((await focusedId()).replace('tabbtn-', ''));
 }
-check('arrow keys move between dialog tabs', walk.join() === 'app,me,prefs,me,prefs,me', walk.join());
+check('arrow keys move through the settings menu', walk.join() === 'sim,system,app,me,look,me,look,me', walk.join());
 check('the focused tab is shown', await ev(`!document.getElementById('tab-me').hidden && document.getElementById('tabbtn-me').getAttribute('aria-selected') === 'true'`));
 const stops = await ev(`[...document.querySelectorAll('[role="tab"]')].map(t => t.tabIndex).join()`);
-check('one tab stop in the tab list', stops === '-1,-1,0', stops);
+check('one tab stop in the tab list', stops === '-1,-1,-1,-1,0', stops);
 await escape();
 await press('.tabbar [data-action="settings"]');
 await press('[data-action="guide-again"]');
@@ -814,7 +835,7 @@ await screen(1280, 900);
 const errorsBefore = errors.length;
 await open(`${URL_}?blocked`);
 await press('.tabbar [data-action="settings"]');
-await choose('wallpaperSel', 'frames');
+await maybeClick('[data-action="wallpaper"][data-v="frames"]');
 const changed = await root('wallpaper');
 await press('[data-action="prefs-reset"]');
 check('storage blocked: change and reset work', changed === 'frames' && (await root('wallpaper')) === 'ridges' && errors.length === errorsBefore, `${changed} ${errors.slice(errorsBefore).join(' | ')}`);
@@ -947,6 +968,9 @@ await pick('[data-action="palette"][data-v="nord"]');
 check('a palette recolours at once', (await colours()) === '#2e3440,#88c0d0,#81a1c1,#a3be8c,#c87a81', await colours());
 check('its swatches are marked', (await chosen()) === 'cyan,blue,green,red', await chosen());
 check('drawn wallpaper follows the palette', (await token('--wp-far')) !== farBefore, await token('--wp-far'));
+const unfold = () => ev(`const d = document.querySelector('#tab-look details'); if (d) d.open = true; !!d`);
+check('swatches are folded away', await ev(`document.querySelector('#tab-look details')?.open === false`));
+await unfold();
 await press(swatch('primary', 'orange'));
 check('fine-tuning changes one role', (await colours()) === '#2e3440,#d08770,#81a1c1,#a3be8c,#c87a81', await colours());
 check('focus stays on the swatch', (await ev('`${document.activeElement.dataset.role} ${document.activeElement.dataset.v}`')) === 'primary orange');
@@ -964,6 +988,7 @@ await reload();
 check('palette and tuning survive a reload', (await tokens('--bg', '--blue')) === '#2e3440,#d08770', await colours());
 await pick('.tabbar [data-action="settings"]');
 await phone(390, 800);
+await unfold();
 const dialogFits = await ev(`const b = document.querySelector('.dlg-body'); b.scrollWidth <= b.clientWidth`);
 check('colour rows wrap on a phone', dialogFits && (await noOverflow()));
 await screen(1280, 900);
