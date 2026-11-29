@@ -32,6 +32,44 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Colour palettes
+
+The values in `src/styles/tokens.css` and `src/styles/palettes.css` come from these themes. Some
+light accents are darkened so they stay readable. Nord has no light theme and Rosé Pine has no
+blue: those colours are derived from the published ones.
+
+| Palette     | Source                                                                             | Copyright                              |
+| ----------- | ---------------------------------------------------------------------------------- | -------------------------------------- |
+| Tokyo Night | [enkia/tokyo-night-vscode-theme](https://github.com/enkia/tokyo-night-vscode-theme) | Copyright (c) 2018-present Enkia      |
+| Catppuccin  | [catppuccin/palette](https://github.com/catppuccin/palette)                        | Copyright (c) 2021 Catppuccin          |
+| Gruvbox     | [morhetz/gruvbox](https://github.com/morhetz/gruvbox)                              | Pavel Pertsev (MIT/X11)                |
+| Nord        | [nordtheme/nord](https://github.com/nordtheme/nord)                                | Copyright (c) 2016-present Sven Greb   |
+| Rosé Pine   | [rose-pine/palette](https://github.com/rose-pine/palette)                          | Copyright (c) mvllow                   |
+
+All five are under the MIT licence:
+
+```text
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## JetBrains Mono
 
 Bundled with the app through the `@fontsource/jetbrains-mono` package.

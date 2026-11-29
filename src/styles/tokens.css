@@ -1,4 +1,4 @@
-/* Tokyo Night (dark) / Tokyo Day (light) colours and the fills that replace outlines. */
+/* Tokyo Night (dark) / Tokyo Day (light) colours, the role colours and the fills that replace outlines. */
 
 :root,
 [data-theme='dark'] {
@@ -8,12 +8,14 @@
   --fg-dim: #a9b1d6;
   --muted: #737aa2;
   --chrome: #16161e;
-  --blue: #7aa2f7;
-  --cyan: #7dcfff;
-  --green: #9ece6a;
-  --yellow: #e0af68;
-  --orange: #ff9e64;
-  --red: #f7768e;
+  --a-blue: #7aa2f7;
+  --a-cyan: #7dcfff;
+  --a-purple: #bb9af7;
+  --a-red: #f7768e;
+  --a-orange: #ff9e64;
+  --a-yellow: #e0af68;
+  --a-green: #9ece6a;
+  --a-teal: #73daca;
   --on-accent: #16161e;
   --wp-sky: #1f2335;
   --wp-sun: #c0caf5;
@@ -35,12 +37,14 @@
   --fg-dim: #3760bf;
   --muted: #6172b0;
   --chrome: #d4d6e0;
-  --blue: #2e7de9;
-  --cyan: #007197;
-  --green: #587539;
-  --yellow: #8c6c3e;
-  --orange: #b15c00;
-  --red: #c4214f;
+  --a-blue: #2e7de9;
+  --a-cyan: #007197;
+  --a-purple: #8c4ae0;
+  --a-red: #c4214f;
+  --a-orange: #b15c00;
+  --a-yellow: #8c6c3e;
+  --a-green: #587539;
+  --a-teal: #0f7b68;
   --on-accent: #e1e2e7;
   --wp-sky: #cdd3ec;
   --wp-sun: #f4f4f8;
@@ -57,6 +61,13 @@
 
 /* Derived from the palette above, so both themes follow. */
 :root {
+  /* Roles; fine-tuning in settings overrides blue, cyan, green and red. */
+  --blue: var(--a-blue);
+  --cyan: var(--a-cyan);
+  --green: var(--a-green);
+  --red: var(--a-red);
+  --yellow: var(--a-yellow);
+  --orange: var(--a-orange);
   --panel: color-mix(in srgb, var(--fg) 5%, var(--bg));
   --control: color-mix(in srgb, var(--fg) 9%, var(--bg));
   --tint-hit: color-mix(in srgb, var(--green) 14%, var(--bg));

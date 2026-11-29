@@ -1,0 +1,170 @@
+/* Catppuccin, Gruvbox, Nord and Rosé Pine; Tokyo Night lives in tokens.css. */
+
+:root[data-palette='catppuccin'] {
+  --bg: #1e1e2e;
+  --bg-hl: #313244;
+  --fg: #cdd6f4;
+  --fg-dim: #bac2de;
+  --muted: #7f849c;
+  --chrome: #181825;
+  --on-accent: #11111b;
+  --a-blue: #89b4fa;
+  --a-cyan: #89dceb;
+  --a-purple: #cba6f7;
+  --a-red: #f38ba8;
+  --a-orange: #fab387;
+  --a-yellow: #f9e2af;
+  --a-green: #a6e3a1;
+  --a-teal: #94e2d5;
+}
+
+:root[data-palette='catppuccin'][data-theme='light'] {
+  --bg: #eff1f5;
+  --bg-hl: #ccd0da;
+  --fg: #4c4f69;
+  --fg-dim: #5c5f77;
+  --muted: #6c6f85;
+  --chrome: #e6e9ef;
+  --on-accent: #eff1f5;
+  --a-blue: #1e66f5;
+  --a-cyan: #0491ca;
+  --a-purple: #8839ef;
+  --a-red: #d20f39;
+  --a-orange: #ea5c0a;
+  --a-yellow: #c07a19;
+  --a-green: #3f9d2a;
+  --a-teal: #179299;
+}
+
+:root[data-palette='gruvbox'] {
+  --bg: #282828;
+  --bg-hl: #3c3836;
+  --fg: #ebdbb2;
+  --fg-dim: #d5c4a1;
+  --muted: #928374;
+  --chrome: #1d2021;
+  --on-accent: #1d2021;
+  --a-blue: #83a598;
+  --a-cyan: #458588;
+  --a-purple: #d3869b;
+  --a-red: #fb4934;
+  --a-orange: #fe8019;
+  --a-yellow: #fabd2f;
+  --a-green: #b8bb26;
+  --a-teal: #8ec07c;
+}
+
+:root[data-palette='gruvbox'][data-theme='light'] {
+  --bg: #fbf1c7;
+  --bg-hl: #ebdbb2;
+  --fg: #3c3836;
+  --fg-dim: #504945;
+  --muted: #7c6f64;
+  --chrome: #f2e5bc;
+  --on-accent: #fbf1c7;
+  --a-blue: #076678;
+  --a-cyan: #458588;
+  --a-purple: #8f3f71;
+  --a-red: #9d0006;
+  --a-orange: #af3a03;
+  --a-yellow: #b57614;
+  --a-green: #79740e;
+  --a-teal: #427b58;
+}
+
+:root[data-palette='nord'] {
+  --bg: #2e3440;
+  --bg-hl: #434c5e;
+  --fg: #eceff4;
+  --fg-dim: #d8dee9;
+  --muted: #8892a8;
+  --chrome: #272c36;
+  --on-accent: #2e3440;
+  --a-blue: #81a1c1;
+  --a-cyan: #88c0d0;
+  --a-purple: #b48ead;
+  --a-red: #bf616a;
+  --a-orange: #d08770;
+  --a-yellow: #ebcb8b;
+  --a-green: #a3be8c;
+  --a-teal: #8fbcbb;
+}
+
+:root[data-palette='nord'][data-theme='light'] {
+  --bg: #eceff4;
+  --bg-hl: #d8dee9;
+  --fg: #2e3440;
+  --fg-dim: #3b4252;
+  --muted: #4c566a;
+  --chrome: #e5e9f0;
+  --on-accent: #eceff4;
+  --a-blue: #5e81ac;
+  --a-cyan: #658e9a;
+  --a-purple: #9e7d98;
+  --a-red: #bf616a;
+  --a-orange: #b77763;
+  --a-yellow: #9b865c;
+  --a-green: #798d68;
+  --a-teal: #6d8f8e;
+}
+
+:root[data-palette='rosepine'] {
+  --bg: #191724;
+  --bg-hl: #26233a;
+  --fg: #e0def4;
+  --fg-dim: #908caa;
+  --muted: #6e6a86;
+  --chrome: #16141f;
+  --on-accent: #16141f;
+  --a-blue: #b0bbe0;
+  --a-cyan: #9ccfd8;
+  --a-purple: #c4a7e7;
+  --a-red: #eb6f92;
+  --a-orange: #ebbcba;
+  --a-yellow: #f6c177;
+  --a-green: #31748f;
+  --a-teal: #95b1ac;
+}
+
+:root[data-palette='rosepine'][data-theme='light'] {
+  --bg: #faf4ed;
+  --bg-hl: #dfdad9;
+  --fg: #464261;
+  --fg-dim: #575279;
+  --muted: #797593;
+  --chrome: #f2e9e1;
+  --on-accent: #faf4ed;
+  --a-blue: #7387a4;
+  --a-cyan: #56949f;
+  --a-purple: #907aa9;
+  --a-red: #b4637a;
+  --a-orange: #c27571;
+  --a-yellow: #bb7e2a;
+  --a-green: #286983;
+  --a-teal: #6d8f89;
+}
+
+/* Drawn wallpapers of these palettes follow their primary, hit and miss colours. */
+:root[data-palette]:not([data-palette='tokyo']) {
+  --wp-sky: color-mix(in srgb, var(--blue) 5%, var(--bg));
+  --wp-sun: var(--fg);
+  --wp-far: color-mix(in srgb, var(--blue) 22%, var(--bg));
+  --wp-mid: color-mix(in srgb, var(--blue) 10%, var(--bg));
+  --wp-near: var(--chrome);
+  --wp-cell: color-mix(in srgb, var(--fg) 8%, var(--bg));
+  --wp-load: color-mix(in srgb, var(--blue) 32%, var(--bg));
+  --wp-hit: color-mix(in srgb, var(--green) 28%, var(--bg));
+  --wp-miss: color-mix(in srgb, var(--red) 28%, var(--bg));
+}
+
+:root[data-palette]:not([data-palette='tokyo'])[data-theme='light'] {
+  --wp-sky: color-mix(in srgb, var(--blue) 12%, var(--bg));
+  --wp-sun: color-mix(in srgb, #ffffff 70%, var(--bg));
+  --wp-far: color-mix(in srgb, var(--blue) 28%, var(--bg));
+  --wp-mid: color-mix(in srgb, var(--blue) 40%, var(--bg));
+  --wp-near: color-mix(in srgb, var(--blue) 52%, var(--bg));
+  --wp-cell: var(--bg-hl);
+  --wp-load: color-mix(in srgb, var(--blue) 35%, var(--bg));
+  --wp-hit: color-mix(in srgb, var(--green) 35%, var(--bg));
+  --wp-miss: color-mix(in srgb, var(--red) 35%, var(--bg));
+}
