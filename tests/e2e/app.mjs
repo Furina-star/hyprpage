@@ -1125,6 +1125,13 @@ await click('[data-action="intro-replay"]');
 check('Replay scrolls the app to the top', appScrolled > 0 && (await appTop()) === 0, `${appScrolled} ${await appTop()}`);
 await view('simulate');
 
+// Palette and theme changes blend everywhere the eye is, not only on the window.
+await click('[data-action="settings"]');
+const snapping = await ev(`['body', '.prefs-dialog', '.dlg-head', '.dlg-menu', '.wallpaper rect'].filter((s) => !(parseFloat(getComputedStyle(document.querySelector(s)).transitionDuration) > 0)).join()`);
+check('colour changes blend everywhere', snapping === '', snapping);
+
+await click('[data-action="settings-close"]');
+await send('Emulation.clearDeviceMetricsOverride');
 await send('Network.setBlockedURLs', { urls: ['*.wasm'] });
 await open(URL_);
 check('an engine error stays readable', await ev(`const f = document.querySelector('.fatal'); !!f && f.offsetParent !== null && getComputedStyle(f).opacity === '1'`));

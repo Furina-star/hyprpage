@@ -98,14 +98,22 @@
   }
 
   /* Hit and miss tints, palettes and light or dark blend instead of switching. */
+  body,
   .say,
   .win,
   .pane,
   .app,
-  .tabbar {
+  .tabbar,
+  .prefs-dialog,
+  .dlg-head,
+  .dlg-menu {
     transition:
       background-color 180ms,
       color 180ms;
+  }
+
+  .wallpaper :is(rect, path, circle) {
+    transition: fill 180ms;
   }
 
   .card.fx.loaded {
