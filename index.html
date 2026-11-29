@@ -54,12 +54,6 @@
                 <span class="title">❯ hyprpage</span>
                 <button id="predictBtn" class="btn" data-action="predict" title="Guess each step before it is shown">Predict</button>
                 <button class="btn sq" data-action="guide-open" title="How to use this" aria-label="Show the guide">?</button>
-                <span class="spacer"></span>
-                <div class="seg" role="group" aria-label="Labels">
-                  <button class="btn" data-action="labels" data-v="apps">Apps+ID</button>
-                  <button class="btn" data-action="labels" data-v="raw">Raw ID</button>
-                </div>
-                <button id="themeBtn" class="btn" data-action="theme">Dark (T)</button>
               </div>
               <div class="row">
                 <span class="muted">policy</span>
@@ -230,6 +224,92 @@
       </div>
       <a class="repo" href="https://github.com/Furina-star/hyprpage" target="_blank" rel="noopener">github.com/Furina-star/hyprpage</a>
     </div>
+    <!-- Preferences and the two About pages, shown as a modal. -->
+    <dialog id="settings" class="prefs-dialog" aria-label="Settings">
+      <div class="dlg-head">
+        <div class="seg" role="tablist" aria-label="Settings sections">
+          <button class="btn" role="tab" id="tabbtn-prefs" aria-controls="tab-prefs" data-action="settings-tab" data-v="prefs">Settings</button>
+          <button class="btn" role="tab" id="tabbtn-app" aria-controls="tab-app" data-action="settings-tab" data-v="app">About the app</button>
+          <button class="btn" role="tab" id="tabbtn-me" aria-controls="tab-me" data-action="settings-tab" data-v="me">About Me</button>
+        </div>
+        <button class="btn dlg-close" data-action="settings-close">Close</button>
+      </div>
+      <div class="dlg-body">
+        <div id="tab-prefs" role="tabpanel" aria-labelledby="tabbtn-prefs">
+          <div class="setting">
+            <span>Theme</span>
+            <div class="seg" role="group" aria-label="Theme">
+              <button class="btn" data-action="theme-set" data-v="dark">Dark</button>
+              <button class="btn" data-action="theme-set" data-v="light">Light</button>
+            </div>
+          </div>
+          <div class="setting">
+            <span>Labels</span>
+            <div class="seg" role="group" aria-label="Labels">
+              <button class="btn" data-action="labels" data-v="apps">Apps+ID</button>
+              <button class="btn" data-action="labels" data-v="raw">Raw ID</button>
+            </div>
+          </div>
+          <label class="setting">
+            <span>Wallpaper</span>
+            <select id="wallpaperSel">
+              <option value="ridges">Flat ridges</option>
+              <option value="frames">Page frames</option>
+              <option value="wave">The Great Wave off Kanagawa</option>
+              <option value="rain">Night Rain at Karasaki</option>
+            </select>
+          </label>
+          <label class="setting">
+            <span>Distro</span>
+            <select id="distroSel">
+              <option value="arch">Arch</option>
+              <option value="debian">Debian</option>
+              <option value="ubuntu">Ubuntu</option>
+              <option value="fedora">Fedora</option>
+              <option value="mint">Mint</option>
+              <option value="nixos">NixOS</option>
+              <option value="random">Random</option>
+              <option value="match">Match my system</option>
+            </select>
+          </label>
+          <div class="setting">
+            <span>Explanation style</span>
+            <div class="seg" role="group" aria-label="Explanation style">
+              <button class="btn" data-action="explain" data-v="plain">Plain English</button>
+              <button class="btn" data-action="explain" data-v="tech">Technical</button>
+            </div>
+          </div>
+          <label class="setting">
+            <span>Playback speed</span>
+            <select id="setSpeed">
+              <option value="1600">0.5×</option>
+              <option value="800">1×</option>
+              <option value="400">2×</option>
+              <option value="200">4×</option>
+            </select>
+          </label>
+          <label class="setting">
+            <span>Default policy</span>
+            <select id="defaultSel">
+              <option value="fifo">FIFO</option>
+              <option value="lru">LRU</option>
+              <option value="lfu">LFU</option>
+              <option value="mfu">MFU</option>
+            </select>
+          </label>
+          <div class="setting">
+            <span>Guide</span>
+            <button class="btn" data-action="guide-again">Show again</button>
+          </div>
+          <div class="setting">
+            <span>Saved preferences</span>
+            <button class="btn" data-action="prefs-reset">Reset</button>
+          </div>
+        </div>
+        <div id="tab-app" role="tabpanel" aria-labelledby="tabbtn-app" hidden></div>
+        <div id="tab-me" role="tabpanel" aria-labelledby="tabbtn-me" hidden></div>
+      </div>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

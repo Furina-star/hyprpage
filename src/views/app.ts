@@ -5,6 +5,7 @@ import { state } from '../core/state';
 import { renderAnalyze } from './analyze';
 import { $, keepFocus, markOn, pressed } from './dom';
 import { renderPane } from './pane';
+import { syncSettings } from './settings';
 import { renderSimulate } from './simulate';
 import { renderTable } from './table';
 
@@ -61,7 +62,6 @@ function renderSetup(): void {
 export function render(): void {
   document.documentElement.dataset.theme = state.theme;
   document.documentElement.dataset.wallpaper = state.wallpaper;
-  $('themeBtn').textContent = state.theme === 'dark' ? 'Dark (T)' : 'Light (T)';
   markOn('view', state.view);
   markOn('labels', state.labels);
   pressed($('predictBtn'), state.predict);
@@ -69,6 +69,7 @@ export function render(): void {
   renderPolicies();
   renderSetup();
   renderPane();
+  syncSettings();
   for (const id of Object.keys(VIEWS)) $(`view-${id}`).hidden = id !== state.view;
   VIEWS[state.view]();
   $('solveTime').textContent = `engine: rust-wasm · solve ${state.solveMs.toFixed(2)} ms`;

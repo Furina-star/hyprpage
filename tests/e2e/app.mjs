@@ -575,6 +575,83 @@ for (const name of ['ridges', 'frames', 'wave', 'rain']) {
 await ev(`localStorage.removeItem('hyprpage.wallpaper')`);
 await send('Emulation.clearDeviceMetricsOverride');
 
+// Settings dialog: modal, each choice applies at once and is remembered.
+const dialogOpen = () => ev(`document.querySelector('dialog#settings')?.open === true`);
+const openDialog = () => maybeClick('[data-action="settings"]');
+const choose = (id, v) => ev(`const s = document.getElementById('${id}'); if (s) { s.value = '${v}'; s.dispatchEvent(new Event('change', { bubbles: true })); }`);
+const escape = async () => {
+  for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await sleep(100);
+};
+const root = (name) => ev(`document.documentElement.dataset.${name} ?? ''`);
+await ev('localStorage.clear(); localStorage.setItem("hyprpage.guideSeen", "1"); localStorage.setItem("hyprpage.theme", "dark")');
+await reload();
+await screen(1280, 900);
+check('theme and labels left the header', await ev(`!document.getElementById('themeBtn') && !document.querySelector('header [data-action="labels"]')`));
+await openDialog();
+check('settings opens modal', await ev(`document.querySelector('dialog#settings')?.matches(':modal') === true`));
+for (const theme of ['dark', 'light']) {
+  await maybeClick(`[data-action="theme-set"][data-v="${theme}"]`);
+  check(`theme ${theme} applies at once`, (await root('theme')) === theme, await root('theme'));
+  const b = await borders();
+  check(`${theme}: dialog has no borders`, (await dialogOpen()) && b.length === 0, b.join(' '));
+  await shot(`settings-${theme}`);
+}
+await escape();
+check('Escape shuts settings', !(await dialogOpen()));
+await openDialog();
+await maybeClick('[data-action="settings-close"]');
+check('Close shuts settings', !(await dialogOpen()));
+const saved = [
+  ['theme', () => root('theme'), 'light'],
+  ['labels', () => ev(`document.querySelector('[data-action="labels"].on')?.dataset.v ?? ''`), 'raw'],
+  ['explanation', () => ev(`document.querySelector('.say [data-action="explain"].on')?.dataset.v ?? ''`), 'tech'],
+  ['wallpaper', () => root('wallpaper'), 'frames'],
+  ['distro', async () => ((await paneText()).includes('Fedora') ? 'fedora' : 'other'), 'fedora'],
+  ['speed', () => ev(`document.getElementById('speed').value`), '200'],
+  ['default policy', () => ev(`document.querySelector('#tabs').textContent.includes('LFU*') ? 'lfu' : 'other'`), 'lfu'],
+];
+await openDialog();
+await maybeClick('dialog [data-action="labels"][data-v="raw"]');
+await maybeClick('dialog [data-action="explain"][data-v="tech"]');
+await choose('wallpaperSel', 'frames');
+await choose('distroSel', 'fedora');
+await choose('setSpeed', '200');
+await choose('defaultSel', 'lfu');
+for (const [name, read, want] of saved) check(`${name} applies at once`, (await read()) === want, await read());
+check('a new default keeps the current policy', (await text('#tabs .tab.active')) === '1:FIFO', await text('#tabs .tab.active'));
+await shot('settings-chosen');
+await reload();
+for (const [name, read, want] of saved) check(`${name} survives a reload`, (await read()) === want, await read());
+await openDialog();
+const shownValues = await ev(`['wallpaperSel', 'distroSel', 'setSpeed', 'defaultSel'].map(i => document.getElementById(i)?.value).join()`);
+check('dialog shows the saved choices', shownValues === 'frames,fedora,200,lfu', shownValues);
+
+// Reset forgets everything without reloading.
+await ev('window.marker = 1');
+await maybeClick('[data-action="prefs-reset"]');
+const left = await ev(`Object.keys(localStorage).filter(k => k.startsWith('hyprpage.')).join()`);
+check('reset restores defaults without reload', (await ev('window.marker === 1')) && (await root('wallpaper')) === 'ridges' && left === '', `${await root('wallpaper')} ${left}`);
+await maybeClick('[data-action="guide-again"]');
+check('guide-again closes settings and opens the guide', !(await dialogOpen()) && (await guideShown()));
+await key('Escape');
+
+// While the dialog is open the app's shortcuts do nothing.
+await reload();
+await openDialog();
+const snapshot = async () => [await text('#stepLbl'), await text('#tabs .tab.active'), await root('theme')].join();
+const before = await snapshot();
+for (const k of ['2', 'l', 't']) await key(k);
+check('shortcuts are inert while open', (await dialogOpen()) && (await snapshot()) === before, `${before} -> ${await snapshot()}`);
+await maybeClick('[data-action="settings-close"]');
+await key('l');
+check('shortcuts work after closing', (await text('#stepLbl')) === 'step 1 / 12', await text('#stepLbl'));
+await click('[data-action="play"]');
+await openDialog();
+check('opening pauses playback', (await dialogOpen()) && (await text('#playBtn')) === '▶ Play', await text('#playBtn'));
+await escape();
+await send('Emulation.clearDeviceMetricsOverride');
+
 check('no console errors', errors.length === 0, errors.join(' | '));
 console.log(results.join('\n'));
 const failed = results.filter((r) => r.startsWith('FAIL')).length;

@@ -7,22 +7,27 @@ import { toCsv, toMarkdown } from './core/export';
 import { loadPrefs } from './core/prefs';
 import { POLICIES, PRESETS, isPolicy } from './core/presets';
 import { currentSim, scanBelady, state } from './core/state';
-import { KEY, readStore, writeStore } from './core/storage';
+import type { Theme } from './core/types';
+import { KEY, readStore, resetStore, writeStore } from './core/storage';
 import { EAT_INPUTS, renderAnalyze } from './views/analyze';
 import { render } from './views/app';
 import { $ } from './views/dom';
 import { closeGuide, initGuide, nextGuide, openGuide } from './views/guide';
+import { bindSettings, closeSettings, openSettings, settingsOpen, showTab } from './views/settings';
 import { renderDock } from './views/simulate';
 
 // Text currently in the references field.
 const refsText = () => $<HTMLInputElement>('refs').value;
 
-// Flip dark/light and remember the choice.
-function toggleTheme(): void {
-  state.theme = state.theme === 'dark' ? 'light' : 'dark';
-  writeStore(KEY.theme, state.theme);
+// Set the theme and remember the choice.
+function setTheme(theme: Theme): void {
+  state.theme = theme;
+  writeStore(KEY.theme, theme);
   render();
 }
+
+// Flip dark/light.
+const toggleTheme = () => setTheme(state.theme === 'dark' ? 'light' : 'dark');
 
 // Clipboard with a textarea fallback for non-secure contexts.
 async function copyText(text: string): Promise<boolean> {
@@ -78,7 +83,8 @@ function onClick(e: MouseEvent): void {
   const btn = target.closest<HTMLElement>('[data-action]');
   if (!btn) return;
   // Mouse clicks drop focus so Space keeps meaning play/pause instead of re-clicking.
-  if (e.detail > 0) btn.blur();
+  // Inside the dialog there are no shortcuts, and focus must stay put.
+  if (e.detail > 0 && !btn.closest('dialog')) btn.blur();
   const v = btn.dataset.v ?? '';
   switch (btn.dataset.action) {
     case 'view':
@@ -98,8 +104,28 @@ function onClick(e: MouseEvent): void {
       writeStore(KEY.labels, state.labels);
       render();
       break;
-    case 'theme':
-      toggleTheme();
+    case 'theme-set':
+      setTheme(v === 'light' ? 'light' : 'dark');
+      break;
+    case 'settings':
+      openSettings();
+      render();
+      break;
+    case 'settings-tab':
+      showTab(v);
+      break;
+    case 'settings-close':
+      closeSettings();
+      break;
+    case 'guide-again':
+      closeSettings();
+      openGuide();
+      $('guide').scrollIntoView({ block: 'nearest' });
+      break;
+    case 'prefs-reset':
+      resetStore();
+      Object.assign(state, savedPrefs());
+      render();
       break;
     case 'edit-refs':
       state.editing = !state.editing;
@@ -178,6 +204,8 @@ function onClick(e: MouseEvent): void {
 
 // Keyboard shortcuts; fields keep their own keys.
 function onKey(e: KeyboardEvent): void {
+  // The modal handles its own keys, Escape included.
+  if (settingsOpen()) return;
   const t = e.target;
   // Target can be the document itself (synthetic events), not only Elements.
   if (t instanceof HTMLElement && t.matches('input, select, textarea')) {
@@ -213,18 +241,23 @@ function bind(): void {
     state.speedMs = Number((e.target as HTMLSelectElement).value);
     writeStore(KEY.speed, String(state.speedMs));
   });
+  bindSettings(render);
   // EAT inputs only refresh the Analyze view.
   for (const id of EAT_INPUTS) $(id).addEventListener('input', renderAnalyze);
 }
 
-// Apply the saved preferences and start on the default policy.
-function restorePreferences(): void {
-  const env = {
+// Saved preferences, with this page's environment as the fallback.
+function savedPrefs() {
+  return loadPrefs(readStore, {
     urlDefault: new URLSearchParams(location.search).get('default'),
     builtin: default_policy(),
     prefersLight: matchMedia('(prefers-color-scheme: light)').matches,
-  };
-  Object.assign(state, loadPrefs(readStore, env));
+  });
+}
+
+// Apply the saved preferences and start on the default policy.
+function restorePreferences(): void {
+  Object.assign(state, savedPrefs());
   state.policy = state.defaultPolicy;
 }
 
