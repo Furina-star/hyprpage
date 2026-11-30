@@ -908,6 +908,34 @@ await open(`${URL_}?default=nope`);
 check('unknown ?default= is ignored', (await text('#tabs .tab.active')).includes('LRU'), await text('#tabs .tab.active'));
 await send('Emulation.clearDeviceMetricsOverride');
 
+// Rows scrolled under the exam header never show through it.
+await fresh();
+await phone(1280, 700);
+await preset('class');
+await key('ArrowRight');
+await view('table');
+await click('[data-action="trace"][data-v="exam"]');
+const through = await ev(`(async () => {
+  const box = document.querySelector('.scroll-y');
+  box.scrollIntoView();
+  const seen = [];
+  for (const top of [60, 130, 220]) {
+    box.scrollTop = top;
+    await new Promise((r) => requestAnimationFrame(r));
+    for (const th of box.querySelectorAll('thead th')) {
+      const r = th.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      if (hit?.closest('tbody')) seen.push(top + ':' + th.textContent);
+    }
+  }
+  return seen.length;
+})()`);
+check('rows never show through the exam header', through === 0, `${through} points`);
+// Hit testing ignores shadows, so the cover over the cell gaps is read from the style.
+const cover = await ev(`getComputedStyle(document.querySelector('.exam thead th')).boxShadow`);
+check('the exam header covers the cell gaps', cover !== 'none', cover);
+await send('Emulation.clearDeviceMetricsOverride');
+
 // App picker: names follow the choice everywhere, results never change.
 await fresh();
 const hidden = (sel) => ev(`!document.querySelector(${JSON.stringify(sel)})?.offsetParent`);

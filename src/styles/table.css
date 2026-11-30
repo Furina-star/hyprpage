@@ -93,10 +93,13 @@ td.m {
   background: var(--panel);
 }
 
+/* Above the dimmed rows, which would otherwise paint over it; the shadow fills the cell gaps. */
 .exam thead th {
   position: sticky;
   top: 0;
+  z-index: 1;
   background: var(--control);
+  box-shadow: 0 0 0 2px var(--bg);
   color: var(--muted);
 }
 

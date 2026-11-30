@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Dimmed rows no longer show through the header of the vertical exam table.
+
 ### Added
 
 - `npm run bench`: times the engine against a plain JavaScript copy.
