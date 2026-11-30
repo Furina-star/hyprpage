@@ -936,6 +936,43 @@ const cover = await ev(`getComputedStyle(document.querySelector('.exam thead th'
 check('the exam header covers the cell gaps', cover !== 'none', cover);
 await send('Emulation.clearDeviceMetricsOverride');
 
+// A scrollbar coming or going never moves the layout. Not `mobile`, so scrollbars take room.
+const narrow = (width, height) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+const widthOf = (sel) => ev(`document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect().width`);
+for (const [screen, width, short, tall] of [['desktop', 1280, 600, 2400], ['narrow window', 600, 700, 5000]]) {
+  await fresh();
+  await narrow(width, tall);
+  const roomy = await widthOf('#view-simulate');
+  await narrow(width, short);
+  await sleep(100);
+  const tight = await widthOf('#view-simulate');
+  check(`${screen}: a page scrollbar does not change the width`, roomy === tight, `${roomy} then ${tight}`);
+}
+// The same holds inside the settings dialog, the tables and the timeline.
+await fresh();
+await phone(1280, 700);
+await click('.tabbar [data-action="settings"]');
+const pages = [];
+for (const tab of await ev(`[...document.querySelectorAll('[role="tab"]')].map((t) => t.id)`)) {
+  await click(`#${tab}`);
+  pages.push(await widthOf('[role="tabpanel"]:not([hidden])'));
+}
+check('settings pages keep one width', pages.length > 1 && new Set(pages).size === 1, pages.join());
+await click('[data-action="settings-close"]');
+await view('table');
+await click('[data-action="trace"][data-v="audit"]');
+const lineWidth = () => widthOf('.audit .log-line');
+await apply('1 2');
+const fewLines = await lineWidth();
+await apply(Array.from({ length: 64 }, (_, i) => i % 8).join(' '));
+check('a long audit log keeps its width', fewLines === (await lineWidth()), `${fewLines} then ${await lineWidth()}`);
+await view('simulate');
+const rowHeight = () => ev(`document.querySelector('.timeline').getBoundingClientRect().height`);
+const longRow = await rowHeight();
+await apply('1 2');
+check('a short timeline keeps its height', longRow === (await rowHeight()), `${longRow} then ${await rowHeight()}`);
+await send('Emulation.clearDeviceMetricsOverride');
+
 // App picker: names follow the choice everywhere, results never change.
 await fresh();
 const hidden = (sel) => ev(`!document.querySelector(${JSON.stringify(sel)})?.offsetParent`);

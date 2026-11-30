@@ -40,6 +40,7 @@ Verified 2026-11-30 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | A character renders in another font                     | Only the Latin and Greek woff2 files are declared; add the subset to `src/styles/fonts.css`.          |
 | Scrollbar looks like the browser's own                  | `scrollbar-width` or `scrollbar-color` on an element disables the `::-webkit-scrollbar` rules in `src/styles/base.css`. |
 | Rows show through a sticky table header                 | Dimmed rows (`.future`) paint over it: the header needs `z-index` in `src/styles/table.css`.          |
+| Content shifts sideways when a list gets long           | A scrolling box needs `scrollbar-gutter: stable`; a sideways one needs `overflow-x: scroll`.          |
 | An app shows a plain box icon                           | Only pages 0 to 7 have apps. A new app goes in `src/core/apps.ts` and `src/core/icons.ts`, in the same position. |
 | Chosen apps went back to the defaults                   | `localStorage['hyprpage.apps']` was invalid or cleared: it needs 8 distinct catalog numbers (0 to 15). |
 | "edit apps" is missing                                  | It sits on the app dock, which Predict mode hides.                                                    |

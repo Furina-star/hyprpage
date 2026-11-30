@@ -5,6 +5,7 @@
 ### Fixed
 
 - Dimmed rows no longer show through the header of the vertical exam table.
+- The layout no longer shifts when a scrollbar appears or disappears.
 
 ### Added
 

@@ -4,13 +4,15 @@
   min-width: 0;
 }
 
+/* `scroll`, because a sideways bar has no gutter to reserve; its empty track is clear. */
 .scroll-x {
-  overflow-x: auto;
+  overflow-x: scroll;
 }
 
 .scroll-y {
   max-height: 70vh;
   overflow: auto;
+  scrollbar-gutter: stable;
 }
 
 table {
