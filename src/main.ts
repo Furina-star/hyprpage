@@ -327,7 +327,8 @@ function onKey(e: KeyboardEvent): void {
     // A focused button keeps its native Space, and Predict mode never plays.
     if (state.predict || (t instanceof HTMLElement && t.matches('button, summary'))) return;
     e.preventDefault();
-    togglePlay();
+    // A held key repeats; toggles act on the first press only.
+    if (!e.repeat) togglePlay();
   } else if (k === 'ArrowLeft' || k === 'h') {
     e.preventDefault();
     step(state.cursor - 1);
@@ -336,8 +337,8 @@ function onKey(e: KeyboardEvent): void {
     step(state.cursor + 1);
   } else if (k === 'r') reset();
   else if (k === 'Escape') closeGuide();
-  else if (k === 't' || k === 'T') toggleTheme();
-  else if (k === 'c' || k === 'C') setPalette(nextPalette(state.palette));
+  else if ((k === 't' || k === 'T') && !e.repeat) toggleTheme();
+  else if ((k === 'c' || k === 'C') && !e.repeat) setPalette(nextPalette(state.palette));
   else if (k === 's' || k === 'S') {
     // Keep the keystroke out of whatever the dialog focuses.
     e.preventDefault();

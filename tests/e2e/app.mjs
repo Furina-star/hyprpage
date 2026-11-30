@@ -1782,6 +1782,25 @@ await open(URL_);
   await typeName('this tab');
   await act('save-workload');
   check('saving here keeps the other tab\'s entry', (await savedCount()) === 2, `${await savedCount()}`);
+  // Clearing the whole storage elsewhere arrives with no key at all.
+  await ev(`document.body.append(document.createElement('iframe'))`);
+  await ev(`document.querySelector('iframe').contentWindow.localStorage.clear()`);
+  await sleep(200);
+  check('a storage clear in another tab empties the list', (await myOptions()) === '', await myOptions());
+  await fresh();
+
+  // A held key repeats; toggles act on the first press only.
+  const held = (k, repeat) => ev(`document.body.dispatchEvent(new KeyboardEvent('keydown', {key: ${JSON.stringify(k)}, repeat: ${repeat}, bubbles: true, cancelable: true}))`);
+  const look = () => ev(`document.documentElement.dataset.theme + ' ' + document.documentElement.dataset.palette`);
+  await held(' ', false);
+  const taken = !(await held(' ', true));
+  check('holding Space keeps playing', (await text('#playBtn')) === '❚❚ Pause', await text('#playBtn'));
+  check('a held Space still does not scroll', taken);
+  await held(' ', false);
+  const before = await look();
+  await held('t', true);
+  await held('c', true);
+  check('holding T or C does not cycle the colours', (await look()) === before, `${before} then ${await look()}`);
   await fresh();
 }
 
