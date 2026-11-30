@@ -1,6 +1,6 @@
 // Simulate view: timeline, explanation, VRAM frames, playback state and running counts.
 
-import { CATALOG, MAX_PAGES, MIN_PAGES, appName, appOf } from '../core/apps';
+import { CATALOG, appName, appOf } from '../core/apps';
 import { scoreText } from '../core/predict';
 import { appIcon } from '../core/icons';
 import { POLICIES, pageLabel, spokenName, upper } from '../core/presets';
@@ -25,34 +25,10 @@ let dockApps: number[] | null = null;
 // Pages drawn so far; ones added after that pop in.
 let shownPages = 0;
 
-// One drop-down per page. Fields come and go at the end, so the others keep keyboard focus.
-function syncAppFields(): void {
-  const fields = $('appsEditor').querySelectorAll('.field');
-  for (let i = state.apps.length; i < fields.length; i++) fields[i].remove();
-  const options = CATALOG.map((name, i) => `<option value="${i}">${name}</option>`).join('');
-  const fx = fields.length ? ' fx' : '';
-  for (let page = fields.length; page < state.apps.length; page++)
-    $('pageButtons').insertAdjacentHTML(
-      'beforebegin',
-      `<label class="field${fx}"><span class="muted">page ${page}</span><select id="app-${page}" data-page="${page}">${options}</select></label>`,
-    );
-  state.apps.forEach((app, page) => ($<HTMLSelectElement>(`app-${page}`).value = String(app)));
-  // Marked, not disabled, so a button at its limit keeps keyboard focus.
-  const atLimit = (action: string, at: number) =>
-    document.querySelector(`[data-action="${action}"]`)!.setAttribute('aria-disabled', String(state.apps.length === at));
-  atLimit('remove-page', MIN_PAGES);
-  atLimit('add-page', MAX_PAGES);
-}
-
-// Dock buttons and the editor, redrawn only when the choice changes.
+// Dock buttons, redrawn only when the choice changes.
 function renderDock(): void {
-  $('appsEditor').hidden = !state.editingApps;
-  const edit = document.querySelector('[data-action="edit-apps"]')!;
-  edit.classList.toggle('on', state.editingApps);
-  edit.setAttribute('aria-expanded', String(state.editingApps));
   if (dockApps === state.apps) return;
   dockApps = state.apps;
-  syncAppFields();
   const before = shownPages || state.apps.length;
   shownPages = state.apps.length;
   $('dock').innerHTML = state.apps.map((_, page) => {

@@ -34,7 +34,8 @@ committed.
 2. The action changes the single `state` object in `src/core/state.ts`. Input changes call
    `solve()`, which runs the engine again.
 3. The action calls the registered renderer, `render()` in `src/views/app.ts`.
-4. `render()` draws the shared rows, then only the view on screen.
+4. `render()` draws the shared rows, then only the view on screen. `views/editor.ts` draws the
+   "edit" panel (references and apps) on every view.
 
 `src/core/` never touches the DOM. Its rules for Predict (`predict.ts`), apps (`apps.ts`),
 preferences (`prefs.ts`), storage (`storage.ts`), system detection (`system.ts`) and Fastfetch rows

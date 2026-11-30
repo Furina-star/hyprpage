@@ -19,8 +19,8 @@ Verified 2026-11-30 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | Guide never shows again                                 | Press `?`, or delete the `hyprpage.guideSeen` key from localStorage.                                  |
 | Scoreboard shows `NaN over OPT`                         | The wasm package is stale (`src/pkg` is not committed): `npm run wasm`, then `npm run build`.         |
 | `Space` does not play                                   | A button or summary has keyboard focus, so `Space` presses it.                                        |
-| The app dock stops adding requests                      | The list is at 64: use `edit refs` to shorten it.                                                     |
-| A page shows no app and has no drop-down                | Numbers past the dock have no app by design; add pages with "+ page" in "edit apps".                |
+| The app dock stops adding requests                      | The list is at 64: use `edit` to shorten it.                                                          |
+| A page shows no app and has no drop-down                | Numbers past the dock have no app by design; add pages with "+ page" in "edit".                     |
 | Solve time is larger on the first solve or reads 0.00 ms | The first run warms up the engine; browsers also round their timer (0.1 ms or coarser).               |
 | Analyze does not change while stepping                  | Expected: it shows final results; it redraws when an input changes.                                   |
 | Fastfetch pane is missing                               | The window is narrower than 1100 px (browser zoom counts too).                                        |
@@ -44,7 +44,8 @@ Verified 2026-11-30 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | An animation replays on every redraw, or never plays    | Step effects need the `fx` class set only on a new step (`src/views/simulate.ts`); the rest live in `src/styles/motion.css`, off under reduced motion. |
 | An app shows a plain box icon                           | The app has no icon yet. A new app goes in `src/core/apps.ts` and `src/core/icons.ts`, in the same position. |
 | Chosen apps went back to the defaults                   | `localStorage['hyprpage.apps']` was invalid or cleared: it needs 2 to 16 distinct catalog numbers (0 to 15). |
-| "edit apps" is missing                                  | It sits on the app dock, which Predict mode hides.                                                    |
+| Apply did not restart the run                           | The list was unchanged, so only the panel closed: press Reset.                                        |
+| The edit panel stays open after Apply                   | The list has an error, shown under the panel: fix it, or press "edit" to close.                       |
 | Settings are not remembered                             | The browser blocks storage (private window or blocked site data).                                     |
 | Wallpaper or font missing after deploying `dist/`       | Copy all of `dist/`, including `dist/assets/`.                                                        |
 | Live site is old or missing                             | Check the latest `Pages` run (`gh run list`); the repo Pages source must be "GitHub Actions".          |

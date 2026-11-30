@@ -4,7 +4,7 @@ import { version } from '../package.json';
 import './styles/index.css';
 import init, { default_policy } from './pkg/hyprpage_engine.js';
 import { DEFAULT_APPS, addPage, assignApp, randomRefs, removePage, shuffleApps } from './core/apps';
-import { applyRefs, dockRef, go, guess, loadPreset, onChange, pickVictim, reset, setApps, setFrames, setPalette, setPolicy, setTune, showApps, stop, togglePlay, togglePredict } from './core/actions';
+import { applyAndClose, applyRefs, dockRef, go, guess, loadPreset, onChange, pickVictim, reset, setApps, setFrames, setPalette, setPolicy, setTune, showApps, stop, togglePlay, togglePredict } from './core/actions';
 import { nextPalette, parsePalette, tuneRole, type Accent, type Role } from './core/colours';
 import { toCsv, toMarkdown } from './core/export';
 import { loadPrefs } from './core/prefs';
@@ -161,10 +161,6 @@ function onClick(e: MouseEvent): void {
       showApps(state.apps);
       render();
       break;
-    case 'edit-apps':
-      state.editingApps = !state.editingApps;
-      render();
-      break;
     case 'add-page':
       setApps(addPage(state.apps));
       break;
@@ -177,7 +173,7 @@ function onClick(e: MouseEvent): void {
     case 'reset-apps':
       setApps([...DEFAULT_APPS]);
       break;
-    case 'edit-refs':
+    case 'edit':
       state.editing = !state.editing;
       render();
       if (state.editing) $('refs').focus();
@@ -186,7 +182,7 @@ function onClick(e: MouseEvent): void {
       applyRefs(randomRefs(Math.random).join(', '));
       break;
     case 'apply':
-      applyRefs(refsText());
+      applyEditor();
       break;
     case 'frames-dec':
       setFrames(state.frames - 1);
@@ -255,6 +251,12 @@ function onClick(e: MouseEvent): void {
   }
 }
 
+// Apply the typed list; once the panel closes, focus goes back to its button.
+function applyEditor(): void {
+  applyAndClose(refsText());
+  if (!state.editing) document.querySelector<HTMLElement>('[data-action="edit"]')!.focus();
+}
+
 // Keyboard shortcuts; fields keep their own keys.
 function onKey(e: KeyboardEvent): void {
   // The modal handles its own keys, Escape included.
@@ -262,7 +264,11 @@ function onKey(e: KeyboardEvent): void {
   const t = e.target;
   // Target can be the document itself (synthetic events), not only Elements.
   if (t instanceof HTMLElement && t.matches('input, select, textarea')) {
-    if (e.key === 'Enter' && t.id === 'refs') applyRefs(refsText());
+    if (e.key === 'Enter' && t.id === 'refs') {
+      // Focus moves to a button, which must not take this same key press as a click.
+      e.preventDefault();
+      applyEditor();
+    }
     if (e.key === 'Escape') t.blur();
     return;
   }

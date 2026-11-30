@@ -86,8 +86,7 @@
 
   /* A rebuilt trace and whatever opens rises into place. */
   .trace > *,
-  #refsEditor,
-  #appsEditor,
+  #editor,
   #refsNote,
   #refsError,
   #predictPrompt,
@@ -100,7 +99,7 @@
   /* The newest thing pops: the current step, an added page, the page just swapped out. */
   .chip.now,
   .dock-app.fx,
-  .apps-editor .field.fx,
+  .app-fields .field.fx,
   #swap.fx .swapped:last-child {
     animation: fx-pop 160ms ease-out;
   }

@@ -260,7 +260,7 @@ check('frame change drops the pending victim and score', pendingF === 3 && (awai
 await click('[data-action="frames-dec"]');
 for (let k = 0; k < 4; k++) await guess('miss');
 const pendingR = await picks();
-await apply('7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3');
+await apply('7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 3, 3');
 check('refs change drops the pending victim and score', pendingR === 3 && (await picks()) === 0 && (await score_()) === 'score 0 / 0', `${pendingR} ${await score_()}`);
 await maybeClick('[data-action="predict"]');
 check('predict off restores controls', (await visible('#dock')) && (await visible('#nextUp')) && (await visible('[data-action="next"]')) && !(await visible('#predictScore')));
@@ -361,17 +361,16 @@ check('pin default', (await ev(`localStorage.getItem('hyprpage.default') + ' ' +
 await ev(`localStorage.removeItem('hyprpage.default')`);
 
 // Reference editor and errors.
-const editorHidden = () => ev(`document.getElementById('refsEditor').hidden`);
+const editorHidden = () => ev(`document.getElementById('editor')?.hidden ?? 'missing'`);
 check('editor closed by default', (await editorHidden()) === true);
-await click('[data-action="edit-refs"]');
-check('edit refs opens editor', (await editorHidden()) === false);
-await click('[data-action="edit-refs"]');
+await ev(`document.querySelector('[data-action="edit"]')?.click()`);
+check('edit opens the editor', (await editorHidden()) === false);
+await ev(`document.querySelector('[data-action="edit"]')?.click()`);
 await apply('1, x');
 check('bad input error visible', await ev(`document.getElementById('refsError').offsetParent !== null`));
 
-// A page above 7 is accepted, named plainly and explained under the open editor.
+// A page above 7 is accepted, named plainly and explained under the top rows.
 const noteShown = () => ev(`!!document.getElementById('refsNote')?.offsetParent`);
-await click('[data-action="edit-refs"]');
 await apply('0 1 2 3');
 check('no note while every page has an app', (await noteShown()) === false);
 await apply('0 1 8');
@@ -379,8 +378,7 @@ check('a page without an app is explained', (await noteShown()) && (await text('
 for (let k = 0; k < 3; k++) await click('[data-action="next"]');
 const shownText = await ev('document.body.innerText');
 check('no made-up app name anywhere', !shownText.includes('app-8') && !shownText.includes('page 8 (page 8)') && !shownText.includes('8:page'));
-await click('[data-action="edit-refs"]');
-check('the note closes with the editor', (await noteShown()) === false);
+check('the note stays after the editor closes', (await editorHidden()) === true && (await noteShown()));
 
 // The status bar times the whole call: with a clock that ticks 10 ms per reading, only an outer
 // pair of readings around the engine's own pair gives 30 ms.
@@ -458,7 +456,7 @@ await apply(Array.from({ length: 64 }, (_, i) => i % 8).join(' '));
 await ev(`const b = document.querySelector('#dock [data-v="1"]'); b.scrollIntoView(); b.click()`);
 await sleep(200);
 const full = await text('#refsError');
-check('64 error says what to do', full === 'refs: max 64 references. Use "edit refs" to shorten the list.', full);
+check('64 error says what to do', full === 'refs: max 64 references. Use "edit" to shorten the list.', full);
 check('64 error scrolls into view', await ev(`const r = document.getElementById('refsError').getBoundingClientRect(); r.top >= 0 && r.bottom <= innerHeight`));
 await send('Emulation.clearDeviceMetricsOverride');
 
@@ -486,9 +484,9 @@ await reload();
 const pressedViews = [await attr('[data-action="view"][data-v="simulate"]', 'aria-pressed'), await attr('[data-action="view"][data-v="table"]', 'aria-pressed')];
 check('view tabs expose the pressed one', pressedViews.join() === 'true,false', pressedViews.join());
 check('policy tab exposes pressed', (await attr('#tabs .tab.active', 'aria-pressed')) === 'true');
-check('edit refs exposes collapsed', (await attr('[data-action="edit-refs"]', 'aria-expanded')) === 'false');
-await click('[data-action="edit-refs"]');
-check('edit refs exposes expanded', (await attr('[data-action="edit-refs"]', 'aria-expanded')) === 'true');
+check('edit exposes collapsed', (await attr('[data-action="edit"]', 'aria-expanded')) === 'false');
+await click('[data-action="edit"]');
+check('edit exposes expanded', (await attr('[data-action="edit"]', 'aria-expanded')) === 'true');
 await click('[data-action="next"]');
 const chip = [await attr('#timeline [data-step="1"]', 'aria-label'), await attr('#timeline [data-step="1"]', 'aria-current'), await attr('#timeline [data-step="2"]', 'aria-label')];
 check('timeline names the result', String(chip[0]).endsWith(', miss') && chip[1] === 'step' && !String(chip[2]).includes(', '), JSON.stringify(chip));
@@ -540,7 +538,7 @@ await screen(1280, 800);
 for (const v of ['simulate', 'analyze']) {
   await view(v);
   await sleep(200);
-  const mids = await ev(`['#tabs', '#pinBtn', '#preset', '[data-action="edit-refs"]'].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return Math.round(r.top + r.height / 2); })`);
+  const mids = await ev(`['#tabs', '#pinBtn', '#preset', '[data-action="edit"]'].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return Math.round(r.top + r.height / 2); })`);
   check(`setup row is one line (${v})`, Math.max(...mids) - Math.min(...mids) <= 2, mids.join());
 }
 await screen(1366, 600);
@@ -981,11 +979,12 @@ const picked = () => ev(`[...document.querySelectorAll('#appsEditor select')].ma
 const dockNames = () => ev(`[...document.querySelectorAll('#dock .dock-app')].map((b) => b.title.replace(/.*\\((.*)\\)/, '$1')).join()`);
 const DEFAULT_NAMES = 'kitty,nvim,firefox,vesktop,spotify,obs,btop,thunar';
 check('apps panel starts hidden', await hidden('#appsEditor'));
-await ev(`document.querySelector('[data-action="edit-apps"]')?.click()`);
-check('edit apps opens the panel', !(await hidden('#appsEditor')));
+await ev(`document.querySelector('[data-action="edit"]')?.click()`);
+check('edit shows the apps', !(await hidden('#appsEditor')));
 const shape = await ev(`[...document.querySelectorAll('#appsEditor select')].map((s) => s.options.length).join()`);
 check('8 pages with 16 apps each', shape === Array(8).fill(16).join(), shape);
 await apply('0 1 2 3');
+await ev(`document.querySelector('[data-action="edit"]')?.click()`);
 for (let i = 0; i < 4; i++) await key('ArrowRight');
 const appsBefore = await textOr('#sofar');
 await ev(`document.getElementById('app-0')?.focus()`);
@@ -1007,7 +1006,7 @@ await choose('app-0', '1');
 check('picking a used app swaps', (await picked()) === '1,9,2,3,4,5,6,7', await picked());
 await reload();
 check('choice survives a reload', (await dockNames()).startsWith('nvim,chromium,firefox'), await dockNames());
-await ev(`document.querySelector('[data-action="edit-apps"]')?.click()`);
+await ev(`document.querySelector('[data-action="edit"]')?.click()`);
 await ev(`document.querySelector('[data-action="shuffle-apps"]')?.click()`);
 const shuffled = await picked();
 check('shuffle gives eight new distinct apps', shuffled !== '1,9,2,3,4,5,6,7' && new Set(shuffled.split(',')).size === 8, shuffled);
@@ -1029,7 +1028,7 @@ check('a corrupt stored choice gives the defaults', (await dockNames()) === DEFA
 
 // Pages are added and removed at the end, between 2 and 16.
 await fresh();
-await click('[data-action="edit-apps"]');
+await click('[data-action="edit"]');
 const pageCount = () => ev(`[document.querySelectorAll('#appsEditor select').length, document.querySelectorAll('#dock .dock-app').length].join()`);
 const pageButton = (a) => ev(`document.querySelector('[data-action="${a}-page"]')?.click()`);
 const disabled = (a) => ev(`document.querySelector('[data-action="${a}-page"]')?.getAttribute('aria-disabled') ?? 'missing'`);
@@ -1049,14 +1048,65 @@ check('the page count survives a reload', (await pageCount()) === '2,2', await p
 await click('[data-action="random-refs"]');
 const two = await ev(`document.getElementById('refs').value`);
 check('random list uses the current pages', two.split(', ').every((n) => Number(n) < 2), two);
-await click('[data-action="edit-refs"]');
 await apply('0 1 5');
 const shortNote = await textOr('#refsNote');
 check('the note names the new range', shortNote === 'Page 5 has no app. Apps cover pages 0 to 1, so it runs as a plain page.', shortNote);
-await click('[data-action="edit-apps"]');
 await click('[data-action="reset-apps"]');
 check('reset apps brings back eight pages', (await pageCount()) === '8,8' && (await dockNames()) === DEFAULT_NAMES, await pageCount());
 check('and the note follows', await hidden('#refsNote'), await textOr('#refsNote'));
+
+// One panel edits references and apps; Apply closes it only when the list is accepted.
+await fresh();
+const clickIf = (a) => ev(`document.querySelector('[data-action="${a}"]')?.click()`);
+const typed = () => ev(`document.getElementById('refs').value`);
+const typeRefs = (v) => ev(`document.getElementById('refs').value = ${JSON.stringify(v)}`);
+const focusedAction = () => ev(`document.activeElement.dataset.action ?? document.activeElement.tagName`);
+// A real key press, so a button that gains focus during it would also react.
+const pressEnter = async () => {
+  const enter = { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 };
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', ...enter, text: '\r' });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', ...enter });
+  await sleep(100);
+};
+const buttons = await ev(`['edit', 'edit-refs', 'edit-apps'].map((a) => document.querySelectorAll('[data-action="' + a + '"]').length).join()`);
+check('there is one edit button', buttons === '1,0,0', buttons);
+await clickIf('edit');
+check('it shows references, apps and random list together', !(await hidden('#refs')) && !(await hidden('#app-0')) && !(await hidden('#editor [data-action="random-refs"]')));
+check('the dock only opens apps', (await ev(`document.querySelectorAll('#dockRow select, #dockRow [data-action]:not(.dock-app)').length`)) === 0);
+for (let i = 0; i < 3; i++) await key('ArrowRight');
+const original = await typed();
+await typeRefs('1, x');
+await clickIf('apply');
+check('a bad list keeps the editor open', (await editorHidden()) === false && !(await hidden('#refsError')));
+await typeRefs(original);
+await clickIf('apply');
+check('Apply on an unchanged list closes and keeps the step', (await editorHidden()) === true && (await text('#stepLbl')) === 'step 3 / 12' && (await hidden('#refsError')), await text('#stepLbl'));
+check('focus returns to edit', (await focusedAction()) === 'edit', await focusedAction());
+await clickIf('edit');
+await typeRefs('3 3 1');
+await clickIf('add-page');
+check('typed text survives an app change', (await typed()) === '3 3 1', await typed());
+await clickIf('apply');
+check('Apply on a changed list closes and restarts', (await editorHidden()) === true && (await text('#stepLbl')) === 'step 0 / 3', await text('#stepLbl'));
+await clickIf('edit');
+const beforeRoll = await typed();
+await clickIf('random-refs');
+check('random list keeps the editor open', (await editorHidden()) === false && (await typed()) !== beforeRoll, await typed());
+await ev(`document.getElementById('refs').focus()`);
+await typeRefs('2 1');
+await pressEnter();
+check('Enter applies and the editor stays closed', (await editorHidden()) === true && (await text('#stepLbl')) === 'step 0 / 2' && (await focusedAction()) === 'edit', `${await editorHidden()} ${await text('#stepLbl')} ${await focusedAction()}`);
+await clickIf('edit');
+await typeRefs('5 5');
+await clickIf('edit');
+check('pressing edit again closes without applying', (await editorHidden()) === true && (await text('#stepLbl')) === 'step 0 / 2', await text('#stepLbl'));
+await view('table');
+await clickIf('edit');
+const fieldsBefore = await ev(`document.querySelectorAll('#appsEditor select').length`);
+await clickIf('add-page');
+const fieldsAfter = await ev(`document.querySelectorAll('#appsEditor select').length`);
+check('pages added from Table update the drop-downs', !(await hidden('#app-0')) && fieldsAfter === fieldsBefore + 1, `${fieldsBefore} to ${fieldsAfter}`);
+await view('simulate');
 
 // Random list: a fresh run from pages 0 to 7, frame count kept.
 await fresh();
@@ -1262,14 +1312,13 @@ await key('t');
 await expectMove('a redraw leaves the sentence still', '#explain > p', '');
 await expectMove('a redraw leaves swap still', '#swap .swapped:last-child', '');
 await key('t');
-await click('[data-action="edit-refs"]');
-await expectMove('the reference editor slides in', '#refsEditor', 'fx-rise');
+await click('[data-action="edit"]');
+await expectMove('the editor slides in', '#editor', 'fx-rise');
 await apply('0 1 9');
 await expectMove('the note slides in', '#refsNote', 'fx-rise');
 await apply('x');
 await expectMove('the error slides in', '#refsError', 'fx-rise');
-await click('[data-action="edit-apps"]');
-await expectMove('the app editor slides in', '#appsEditor', 'fx-rise');
+await click('[data-action="edit"]');
 await sleep(250);
 await expectMove('dock apps start still', '#dock .dock-app:last-child', '');
 await click('[data-action="add-page"]');

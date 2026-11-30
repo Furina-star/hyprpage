@@ -301,28 +301,6 @@
   color: var(--cyan);
 }
 
-/* The editor takes its own line under the dock. */
-.apps-editor {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  width: 100%;
-  padding: 8px 10px;
-  background: var(--panel);
-}
-
-.page-buttons {
-  display: flex;
-  gap: 4px;
-}
-
-/* At 2 or 16 pages the button stays focusable but reads as off. */
-.page-buttons [aria-disabled='true'] {
-  opacity: 0.38;
-  cursor: default;
-}
-
 /* App icons sit on the text line, in the dock and in the frames. */
 .icon {
   width: 14px;

@@ -9,14 +9,17 @@
 
 ### Added
 
-- "+ page" and "− page" in "edit apps", from 2 to 16 pages.
+- "+ page" and "− page" for the apps, from 2 to 16 pages.
 - Short animations for switching the table style, the current step, new text and pages, opened
   panels, and closing settings. All are off with reduced motion.
 - `npm run bench`: times the engine against a plain JavaScript copy.
-- A note under "edit refs" names the pages that have no app.
+- A note under the top rows names the pages that have no app.
 
 ### Changed
 
+- One "edit" panel holds the references, the apps and "random list", and works in every view. It
+  replaces "edit refs" and "edit apps".
+- Apply and Enter close the panel. Applying an unchanged list keeps the current step.
 - The opening types the title at half the speed.
 - Switching views and settings pages slides the new one in.
 - A page above 7 is called `page 8` instead of the made-up `app-8`.

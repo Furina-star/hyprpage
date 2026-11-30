@@ -67,8 +67,8 @@ npm run build && npm run preview
 ## Usage
 
 The top rows are shared by every view: Predict and the `?` guide, then policy, workload, frames
-and "edit refs". Typed page numbers can go up to 99; pages 0 to 7 have apps until you change that,
-and a note under the list names any page without one, which runs as a plain page. The window's bottom bar switches between the three views and opens
+and "edit". Typed page numbers can go up to 99; pages 0 to 7 have apps until you change that,
+and a note under the top rows names any page without one, which runs as a plain page. The window's bottom bar switches between the three views and opens
 `⚙ settings`. At 1100 px and wider, a Fastfetch pane beside the app shows the policy, frames and
 the steps, hits and faults taken so far.
 
@@ -76,11 +76,14 @@ the steps, hits and faults taken so far.
 says what happened and why. The timeline, playback, the app dock and the running counts are here.
 Numbers in this view only count the steps taken so far.
 
-Each page on the dock stands for an app. "edit apps" picks one of sixteen for each page; choosing
-an app another page uses swaps the two. "+ page" and "− page" add or drop the last page, from 2 to
-16 pages. "shuffle apps" deals new apps to the same pages, and "reset apps" restores the first
-eight. "random list", under the timeline, replaces the references with 12 random requests from the
-current pages.
+Each page on the dock stands for an app. "edit" opens one panel for the references and the apps:
+
+- Type a list and press **Apply** or Enter. The panel closes and the run restarts; an unchanged
+  list only closes the panel, and a list with an error keeps it open.
+- "random list" replaces the references with 12 random requests from the current pages.
+- Each page has a drop-down with sixteen apps; choosing an app another page uses swaps the two.
+- "+ page" and "− page" add or drop the last page, from 2 to 16 pages.
+- "shuffle apps" deals new apps to the same pages, and "reset apps" restores the first eight.
 
 **Analyze** holds the final results, after all requests: totals, the policy scoreboard with the OPT
 baseline, access times, thrashing and the Belady scanner.

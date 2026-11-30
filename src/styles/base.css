@@ -208,6 +208,75 @@ input.bad {
   min-width: 0;
 }
 
+/* References and apps, edited together under the top rows: names left, controls right. */
+.editor {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px 12px;
+  padding: 10px;
+  background: var(--panel);
+}
+
+.editor-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Equal columns, so the drop-downs line up however many pages there are. */
+.app-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+  gap: 6px 12px;
+}
+
+.app-fields .field {
+  flex-wrap: nowrap;
+}
+
+/* Page numbers share a width, so single and double digits line up. */
+.app-fields .field .muted {
+  min-width: 7ch;
+}
+
+.app-fields select {
+  flex: 1;
+  min-width: 0;
+}
+
+.editor-actions {
+  grid-column: 2;
+}
+
+/* Apply ends the panel, at the right of whichever line it lands on. */
+.editor-actions .btn[data-action='apply'] {
+  margin-left: auto;
+}
+
+/* A narrow screen has no room for the name column. */
+@media (max-width: 600px) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .editor-actions {
+    grid-column: 1;
+  }
+}
+
+.page-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+/* At 2 or 16 pages the button stays focusable but reads as off. */
+.page-buttons [aria-disabled='true'] {
+  opacity: 0.38;
+  cursor: default;
+}
+
 .refs-error {
   color: var(--red);
   background: var(--tint-miss);

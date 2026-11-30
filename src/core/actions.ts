@@ -164,6 +164,16 @@ export function applyRefs(text: string): void {
   changed();
 }
 
+// Apply from the editor: an error keeps it open, an unchanged list keeps the current step.
+export function applyAndClose(text: string): void {
+  const parsed = parseRefs(text);
+  if (typeof parsed === 'string') return applyRefs(text);
+  state.editing = false;
+  if (parsed.join() !== state.refs.join()) return applyRefs(text);
+  state.refsError = null;
+  changed();
+}
+
 // Show a page-to-app choice; names are labels only, so nothing is solved again.
 export function showApps(apps: number[]): void {
   state.apps = apps;
@@ -198,7 +208,7 @@ export function dockRef(page: number): void {
   // The dock jumps to the end of the run, which would give every answer away.
   if (state.predict) return;
   if (state.refs.length >= MAX_REFS) {
-    state.refsError = `max ${MAX_REFS} references. Use "edit refs" to shorten the list.`;
+    state.refsError = `max ${MAX_REFS} references. Use "edit" to shorten the list.`;
     changed();
     return;
   }
