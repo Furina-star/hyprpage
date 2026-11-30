@@ -52,14 +52,18 @@ export function showTab(id: string): void {
   dialog().querySelector('.dlg-body')!.scrollTop = 0;
 }
 
+// The menu is a column or a row depending on width, which only the open dialog knows.
+function orientMenu(): void {
+  const menu = dialog().querySelector<HTMLElement>('[role="tablist"]')!;
+  menu.setAttribute('aria-orientation', getComputedStyle(menu).flexDirection === 'row' ? 'horizontal' : 'vertical');
+}
+
 // Open on Appearance; playback would otherwise run on behind the dialog.
 export function openSettings(): void {
   stop();
   showTab('look');
   dialog().showModal();
-  // The menu is a column or a row depending on width, which only the open dialog knows.
-  const menu = dialog().querySelector<HTMLElement>('[role="tablist"]')!;
-  menu.setAttribute('aria-orientation', getComputedStyle(menu).flexDirection === 'row' ? 'horizontal' : 'vertical');
+  orientMenu();
 }
 
 // Close the modal.
@@ -91,6 +95,10 @@ function limitTitle(field: HTMLInputElement): void {
 // Apply and remember a drop-down choice or typed title, then ask for a redraw.
 export function bindSettings(redraw: () => void): void {
   dialog().querySelector<HTMLElement>('[role="tablist"]')!.addEventListener('keydown', onTabKey);
+  // Turning a phone or resizing the window can change the menu's direction while it is open.
+  window.addEventListener('resize', () => {
+    if (settingsOpen()) orientMenu();
+  });
   for (const s of SELECTS)
     $(s.id).addEventListener('change', (e) => {
       const value = (e.target as HTMLSelectElement).value;

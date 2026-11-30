@@ -1914,6 +1914,22 @@ const complained = await ev(`!document.getElementById('refsError').hidden`);
 await click('#dock .dock-app');
 check('the dock drops an old save error', complained && (await ev(`document.getElementById('refsError').hidden`)), `${complained} ${await text('#refsError')}`);
 
+// Turning the phone with settings open keeps the announced menu direction right.
+await send('Emulation.clearDeviceMetricsOverride');
+await fresh();
+await click('[data-action="settings"]');
+const direction = () =>
+  ev(`const m = document.querySelector('#settings [role="tablist"]'); [m.getAttribute('aria-orientation'), getComputedStyle(m).flexDirection === 'row' ? 'horizontal' : 'vertical'].join()`);
+const turns = [await direction()];
+for (const [w, h] of [[390, 780], [1280, 900]]) {
+  await phone(w, h);
+  await sleep(200);
+  turns.push(await direction());
+}
+check('the settings menu direction follows a turned screen', turns.join('|') === 'vertical,vertical|horizontal,horizontal|vertical,vertical', turns.join('|'));
+await click('[data-action="settings-close"]');
+await send('Emulation.clearDeviceMetricsOverride');
+
 // Phones: fingers need 40px, iOS zooms into fields under 16px, and nothing may be cut off.
 const touch = async (width, height, on = true) => {
   await phone(width, height);
