@@ -11,7 +11,7 @@
   }
 
   html[data-intro='play'] #titleText {
-    animation: intro-type 350ms 100ms steps(var(--type-steps)) backwards;
+    animation: intro-type 700ms 100ms steps(var(--type-steps)) backwards;
   }
 
   /* The rest rises into place in reading order, finishing within a second. */

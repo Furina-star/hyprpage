@@ -1082,6 +1082,8 @@ await motion('no-preference');
 await maybeClick('[data-action="settings"]');
 await maybeClick('[data-action="intro-replay"]');
 check('Replay plays the opening', (await introState()) === 'play' && (await animating()) > 0 && !(await dialogOpen()), `${await introState()} ${await animating()}`);
+const typing = await ev(`const s = getComputedStyle(document.getElementById('titleText')); [s.animationDuration, s.animationDelay].join('|')`);
+check('the title types slowly enough to follow', typing === '0.7s|0.1s', typing);
 await key('l');
 check('a key finishes it and still works', (await introState()) === '' && (await text('#stepLbl')) === 'step 1 / 12', await text('#stepLbl'));
 await escape();
