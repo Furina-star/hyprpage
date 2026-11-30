@@ -1,11 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
 ### Fixed
 
 - Dimmed rows no longer show through the header of the vertical exam table.
 - The layout no longer shifts when a scrollbar appears or disappears.
+- The edit panel, the guide and the editor's messages no longer jump at the end of opening or
+  closing.
+- The Belady scan and the collapsible sections no longer snap open or shut.
+- Clearing storage in another tab refreshes the saved workloads.
+- Holding Space, T or C acts once instead of flickering.
+- A memory access time of 0 no longer shows a meaningless "× slower than ma".
 
 ### Added
 
@@ -23,6 +29,8 @@
 - Saved workloads: name the references, frames and apps in the edit panel, keep up to 20, and pick
   them from the workload menu. Resetting preferences keeps them.
 - Pages up to 15 that a workload uses get an app, and a note names the new ones.
+- Phone support: a compact header, 40 px controls and no zoom on field focus on touch screens, and
+  a full-screen window when a phone is on its side.
 
 ### Changed
 
@@ -35,6 +43,8 @@
 - Switching views and settings pages slides the new one in.
 - A page above 7 is called `page 8` instead of the made-up `app-8`.
 - The status bar's solve time now includes handing the results back, not only the simulation.
+- Hover styles apply only where there is a pointer that can hover, so taps leave nothing lit.
+- A redraw that changes nothing leaves the explanation and labels alone.
 
 ## 0.4.0
 

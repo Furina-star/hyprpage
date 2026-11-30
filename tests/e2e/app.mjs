@@ -728,7 +728,7 @@ await reload();
 await openDialog();
 await click('[data-action="settings-tab"][data-v="app"]');
 const [aboutText, aboutLinks] = await panel('tab-app');
-const aboutMissing = ['FIFO', 'OPT', 'Rust', 'WebAssembly', '(1 - p) * ma + p * t_pf', 'MIT', '0.4.0', 'trademarks', 'nothing is sent'].filter((w) => !aboutText.includes(w));
+const aboutMissing = ['FIFO', 'OPT', 'Rust', 'WebAssembly', '(1 - p) * ma + p * t_pf', 'MIT', '0.5.0', 'trademarks', 'nothing is sent'].filter((w) => !aboutText.includes(w));
 check('about app', aboutMissing.length === 0 && aboutLinks.includes(REPO), `missing ${aboutMissing.join()} ${aboutLinks.join()}`);
 check('about tab is the selected one', (await ev(`[...document.querySelectorAll('dialog [role="tab"]')].map(t => t.getAttribute('aria-selected')).join()`)) === 'false,false,false,true,false');
 await shot('about-app');
