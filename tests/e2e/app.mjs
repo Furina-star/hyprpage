@@ -1345,7 +1345,7 @@ await expectMove('the guess buttons slide in', '#guessBtns', 'fx-rise');
 await click('#predictBtn');
 await view('analyze');
 await click('[data-action="belady"]');
-await expectMove('the anomaly scan slides in', '#belady', 'fx-rise');
+check('the anomaly scan folds open', (await folding('#belady')).includes('height'), await folding('#belady'));
 await view('simulate');
 // Closing the dialog fades it out before it leaves.
 await click('[data-action="settings"]');
@@ -1434,6 +1434,33 @@ await ev(`document.querySelector('#dock .dock-app').scrollIntoView({ block: 'cen
 await click('#dock .dock-app');
 await sleep(900);
 check('the full error is on screen after it unfolds', await ev(`const r = document.getElementById('refsError').getBoundingClientRect(); r.height > 0 && r.top >= 0 && r.bottom <= innerHeight`), await ev(`const e = document.getElementById('refsError'); const r = e.getBoundingClientRect(); [e.hidden, r.top, r.height, innerHeight, scrollY, e.textContent].join()`));
+
+// The anomaly scan and every collapsible section open and close the same way.
+const eased = (name, h) => {
+  const change = Math.abs(h.at(-1) - h[0]);
+  const step = Math.max(...h.slice(1).map((v, i) => Math.abs(v - h[i])));
+  check(name, change > 0 && step <= change * 0.45, `change ${change} step ${step} ${h.map(Math.round).join()}`);
+};
+await screen(1280, 1100);
+await fresh();
+await key('t');
+const clickIn = (sel) => `document.querySelector('${sel}').click()`;
+eased('the live comparison opens without a jump', await heights('.live', clickIn('.live summary')));
+eased('the live comparison closes without a jump', await heights('.live', clickIn('.live summary')));
+await view('analyze');
+await sleep(250);
+smooth('the scan opens without a jump', await heights('#belady', act('belady')), true);
+smooth('the scan closes without a jump', await heights('#belady', act('belady')), false);
+const tlb = '#view-analyze details';
+eased('TLB EAT opens without a jump', await heights(tlb, clickIn(`${tlb} summary`)));
+eased('TLB EAT closes without a jump', await heights(tlb, clickIn(`${tlb} summary`)));
+await click('[data-action="settings"]');
+await sleep(300);
+const tune = '#tab-look details';
+eased('fine-tune opens without a jump', await heights(tune, clickIn(`${tune} summary`)));
+eased('fine-tune closes without a jump', await heights(tune, clickIn(`${tune} summary`)));
+await click('[data-action="settings-close"]');
+await view('simulate');
 
 // Replay starts from the top, even when the app itself is scrolled.
 await screen(1280, 700);

@@ -64,11 +64,12 @@
     animation: fx-fade 160ms ease-out;
   }
 
-  /* The edit panel, the guide and the reference messages fold away; `display` holds on until they have left. */
+  /* The edit panel, the guide, the messages and the scan fold away; `display` holds on until they have left. */
   .editor,
   .guide,
   .refs-error,
-  .refs-note {
+  .refs-note,
+  .belady {
     /* Flex children keep their content height unless told otherwise, which would stop the fold. */
     min-height: 0;
     interpolate-size: allow-keywords;
@@ -85,7 +86,8 @@
   .editor[hidden],
   .guide[hidden],
   .refs-error[hidden],
-  .refs-note[hidden] {
+  .refs-note[hidden],
+  .belady[hidden] {
     opacity: 0;
     translate: 0 -8px;
   }
@@ -103,7 +105,8 @@
     .editor[hidden],
     .guide[hidden],
     .refs-error[hidden],
-    .refs-note[hidden] {
+    .refs-note[hidden],
+    .belady[hidden] {
       height: 0;
       padding-block: 0;
       margin-top: -8px;
@@ -113,12 +116,41 @@
       .editor,
       .guide,
       .refs-error,
-      .refs-note {
+      .refs-note,
+      .belady {
         height: 0;
         padding-block: 0;
         margin-top: -8px;
       }
     }
+  }
+
+  /* The scan sits under its button by its own margin, not a flex gap, so there is none to eat. */
+  .belady[hidden] {
+    margin-top: 0;
+  }
+
+  @starting-style {
+    .belady {
+      margin-top: 0;
+    }
+  }
+
+  /* Collapsible sections open and close at the same pace; closing keeps the content until it is gone. */
+  details {
+    interpolate-size: allow-keywords;
+  }
+
+  details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 140ms ease-out,
+      content-visibility 140ms allow-discrete;
+  }
+
+  details[open]::details-content {
+    height: auto;
   }
 
   /* Showing a view or a settings page restarts this, so each switch slides in. */
@@ -132,7 +164,6 @@
   #editor,
   #predictPrompt,
   #guessBtns,
-  #belady:not(:empty),
   #labProgress,
   :is(#labResult, #labNote, #labShare, #labExample).fx,
   details[open] > :not(summary) {

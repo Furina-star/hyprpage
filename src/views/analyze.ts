@@ -31,10 +31,9 @@ function renderEat(missRatio: number): void {
 function renderBelady(): void {
   const b = state.belady;
   pressed(document.querySelector('[data-action="belady"]')!, state.beladyOpen);
-  if (!b) {
-    $('belady').innerHTML = '';
-    return;
-  }
+  // A closing scan keeps its rows, so it folds from its full height.
+  $('belady').hidden = !b;
+  if (!b) return;
   const max = Math.max(1, ...b.faults.map((f) => f.faults));
   const bad = new Set(b.anomalies.map((a) => a.to));
   const verdict = b.detected
