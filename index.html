@@ -129,6 +129,12 @@
               </div>
               <!-- References and apps, edited together on every view. -->
               <div id="editor" class="editor" hidden>
+                <span class="muted">name</span>
+                <div class="editor-line">
+                  <input id="workName" type="text" maxlength="32" spellcheck="false" autocomplete="off" aria-label="Workload name" />
+                  <button class="btn" data-action="save-workload">save</button>
+                  <button class="btn" data-action="delete-workload" aria-disabled="true">delete</button>
+                </div>
                 <span class="muted">references</span>
                 <div class="editor-line">
                   <input id="refs" type="text" spellcheck="false" autocomplete="off" aria-label="Reference string" />

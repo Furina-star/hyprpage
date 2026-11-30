@@ -208,6 +208,16 @@ input.bad {
   min-width: 0;
 }
 
+/* A long saved name is cut rather than widening the top rows. */
+#preset {
+  max-width: min(100%, 30ch);
+}
+
+#workName {
+  flex: 0 1 34ch;
+  min-width: 0;
+}
+
 /* References and apps, edited together under the top rows: names left, controls right. */
 .editor {
   display: grid;
@@ -271,8 +281,8 @@ input.bad {
   gap: 4px;
 }
 
-/* At 2 or 16 pages the button stays focusable but reads as off. */
-.page-buttons [aria-disabled='true'] {
+/* A button that cannot act stays focusable but reads as off. */
+.editor .btn[aria-disabled='true'] {
   opacity: 0.38;
   cursor: default;
 }

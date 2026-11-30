@@ -1,15 +1,18 @@
 // Every change to the simulation (stepping, playback, inputs); each one asks for a re-render.
 
-import { coverPages, useApps } from './apps';
+import { DEFAULT_APPS, coverPages, useApps } from './apps';
 import type { PaletteId, Tune } from './colours';
 import { framesFull, judge, record, type Guess } from './predict';
 import { MAX_FRAMES, MAX_REFS, MIN_FRAMES, PRESETS, parseRefs } from './presets';
 import { currentSim, currentStep, solve, state } from './state';
 import { KEY, writeStore } from './storage';
 import type { PolicyId } from './types';
+import { WORKLOADS_KEY, cleanName, deleteWorkload, saveWorkload, type Workload } from './workloads';
 
 let timer: ReturnType<typeof setTimeout> | undefined;
 let changed: () => void = () => {};
+// The visitor's own choice of apps; a saved workload only borrows the screen.
+let ownApps: number[] = [...DEFAULT_APPS];
 
 // Register the renderer called after each change.
 export function onChange(fn: () => void): void {
@@ -139,38 +142,50 @@ function cover(): void {
   state.added = state.apps.map((_, page) => page).slice(before);
 }
 
-// Load a workload preset and restart.
+// Open or close the edit panel; a half-made delete or a name error does not outlive it.
+export function setEditing(open: boolean): void {
+  state.editing = open;
+  state.confirmDelete = null;
+  state.saveError = null;
+}
+
+// Load a preset or a saved workload and restart.
 export function loadPreset(id: string): void {
-  const p = PRESETS.find((x) => x.id === id);
-  if (!p) return;
+  const saved = state.saved.find((w) => `saved:${w.name}` === id);
+  const workload = saved ?? PRESETS.find((p) => p.id === id);
+  if (!workload) return;
   stop();
   state.preset = id;
-  state.refs = [...p.refs];
-  state.frames = p.frames;
+  state.refs = [...workload.refs];
+  state.frames = workload.frames;
   state.cursor = 0;
   state.refsError = null;
+  state.saveError = null;
+  state.confirmDelete = null;
+  showApps(saved ? [...saved.apps] : ownApps);
   cover();
   clearPredict();
   solve();
   changed();
 }
 
-// Replace the reference string from typed text; bad input only sets the error.
-export function applyRefs(text: string): void {
-  const parsed = parseRefs(text);
-  if (typeof parsed === 'string') {
-    state.refsError = parsed;
-    changed();
-    return;
-  }
+// Put a new reference list on screen.
+function useRefs(refs: number[]): void {
   stop();
   state.refsError = null;
-  state.refs = parsed;
+  state.saveError = null;
+  state.refs = refs;
   state.cursor = 0;
-  state.preset = PRESETS.find((p) => p.refs.join() === parsed.join())?.id ?? 'custom';
   cover();
   clearPredict();
   solve();
+}
+
+// Replace the reference string from typed text; bad input only sets the error.
+export function applyRefs(text: string): void {
+  const parsed = parseRefs(text);
+  if (typeof parsed === 'string') state.refsError = parsed;
+  else useRefs(parsed);
   changed();
 }
 
@@ -178,9 +193,49 @@ export function applyRefs(text: string): void {
 export function applyAndClose(text: string): void {
   const parsed = parseRefs(text);
   if (typeof parsed === 'string') return applyRefs(text);
-  state.editing = false;
+  setEditing(false);
   if (parsed.join() !== state.refs.join()) return applyRefs(text);
   state.refsError = null;
+  changed();
+}
+
+// Keep the list for later; blocked storage still holds it for this visit.
+function storeSaved(list: Workload[]): void {
+  state.saved = list;
+  writeStore(WORKLOADS_KEY, JSON.stringify(list));
+}
+
+// Save the typed list with the frames and apps under a name, then close the panel.
+export function saveCurrent(name: string, refsText: string): void {
+  const refs = parseRefs(refsText);
+  if (typeof refs === 'string') return applyRefs(refsText);
+  const apps = [...coverPages(state.apps, refs)];
+  const list = saveWorkload(state.saved, { name, refs, frames: state.frames, apps });
+  if (typeof list === 'string') {
+    state.saveError = list;
+    changed();
+    return;
+  }
+  storeSaved(list);
+  setEditing(false);
+  state.preset = `saved:${cleanName(name)}`;
+  state.refsError = null;
+  // An unchanged list keeps the current step, as Apply does.
+  if (refs.join() !== state.refs.join()) useRefs(refs);
+  else cover();
+  changed();
+}
+
+// The first press asks for a second one; the second removes the entry and leaves the screen.
+export function deleteSaved(name: string): void {
+  const key = cleanName(name);
+  if (!state.saved.some((w) => w.name === key)) return;
+  if (state.confirmDelete !== key) state.confirmDelete = key;
+  else {
+    state.confirmDelete = null;
+    storeSaved(deleteWorkload(state.saved, key));
+    if (state.preset === `saved:${key}`) state.preset = 'custom';
+  }
   changed();
 }
 
@@ -190,7 +245,9 @@ export function loadExample(refs: number[], frames: number): void {
   state.frames = frames;
   state.view = 'analyze';
   state.beladyOpen = true;
-  state.editing = false;
+  // A found list is a new workload, so it takes no saved name.
+  state.preset = 'custom';
+  setEditing(false);
   applyRefs(refs.join(' '));
 }
 
@@ -203,10 +260,19 @@ export function showApps(apps: number[]): void {
   state.version++;
 }
 
-// Choose the apps and remember them.
+// Show the visitor's own choice, from storage or after a reset.
+export function restoreApps(apps: number[]): void {
+  ownApps = apps;
+  showApps(apps);
+}
+
+// Choose the apps and remember them; changes to a saved workload stay with it.
 export function setApps(apps: number[]): void {
   showApps(apps);
-  writeStore(KEY.apps, apps.join(','));
+  if (!state.preset.startsWith('saved:')) {
+    ownApps = apps;
+    writeStore(KEY.apps, apps.join(','));
+  }
   changed();
 }
 
@@ -237,7 +303,6 @@ export function dockRef(page: number): void {
   state.refsError = null;
   state.refs = [...state.refs, page];
   state.cursor = state.refs.length;
-  state.preset = 'custom';
   state.added = [];
   solve();
   changed();

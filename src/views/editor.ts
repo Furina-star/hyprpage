@@ -2,10 +2,12 @@
 
 import { CATALOG, MAX_PAGES, MIN_PAGES, addedNote, appNote } from '../core/apps';
 import { state } from '../core/state';
+import { cleanName } from '../core/workloads';
 import { $ } from './dom';
 
 let shownRefs: number[] | null = null;
 let shownApps: number[] | null = null;
+let shownEntryName: string | null = null;
 
 // One drop-down per page. Fields come and go at the end, so the others keep keyboard focus.
 function syncAppFields(): void {
@@ -26,6 +28,21 @@ function syncAppFields(): void {
   atLimit('add-page', MAX_PAGES);
 }
 
+// The name row: the field follows the chosen entry, delete works only on a saved name.
+function syncName(): void {
+  const field = $<HTMLInputElement>('workName');
+  // Rewritten only when the chosen entry changes, so a typed name survives re-renders.
+  if (shownEntryName !== state.preset) {
+    shownEntryName = state.preset;
+    field.value = state.preset.startsWith('saved:') ? state.preset.slice('saved:'.length) : '';
+  }
+  const name = cleanName(field.value);
+  const button = document.querySelector('[data-action="delete-workload"]')!;
+  button.setAttribute('aria-disabled', String(!state.saved.some((w) => w.name === name)));
+  const label = state.confirmDelete === name ? 'confirm delete' : 'delete';
+  if (button.textContent !== label) button.textContent = label;
+}
+
 // The panel, its button and the messages under it; drawn on every view.
 export function renderEditor(): void {
   $('editor').hidden = !state.editing;
@@ -37,6 +54,8 @@ export function renderEditor(): void {
     syncAppFields();
   }
 
+  syncName();
+
   // Rewrite the input only when the list changed, so typed text survives re-renders.
   const input = $<HTMLInputElement>('refs');
   if (shownRefs !== state.refs) {
@@ -44,9 +63,9 @@ export function renderEditor(): void {
     input.value = state.refs.join(', ');
   }
   const error = $('refsError');
-  error.hidden = !state.refsError;
   // Written only on change, so a screen reader does not repeat the alert.
-  const message = state.refsError ? `refs: ${state.refsError}` : '';
+  const message = state.refsError ? `refs: ${state.refsError}` : (state.saveError ?? '');
+  error.hidden = !message;
   if (error.textContent !== message) error.textContent = message;
   input.classList.toggle('bad', !!state.refsError);
 

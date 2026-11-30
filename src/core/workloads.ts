@@ -51,9 +51,12 @@ export function parseWorkloads(stored: string | null): Workload[] {
     .map(({ name, refs, frames, apps }) => ({ name, refs, frames, apps }));
 }
 
+// A typed name as it is stored.
+export const cleanName = (name: string): string => name.trim().slice(0, MAX_NAME).trim();
+
 // The list with this workload added or replaced under its name, or why it cannot be.
 export function saveWorkload(list: readonly Workload[], w: Workload): Workload[] | string {
-  const name = w.name.trim().slice(0, MAX_NAME).trim();
+  const name = cleanName(w.name);
   if (!name) return 'give the workload a name';
   const next = [...list];
   const at = next.findIndex((x) => x.name === name);

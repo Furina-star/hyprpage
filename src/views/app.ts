@@ -3,6 +3,7 @@
 import { ROLES, ROLE_TOKEN, resolveRoles } from '../core/colours';
 import { POLICIES, PRESETS, upper } from '../core/presets';
 import { state } from '../core/state';
+import { shownEntry, type Workload } from '../core/workloads';
 import { renderAnalyze } from './analyze';
 import { $, keepFocus, markOn, pressed } from './dom';
 import { renderEditor } from './editor';
@@ -35,11 +36,36 @@ function renderPolicies(): void {
   pressed(pin, pinned);
 }
 
+let menuSaved: Workload[] | null = null;
+
+// Presets, saved workloads and Custom. Names are set as text, never as markup.
+function buildMenu(menu: HTMLSelectElement): void {
+  const group = (label: string, options: HTMLOptionElement[]) => {
+    const box = document.createElement('optgroup');
+    box.label = label;
+    box.append(...options);
+    return box;
+  };
+  const custom = new Option('Custom', 'custom');
+  custom.disabled = true;
+  const mine = state.saved.map((w) => new Option(w.name, `saved:${w.name}`));
+  menu.replaceChildren(
+    group('presets', PRESETS.map((p) => new Option(p.label, p.id))),
+    ...(mine.length ? [group('my workloads', mine)] : []),
+    custom,
+  );
+}
+
 // Workload and frame count.
 function renderSetup(): void {
   const preset = $<HTMLSelectElement>('preset');
-  preset.value = state.preset;
-  preset.title = PRESETS.find((p) => p.id === state.preset)?.note ?? '';
+  if (menuSaved !== state.saved) {
+    menuSaved = state.saved;
+    buildMenu(preset);
+  }
+  const shown = shownEntry(state.preset, state, state.saved);
+  preset.value = shown;
+  preset.title = PRESETS.find((p) => p.id === shown)?.note ?? '';
   $('framesVal').textContent = String(state.frames);
 }
 

@@ -4,17 +4,19 @@ import { version } from '../package.json';
 import './styles/index.css';
 import init, { default_policy } from './pkg/hyprpage_engine.js';
 import { DEFAULT_APPS, addPage, assignApp, randomRefs, removePage, shuffleApps } from './core/apps';
-import { applyAndClose, applyRefs, dockRef, go, guess, loadExample, loadPreset, onChange, pickVictim, reset, setApps, setFrames, setPalette, setPolicy, setTune, showApps, stop, togglePlay, togglePredict } from './core/actions';
+import { applyAndClose, applyRefs, deleteSaved, dockRef, go, guess, loadExample, loadPreset, onChange, pickVictim, reset, restoreApps, saveCurrent, setApps, setEditing, setFrames, setPalette, setPolicy, setTune, stop, togglePlay, togglePredict } from './core/actions';
 import { nextPalette, parsePalette, tuneRole, type Accent, type Role } from './core/colours';
 import { lab } from './core/lab';
 import { toCsv, toMarkdown } from './core/export';
 import { loadPrefs } from './core/prefs';
-import { POLICIES, PRESETS, isPolicy } from './core/presets';
+import { POLICIES, isPolicy } from './core/presets';
 import { currentSim, scanBelady, state } from './core/state';
 import type { Theme } from './core/types';
 import { KEY, readStore, resetStore, writeStore } from './core/storage';
+import { WORKLOADS_KEY, parseWorkloads } from './core/workloads';
 import { EAT_INPUTS, renderAnalyze } from './views/analyze';
 import { render } from './views/app';
+import { renderEditor } from './views/editor';
 import { $ } from './views/dom';
 import { closeGuide, initGuide, nextGuide, openGuide } from './views/guide';
 import { openingIntro, playIntro } from './views/intro';
@@ -23,6 +25,7 @@ import { bindSettings, buildSettings, closeSettings, openSettings, pickWallpaper
 
 // Text currently in the references field.
 const refsText = () => $<HTMLInputElement>('refs').value;
+const nameText = () => $<HTMLInputElement>('workName').value;
 
 // The content scrolls inside the window, so it holds focus for PageDown and the arrow keys.
 const focusContent = () => document.querySelector<HTMLElement>('.app')!.focus({ preventScroll: true });
@@ -160,7 +163,7 @@ function onClick(e: MouseEvent): void {
     case 'prefs-reset':
       resetStore();
       Object.assign(state, savedPrefs());
-      showApps(state.apps);
+      restoreApps(state.apps);
       render();
       break;
     case 'add-page':
@@ -175,8 +178,14 @@ function onClick(e: MouseEvent): void {
     case 'reset-apps':
       setApps([...DEFAULT_APPS]);
       break;
+    case 'save-workload':
+      saveEditor();
+      break;
+    case 'delete-workload':
+      deleteSaved(nameText());
+      break;
     case 'edit':
-      state.editing = !state.editing;
+      setEditing(!state.editing);
       render();
       if (state.editing) $('refs').focus();
       break;
@@ -273,10 +282,21 @@ function onClick(e: MouseEvent): void {
   }
 }
 
-// Apply the typed list; once the panel closes, focus goes back to its button.
+// Once the panel closes, focus goes back to its button.
+function focusEdit(): void {
+  if (!state.editing) document.querySelector<HTMLElement>('[data-action="edit"]')!.focus();
+}
+
+// Apply the typed list.
 function applyEditor(): void {
   applyAndClose(refsText());
-  if (!state.editing) document.querySelector<HTMLElement>('[data-action="edit"]')!.focus();
+  focusEdit();
+}
+
+// Save the typed list under the typed name.
+function saveEditor(): void {
+  saveCurrent(nameText(), refsText());
+  focusEdit();
 }
 
 // Keyboard shortcuts; fields keep their own keys.
@@ -286,10 +306,11 @@ function onKey(e: KeyboardEvent): void {
   const t = e.target;
   // Target can be the document itself (synthetic events), not only Elements.
   if (t instanceof HTMLElement && t.matches('input, select, textarea')) {
-    if (e.key === 'Enter' && t.id === 'refs') {
+    if (e.key === 'Enter' && (t.id === 'refs' || t.id === 'workName')) {
       // Focus moves to a button, which must not take this same key press as a click.
       e.preventDefault();
-      applyEditor();
+      if (t.id === 'refs') applyEditor();
+      else saveEditor();
     }
     if (e.key === 'Escape') t.blur();
     return;
@@ -330,6 +351,12 @@ function bind(): void {
     writeStore(KEY.speed, String(state.speedMs));
   });
   bindSettings(render);
+  // Typing a name drops the old error and a half-made delete.
+  $('workName').addEventListener('input', () => {
+    state.saveError = null;
+    state.confirmDelete = null;
+    renderEditor();
+  });
   $('appsEditor').addEventListener('change', (e) => {
     const s = e.target as HTMLSelectElement;
     setApps(assignApp(state.apps, Number(s.dataset.page), Number(s.value)));
@@ -350,7 +377,8 @@ function savedPrefs() {
 // Apply the saved preferences and start on the default policy.
 function restorePreferences(): void {
   Object.assign(state, savedPrefs());
-  showApps(state.apps);
+  state.saved = parseWorkloads(readStore(WORKLOADS_KEY));
+  restoreApps(state.apps);
   state.policy = state.defaultPolicy;
 }
 
@@ -358,8 +386,6 @@ function restorePreferences(): void {
 async function main(): Promise<void> {
   await init();
   restorePreferences();
-  $('preset').innerHTML =
-    PRESETS.map((p) => `<option value="${p.id}">${p.label}</option>`).join('') + '<option value="custom" disabled>Custom</option>';
   buildSettings();
   $('appVersion').textContent = version;
   onChange(render);

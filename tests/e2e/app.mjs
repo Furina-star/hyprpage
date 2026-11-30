@@ -1544,6 +1544,115 @@ await send('Network.setBlockedURLs', { urls: [] });
 await motion('reduce');
 await open(URL_);
 
+// Saved workloads: references, frames and apps kept together under a name.
+{
+  await fresh();
+  const menu = () => ev(`document.getElementById('preset').value`);
+  const myOptions = () => ev(`[...document.querySelectorAll('#preset optgroup[label="my workloads"] option')].map((o) => o.textContent).join('|')`);
+  const typeName = (name) =>
+    ev(`const n = document.getElementById('workName'); if (n) { n.value = ${JSON.stringify(name)}; n.dispatchEvent(new Event('input', { bubbles: true })); }`);
+  const nameValue = () => ev(`document.getElementById('workName')?.value ?? 'missing'`);
+  const typeRefs = (refs) => ev(`document.getElementById('refs').value = ${JSON.stringify(refs)}`);
+  const refsNow = () => ev(`document.getElementById('refs').value`);
+  const act = (a) => ev(`document.querySelector('[data-action="${a}"]')?.click()`);
+  const closed = () => ev(`document.getElementById('editor').hidden`);
+  const openPanel = async () => {
+    if (await closed()) await act('edit');
+  };
+  const appCount = () => ev(`document.querySelectorAll('#appsEditor select').length`);
+  const pickApp = (page, app) =>
+    ev(`const s = document.getElementById('app-${page}'); s.value = '${app}'; s.dispatchEvent(new Event('change', { bubbles: true }))`);
+  const deleteButton = () =>
+    ev(`const b = document.querySelector('[data-action="delete-workload"]'); b ? b.textContent.trim() + ',' + b.getAttribute('aria-disabled') : 'missing'`);
+  const savedCount = () => ev(`JSON.parse(localStorage.getItem('hyprpage.workloads') ?? '[]').length`);
+
+  check('a fresh page has no saved group', (await ev(`[...document.querySelectorAll('#preset optgroup')].map((g) => g.label).join()`)) === 'presets');
+  await openPanel();
+  await typeRefs('0 1 9');
+  await act('frames-inc');
+  await typeName('OS homework');
+  await act('save-workload');
+  check('save closes the panel and selects the entry', (await closed()) && (await menu()) === 'saved:OS homework' && (await myOptions()) === 'OS homework', `${await menu()} ${await myOptions()}`);
+  check('focus returns to edit after saving', (await ev('document.activeElement.dataset.action')) === 'edit');
+  await reload();
+  check('a reload starts on a preset', (await menu()) === 'class', await menu());
+  await preset('saved:OS homework');
+  check(
+    'a saved workload comes back whole',
+    (await refsNow()) === '0, 1, 9' && (await text('#framesVal')) === '4' && (await appCount()) === 10 && (await nameValue()) === 'OS homework',
+    `${await refsNow()} ${await text('#framesVal')} ${await appCount()} ${await nameValue()}`,
+  );
+  await preset('class');
+  check('a preset brings back the chosen apps', (await refsNow()).startsWith('7, 0, 1') && (await appCount()) === 8 && (await nameValue()) === '', `${await appCount()} ${await nameValue()}`);
+  await act('frames-inc');
+  check('other frames make a preset Custom', (await menu()) === 'custom', await menu());
+  await act('frames-dec');
+  check('changing back shows the preset again', (await menu()) === 'class', await menu());
+
+  await preset('saved:OS homework');
+  await openPanel();
+  await pickApp(0, 5);
+  check('another app makes a saved workload Custom and keeps the name', (await menu()) === 'custom' && (await nameValue()) === 'OS homework', `${await menu()} ${await nameValue()}`);
+  await act('save-workload');
+  check('saving the same name updates the entry', (await menu()) === 'saved:OS homework' && (await savedCount()) === 1, `${await menu()} ${await savedCount()}`);
+  await preset('class');
+  check('apps changed on a saved workload stay with it', (await ev(`document.getElementById('app-0').value`)) === '0', await ev(`document.getElementById('app-0').value`));
+
+  await openPanel();
+  await typeName('   ');
+  await act('save-workload');
+  check('a blank name is refused', !(await closed()) && (await textOr('#refsError')) === 'give the workload a name' && (await savedCount()) === 1, await textOr('#refsError'));
+  await typeName('broken');
+  check('typing clears the name error', await hidden('#refsError'), await textOr('#refsError'));
+  await typeRefs('x');
+  await act('save-workload');
+  check('bad references save nothing', !(await closed()) && (await textOr('#refsError')).startsWith('refs:') && (await savedCount()) === 1, await textOr('#refsError'));
+  await preset('class');
+
+  await typeName('nobody');
+  check('delete is off for an unknown name', (await deleteButton()) === 'delete,true', await deleteButton());
+  await preset('saved:OS homework');
+  await act('delete-workload');
+  check('the first press asks again', (await deleteButton()) === 'confirm delete,false' && (await savedCount()) === 1, await deleteButton());
+  await act('edit');
+  await act('edit');
+  check('closing the panel forgets the confirmation', (await deleteButton()) === 'delete,false', await deleteButton());
+  await act('delete-workload');
+  await act('delete-workload');
+  check(
+    'the second press deletes and keeps the screen',
+    (await savedCount()) === 0 && (await myOptions()) === '' && (await refsNow()) === '0, 1, 9' && (await menu()) === 'custom',
+    `${await savedCount()} ${await refsNow()} ${await menu()}`,
+  );
+
+  await typeName('by enter');
+  await ev(`document.getElementById('workName')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))`);
+  check('Enter in the name field saves', (await closed()) && (await menu()) === 'saved:by enter', await menu());
+  await ev(`document.querySelector('[data-action="prefs-reset"]').click()`);
+  check('reset preferences keeps saved workloads', (await savedCount()) === 1 && (await myOptions()) === 'by enter', await myOptions());
+
+  const hostile = '"<img src=x onerror=top.__x=1>';
+  await openPanel();
+  await typeName(hostile);
+  await act('save-workload');
+  await sleep(200);
+  check('a name with markup stays text', (await myOptions()) === `by enter|${hostile}` && (await ev(`window.__x === undefined && !document.querySelector('#preset img')`)), await myOptions());
+  await openPanel();
+  await typeName('W'.repeat(32));
+  await act('save-workload');
+  await openPanel();
+  await phone(390, 800);
+  check('a long name does not scroll the phone sideways', await noOverflow());
+  await send('Emulation.clearDeviceMetricsOverride');
+  await ev(`Storage.prototype.setItem = () => { throw new Error('full'); }`);
+  await typeName('this visit only');
+  await act('save-workload');
+  check('blocked storage still lists the save', (await myOptions()).endsWith('this visit only') && (await menu()) === 'saved:this visit only', await myOptions());
+  // A reload drops the throwing setItem before anything else writes.
+  await reload();
+  await fresh();
+}
+
 // Only the font files the page can use are built.
 const fonts = readdirSync(new URL('../../dist/assets/', import.meta.url)).filter((f) => /\.woff2?$/.test(f));
 check('only the used font files ship', fonts.length === 6 && fonts.every((f) => /^jetbrains-mono-(latin|greek)-(400|600|700)-normal-.*\.woff2$/.test(f)), `${fonts.length} files`);

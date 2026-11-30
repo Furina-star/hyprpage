@@ -4,14 +4,20 @@ import { belady_scan, compare_all } from '../pkg/hyprpage_engine.js';
 import { DEFAULT_APPS } from './apps';
 import type { PaletteId, Tune } from './colours';
 import type { BeladyReport, CompareAll, ExplainMode, Labels, PolicyId, Simulation, Step, Theme, TraceTab, ViewId, DistroChoice, WallpaperId } from './types';
+import type { Workload } from './workloads';
 
 export interface AppState {
   policy: PolicyId;
   defaultPolicy: PolicyId;
   frames: number;
   refs: number[];
+  // The chosen menu entry; the menu shows Custom once the screen no longer matches it.
   preset: string;
   refsError: string | null;
+  saved: Workload[];
+  saveError: string | null;
+  // Name waiting for a second press on delete.
+  confirmDelete: string | null;
   sims: Record<PolicyId, Simulation> | null;
   hitPrefix: Record<PolicyId, Uint16Array> | null;
   // Misses of the theoretical optimal policy on the same input.
@@ -52,6 +58,9 @@ export const state: AppState = {
   refs: [],
   preset: 'class',
   refsError: null,
+  saved: [],
+  saveError: null,
+  confirmDelete: null,
   sims: null,
   hitPrefix: null,
   optimalMisses: 0,
