@@ -13,6 +13,8 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let changed: () => void = () => {};
 // The visitor's own choice of apps; a saved workload only borrows the screen.
 let ownApps: number[] = [...DEFAULT_APPS];
+// True while the apps on screen came from a saved workload, even after it is deleted or replaced.
+let borrowed = false;
 
 // Register the renderer called after each change.
 export function onChange(fn: () => void): void {
@@ -162,6 +164,7 @@ export function loadPreset(id: string): void {
   state.refsError = null;
   state.saveError = null;
   state.confirmDelete = null;
+  borrowed = !!saved;
   showApps(saved ? [...saved.apps] : ownApps);
   cover();
   clearPredict();
@@ -219,6 +222,7 @@ export function saveCurrent(name: string, refsText: string): void {
   storeSaved(list);
   setEditing(false);
   state.preset = `saved:${cleanName(name)}`;
+  borrowed = true;
   state.refsError = null;
   // An unchanged list keeps the current step, as Apply does.
   if (refs.join() !== state.refs.join()) useRefs(refs);
@@ -263,13 +267,14 @@ export function showApps(apps: number[]): void {
 // Show the visitor's own choice, from storage or after a reset.
 export function restoreApps(apps: number[]): void {
   ownApps = apps;
+  borrowed = false;
   showApps(apps);
 }
 
-// Choose the apps and remember them; changes to a saved workload stay with it.
+// Choose the apps and remember them; changes to borrowed apps stay on screen.
 export function setApps(apps: number[]): void {
   showApps(apps);
-  if (!state.preset.startsWith('saved:')) {
+  if (!borrowed) {
     ownApps = apps;
     writeStore(KEY.apps, apps.join(','));
   }

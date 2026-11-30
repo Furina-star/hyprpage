@@ -1653,6 +1653,36 @@ await open(URL_);
   // A reload drops the throwing setItem before anything else writes.
   await reload();
   await fresh();
+
+  // Apps borrowed from a saved workload are never stored as the visitor's own.
+  const storedApps = () => ev(`localStorage.getItem('hyprpage.apps')`);
+  const borrow = async () => {
+    await fresh();
+    await openPanel();
+    await pickApp(0, 5);
+    await typeName('borrowed');
+    await act('save-workload');
+    await openPanel();
+    await ev(`document.querySelector('[data-action="reset-apps"]').click()`);
+    await preset('class');
+    await preset('saved:borrowed');
+    await openPanel();
+  };
+  await borrow();
+  const own = await storedApps();
+  await act('delete-workload');
+  await act('delete-workload');
+  await pickApp(1, 9);
+  check('after a delete, borrowed apps are not stored as your own', (await storedApps()) === own, `${own} -> ${await storedApps()}`);
+  await borrow();
+  await view('lab');
+  await act('lab-run');
+  await until(`!!document.querySelector('#labExample .lab-list')?.offsetParent`);
+  await act('lab-load');
+  await openPanel();
+  await pickApp(1, 9);
+  check('after another list, borrowed apps are not stored as your own', (await storedApps()) === own, `${own} -> ${await storedApps()}`);
+
 }
 
 // Only the font files the page can use are built.

@@ -51,7 +51,8 @@ one per page (2 to 16); views ask it for a name or an icon. `icons.ts` follows t
 `workloads.ts` checks and edits the saved list, stored under `hyprpage.workloads`, outside the keys
 that "reset preferences" removes. `state.preset` is the chosen entry; the menu value comes from
 `shownEntry()`, which compares the screen with it, so nothing has to mark a workload as changed.
-`actions.ts` keeps your own app choice apart from the apps a saved workload puts on screen.
+`actions.ts` keeps your own app choice apart from the apps a saved workload puts on screen, and
+stores nothing while those are still showing.
 
 `colours.ts` lists the palettes and the roles that can be fine-tuned. Each palette defines eight
 accents, `--a-blue` to `--a-teal`, for both themes (`tokens.css` for Tokyo Night, `palettes.css` for
