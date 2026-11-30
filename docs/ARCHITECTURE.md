@@ -111,6 +111,8 @@ after checking that both give identical output. Measured on 2026-11-30 with Node
 - It loses on the app's main solve, because the answer is large (a snapshot of every step) and has
   to be turned into JavaScript objects. Of the 1.07 ms for 64 references, about 0.24 ms is the
   simulation itself.
+- The status bar times the whole call from JavaScript. The engine's own `solve_ms` covers only the
+  simulation and is read by the benchmark.
 - The app accepts at most 64 references and solves once per input change, so neither engine's time
   is noticeable. A change that matters here would have to shrink what crosses the boundary.
 - `bench/engine.js` must follow the Rust engine; the benchmark fails if their output differs. It is

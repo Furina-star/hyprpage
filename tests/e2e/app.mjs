@@ -382,6 +382,15 @@ check('no made-up app name anywhere', !shownText.includes('app-8') && !shownText
 await click('[data-action="edit-refs"]');
 check('the note closes with the editor', (await noteShown()) === false);
 
+// The status bar times the whole call: with a clock that ticks 10 ms per reading, only an outer
+// pair of readings around the engine's own pair gives 30 ms.
+await ev(`window.__now = performance.now; let t = 0; performance.now = () => (t += 10)`);
+await click('[data-action="frames-inc"]');
+const timed = await text('#solveTime');
+await ev(`performance.now = window.__now`);
+await click('[data-action="frames-dec"]');
+check('solve time covers handing the results back', timed.endsWith('solve 30.00 ms'));
+
 
 // Every view in both themes: screenshots and no borders.
 await preset('class');

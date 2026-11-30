@@ -87,7 +87,10 @@ export function scanBelady(): void {
 
 // Re-run all four policies in Rust; stepping afterwards is pure array lookup.
 export function solve(): void {
+  // Timed from outside, so the status bar includes handing the results back to JavaScript.
+  const t0 = performance.now();
   const out = compare_all(state.frames, Uint32Array.from(state.refs)) as CompareAll;
+  state.solveMs = performance.now() - t0;
   const sims = {} as Record<PolicyId, Simulation>;
   const prefix = {} as Record<PolicyId, Uint16Array>;
   for (const s of out.results) {
@@ -99,7 +102,6 @@ export function solve(): void {
   state.sims = sims;
   state.hitPrefix = prefix;
   state.optimalMisses = out.optimal_misses;
-  state.solveMs = out.solve_ms;
   state.cursor = Math.min(state.cursor, state.refs.length);
   state.version++;
   scanBelady();

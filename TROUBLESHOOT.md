@@ -21,6 +21,7 @@ Verified 2026-11-30 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | `Space` does not play                                   | A button or summary has keyboard focus, so `Space` presses it.                                        |
 | The app dock stops adding requests                      | The list is at 64: use `edit refs` to shorten it.                                                     |
 | A page shows no app and has no drop-down                | Pages above 7 have no app by design; use pages 0 to 7 to see app names.                               |
+| Solve time is larger on the first solve or reads 0.00 ms | The first run warms up the engine; browsers also round their timer (0.1 ms or coarser).               |
 | Analyze does not change while stepping                  | Expected: it shows final results; it redraws when an input changes.                                   |
 | Fastfetch pane is missing                               | The window is narrower than 1100 px (browser zoom counts too).                                        |
 | Keyboard shortcuts do nothing                           | The settings dialog is open: close it with `Close` or `Esc`.                                          |
