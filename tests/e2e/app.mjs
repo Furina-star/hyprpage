@@ -1857,6 +1857,16 @@ oneWay('phone: the error opens one way', await bottoms(applying('x')));
 oneWay('phone: the error closes one way', await bottoms(applying('1 2 3')));
 await send('Emulation.clearDeviceMetricsOverride');
 
+// The same sentence on a new step is still written again, to be announced and to rise.
+await fresh();
+await ev(applying('1 1 1 1'));
+await key('ArrowRight');
+await key('ArrowRight');
+await sleep(300);
+const sentence = await text('#explain');
+const rewrites = await ev(`new Promise((done) => { let n = 0; const o = new MutationObserver((l) => (n += l.length)); o.observe(document.getElementById('explain'), {childList: true}); document.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true, cancelable: true})); setTimeout(() => { o.disconnect(); done(n); }, 50); })`);
+check('a repeated hit is written again', sentence === (await text('#explain')) && rewrites > 0, `${rewrites} ${sentence}`);
+
 // Phones: fingers need 40px, iOS zooms into fields under 16px, and nothing may be cut off.
 const touch = async (width, height, on = true) => {
   await phone(width, height);

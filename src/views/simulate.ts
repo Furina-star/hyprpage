@@ -97,8 +97,8 @@ function renderExplain(sim: Simulation, st: Step | null, changed: boolean): void
   }
   const right = st && state.predict ? state.score.get(st.step) : undefined;
   const feedback = right === undefined ? '' : `<span class="judge ${right ? 'ok' : 'no'}">${right ? 'Right.' : 'Wrong.'}</span> `;
-  // The same sentence written again would be announced again.
-  if (feedback + html !== shownExplain) $('explain').innerHTML = shownExplain = feedback + html;
+  // A redraw of the same step is not written again, so it is not announced twice; a new step always is.
+  if (changed || feedback + html !== shownExplain) $('explain').innerHTML = shownExplain = feedback + html;
   $('say').className = `say ${st ? (st.is_hit ? 'hit' : 'miss') : 'idle'}${changed ? ' fx' : ''}`;
   markOn('explain', state.explain);
 }
