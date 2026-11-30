@@ -1964,6 +1964,11 @@ for (const [w, h] of [[320, 700], [390, 780], [844, 390]]) {
     const room = await ev(`document.querySelector('.app').clientHeight`);
     check(`${at}: the window takes the whole screen`, room >= 330, `${room}`);
   }
+  // The pin shares the frame count's row, also on the narrowest phone.
+  if (w <= 700) {
+    const rows = await ev(`[document.getElementById('pinBtn'), document.querySelector('.top .setup [role="group"]')].map((e) => { const r = e.getBoundingClientRect(); return Math.round(r.top + r.height / 2); })`);
+    check(`${at}: the pin shares the frame count row`, Math.abs(rows[0] - rows[1]) <= 2, rows.join());
+  }
   for (const v of ['simulate', 'analyze', 'table', 'lab']) {
     await view(v);
     const bad = await misfits('.top, .view:not([hidden]), .tabbar');

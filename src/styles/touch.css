@@ -93,7 +93,7 @@ summary {
   }
 }
 
-/* The narrowest phones: tighter tabs keep the bar on one row. */
+/* The narrowest phones: tighter spacing keeps the tab bar, and the frame count with the pin, on one row. */
 @media (max-width: 360px) {
   .tabbar {
     gap: 4px 4px;
@@ -102,6 +102,15 @@ summary {
 
   .tabbar .btn {
     padding-inline: 5px;
+  }
+
+  .top .setup > [role='group'] {
+    gap: 2px;
+  }
+
+  #pinBtn {
+    padding-inline: 4px;
+    font-size: 12px;
   }
 }
 
