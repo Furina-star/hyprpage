@@ -301,6 +301,8 @@
   /* Here the page itself scrolls; phones with overlay scrollbars reserve nothing. */
   html {
     scrollbar-gutter: stable;
+    /* Scrolling to a box or a focused control stops above the sticky tab bar. */
+    scroll-padding-bottom: 56px;
   }
 
   .desk {

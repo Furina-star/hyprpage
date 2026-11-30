@@ -1433,7 +1433,7 @@ await sleep(300);
 await ev(`document.querySelector('#dock .dock-app').scrollIntoView({ block: 'center' })`);
 await click('#dock .dock-app');
 await sleep(900);
-check('the full error is on screen after it unfolds', await ev(`const r = document.getElementById('refsError').getBoundingClientRect(); r.height > 0 && r.top >= 0 && r.bottom <= innerHeight`), await ev(`const e = document.getElementById('refsError'); const r = e.getBoundingClientRect(); [e.hidden, r.top, r.height, innerHeight, scrollY, e.textContent].join()`));
+check('the full error is on screen after it unfolds', await ev(`const r = document.getElementById('refsError').getBoundingClientRect(); r.height > 0 && r.top >= 0 && r.bottom <= document.querySelector('.tabbar').getBoundingClientRect().top + 1`), await ev(`const e = document.getElementById('refsError'); const r = e.getBoundingClientRect(); [e.hidden, r.top, r.height, innerHeight, scrollY, e.textContent].join()`));
 
 // The anomaly scan and every collapsible section open and close the same way.
 const eased = (name, h) => {
@@ -1602,6 +1602,13 @@ check('example opens in Analyze', await ev(`!document.getElementById('view-analy
 check('example list, frames and FIFO are set', (await ev(`document.getElementById('refs').value`)) === example.split(' ').join(', ') && (await text('#framesVal')) === '4' && (await text('#tabs .tab.active')).includes('FIFO'), example);
 check('scanner shows the anomaly', (await text('#belady')).includes('4→5 (14→16)'), (await text('#belady')).slice(0, 120));
 check('no made-up app names', !(await ev(`document.body.textContent.includes('undefined')`)));
+// On a phone the loaded scanner unfolds from nothing and must end up clear of the tab bar.
+await view('lab');
+await phone(390, 664);
+await press('[data-action="lab-load"]');
+await sleep(900);
+check('phone: the loaded scanner is on screen', await ev(`const r = document.getElementById('belady').getBoundingClientRect(); r.height > 0 && r.top >= 0 && r.bottom <= document.querySelector('.tabbar').getBoundingClientRect().top + 1`), await ev(`const r = document.getElementById('belady').getBoundingClientRect(); [r.top, r.bottom, document.querySelector('.tabbar').getBoundingClientRect().top].join()`));
+await send('Emulation.clearDeviceMetricsOverride');
 // A worker that cannot start leaves the rest of the app working.
 await fresh();
 await ev(`window.Worker = class { constructor() { throw new Error('blocked'); } }`);

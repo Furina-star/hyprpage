@@ -263,7 +263,7 @@ function onClick(e: MouseEvent): void {
       loadExample(example.refs, example.from);
       // The button's view is gone, so focus moves on with the reader.
       focusContent();
-      $('belady').scrollIntoView({ block: 'nearest' });
+      reveal($('belady'));
       break;
     }
     case 'guide-open':
