@@ -78,9 +78,10 @@
     }
   }
 
+  /* Showing a view or a settings page restarts this, so each switch slides in. */
   .view,
   [role='tabpanel'] {
-    animation: fx-fade 140ms ease-out;
+    animation: fx-rise 180ms ease-out;
   }
 
   .btn,

@@ -1113,7 +1113,15 @@ await key('l');
 check('a new step pops again', (await popping()) === 1, `${await popping()}`);
 await click('[data-action="settings"]');
 check('the dialog eases in', await ev(`getComputedStyle(document.querySelector('#settings')).animationName !== 'none'`));
+// Switching views and settings pages slides the new one in.
+const entrance = (id) => ev(`getComputedStyle(document.getElementById('${id}')).animationName`);
+await click('[data-action="settings-tab"][data-v="sim"]');
+check('a settings page slides in', (await entrance('tab-sim')) === 'fx-rise', await entrance('tab-sim'));
+await click('[data-action="settings-tab"][data-v="look"]');
 await click('[data-action="settings-close"]');
+await view('table');
+check('a view slides in', (await entrance('view-table')) === 'fx-rise', await entrance('view-table'));
+await view('simulate');
 
 // Replay starts from the top, even when the app itself is scrolled.
 await screen(1280, 700);
