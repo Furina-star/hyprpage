@@ -173,9 +173,11 @@ input.bad {
 
 /* Header */
 .top {
+  /* Folding boxes cancel this gap, so narrow layouts change it here. */
+  --top-gap: 8px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--top-gap);
   margin-bottom: 20px;
 }
 

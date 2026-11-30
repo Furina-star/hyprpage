@@ -38,7 +38,7 @@ summary {
 /* Phone header: captions give way to the controls, which pack into as few rows as they can. */
 @media (max-width: 700px) {
   .top {
-    gap: 4px;
+    --top-gap: 4px;
     margin-bottom: 12px;
   }
 
@@ -128,7 +128,7 @@ summary {
   }
 
   .top {
-    gap: 4px;
+    --top-gap: 4px;
     margin-bottom: 8px;
   }
 }

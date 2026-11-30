@@ -1835,6 +1835,28 @@ await open(URL_);
   await fresh();
 }
 
+// Folding in the narrow header moves the content one way only, with no step back at the end.
+await motion('no-preference');
+await phone(390, 780);
+await fresh();
+const bottoms = (act) =>
+  ev(`new Promise((done) => { const out = []; const t0 = performance.now(); const sample = () => { out.push(document.querySelector('.top').getBoundingClientRect().bottom + scrollY); performance.now() - t0 < 400 ? requestAnimationFrame(sample) : done(out); }; sample(); ${act}; })`);
+const oneWay = (name, y) => {
+  const way = Math.sign(y.at(-1) - y[0]);
+  const back = y.slice(1).filter((v, i) => (v - y[i]) * way < -0.5);
+  // In-between frames prove that something really moved, rather than switching at once.
+  check(name, way !== 0 && new Set(y.map(Math.round)).size > 3 && back.length === 0, y.map(Math.round).join());
+};
+oneWay('phone: the editor opens one way', await bottoms(act('edit')));
+oneWay('phone: the editor closes one way', await bottoms(act('edit')));
+oneWay('phone: the guide opens one way', await bottoms(act('guide-open')));
+oneWay('phone: the guide closes one way', await bottoms(act('guide-close')));
+await click('[data-action="edit"]');
+await sleep(250);
+oneWay('phone: the error opens one way', await bottoms(applying('x')));
+oneWay('phone: the error closes one way', await bottoms(applying('1 2 3')));
+await send('Emulation.clearDeviceMetricsOverride');
+
 // Phones: fingers need 40px, iOS zooms into fields under 16px, and nothing may be cut off.
 const touch = async (width, height, on = true) => {
   await phone(width, height);
