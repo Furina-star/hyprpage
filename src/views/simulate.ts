@@ -18,20 +18,23 @@ const QUEUE_HINT: Record<PolicyId, string> = {
 
 let timelineKey = '';
 let shownCursor = -1;
-// The step the cards last showed.
-let cardsKey = '';
+// The step last drawn, so step effects play only when it changes.
+let drawnStep = '';
 
 let dockApps: number[] | null = null;
+// Pages drawn so far; ones added after that pop in.
+let shownPages = 0;
 
 // One drop-down per page. Fields come and go at the end, so the others keep keyboard focus.
 function syncAppFields(): void {
   const fields = $('appsEditor').querySelectorAll('.field');
   for (let i = state.apps.length; i < fields.length; i++) fields[i].remove();
   const options = CATALOG.map((name, i) => `<option value="${i}">${name}</option>`).join('');
+  const fx = fields.length ? ' fx' : '';
   for (let page = fields.length; page < state.apps.length; page++)
     $('pageButtons').insertAdjacentHTML(
       'beforebegin',
-      `<label class="field"><span class="muted">page ${page}</span><select id="app-${page}" data-page="${page}">${options}</select></label>`,
+      `<label class="field${fx}"><span class="muted">page ${page}</span><select id="app-${page}" data-page="${page}">${options}</select></label>`,
     );
   state.apps.forEach((app, page) => ($<HTMLSelectElement>(`app-${page}`).value = String(app)));
   // Marked, not disabled, so a button at its limit keeps keyboard focus.
@@ -50,11 +53,13 @@ function renderDock(): void {
   if (dockApps === state.apps) return;
   dockApps = state.apps;
   syncAppFields();
+  const before = shownPages || state.apps.length;
+  shownPages = state.apps.length;
   $('dock').innerHTML = state.apps.map((_, page) => {
     const app = appOf(page);
     const name = CATALOG[app];
     return (
-      `<button class="btn dock-app" data-action="dock" data-v="${page}" title="Reference page ${page} (${name})">` +
+      `<button class="btn dock-app${page >= before ? ' fx' : ''}" data-action="dock" data-v="${page}" title="Reference page ${page} (${name})">` +
       `<span class="ws">${page}</span><span class="glyph">${appIcon(app)}</span>${name}</button>`
     );
   }).join('');
@@ -98,7 +103,7 @@ function renderTimeline(sim: Simulation): void {
 }
 
 // The sentence saying what happened, or what to press at step 0.
-function renderExplain(sim: Simulation, st: Step | null): void {
+function renderExplain(sim: Simulation, st: Step | null, changed: boolean): void {
   const plain = state.explain === 'plain';
   let html: string;
   if (!st) {
@@ -116,7 +121,7 @@ function renderExplain(sim: Simulation, st: Step | null): void {
   const right = st && state.predict ? state.score.get(st.step) : undefined;
   const feedback = right === undefined ? '' : `<span class="judge ${right ? 'ok' : 'no'}">${right ? 'Right.' : 'Wrong.'}</span> `;
   $('explain').innerHTML = feedback + html;
-  $('say').className = `say ${st ? (st.is_hit ? 'hit' : 'miss') : 'idle'}`;
+  $('say').className = `say ${st ? (st.is_hit ? 'hit' : 'miss') : 'idle'}${changed ? ' fx' : ''}`;
   markOn('explain', state.explain);
 }
 
@@ -181,14 +186,10 @@ function followPick(was: Element | null): void {
 }
 
 // VRAM cards for the current step.
-function renderFrames(sim: Simulation, st: Step | null): void {
+function renderFrames(sim: Simulation, st: Step | null, changed: boolean): void {
   const frames = st ? st.frames : Array(sim.frame_count).fill(null);
   $('queue').textContent = `queue [${st ? st.order_queue.join(' ') : ''}] ${QUEUE_HINT[state.policy]}`;
   const was = document.activeElement;
-  // Hit and load effects play only when the step itself changes, not on every redraw.
-  const key = `${state.version}|${state.policy}|${state.frames}|${state.cursor}`;
-  const changed = key !== cardsKey;
-  cardsKey = key;
   $('frames').innerHTML = (frames as Step['frames'])
     .map((f, i) => {
       if (!f)
@@ -219,7 +220,7 @@ function renderFrames(sim: Simulation, st: Step | null): void {
 }
 
 // Which page moved between swap and VRAM on this step.
-function renderTransfer(st: Step | null): void {
+function renderTransfer(st: Step | null, changed: boolean): void {
   const label = (p: number) => `<b>${esc(pageLabel(p, state.labels))}</b>`;
   let html: string;
   if (!st) html = 'VRAM is empty';
@@ -232,6 +233,8 @@ function renderTransfer(st: Step | null): void {
       `swap ──▶ ${label(st.page_ref)} ──▶ F${st.hit_or_loaded_slot}`;
   $('transfer').innerHTML = html;
   const disk = st ? st.swap_disk : [];
+  // The page evicted on this step is the last one on the swap disk.
+  $('swap').classList.toggle('fx', changed && st !== null && st.evicted_page !== null);
   $('swap').innerHTML =
     'swap disk: ' + (disk.length ? disk.map((p) => `<span class="swapped">${esc(pageLabel(p, state.labels))}</span>`).join('') : 'empty');
 }
@@ -249,14 +252,17 @@ function renderCounts(): void {
 export function renderSimulate(): void {
   const sim = currentSim();
   const st = currentStep();
+  const key = `${state.version}|${state.policy}|${state.frames}|${state.cursor}`;
+  const changed = key !== drawnStep;
+  drawnStep = key;
   renderDock();
   renderTimeline(sim);
   $('stepLbl').textContent = `step ${state.cursor} / ${sim.reference.length}`;
-  renderExplain(sim, st);
+  renderExplain(sim, st, changed);
   renderNextUp(sim, st);
   renderPredict(sim);
-  renderFrames(sim, st);
-  renderTransfer(st);
+  renderFrames(sim, st, changed);
+  renderTransfer(st, changed);
   renderCounts();
   $('playBtn').textContent = state.playing ? '❚❚ Pause' : '▶ Play';
 }

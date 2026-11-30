@@ -10,6 +10,8 @@
 ### Added
 
 - "+ page" and "− page" in "edit apps", from 2 to 16 pages.
+- Short animations for switching the table style, the current step, new text and pages, opened
+  panels, and closing settings. All are off with reduced motion.
 - `npm run bench`: times the engine against a plain JavaScript copy.
 - A note under "edit refs" names the pages that have no app.
 

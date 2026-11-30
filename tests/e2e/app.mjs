@@ -1240,7 +1240,59 @@ await click('[data-action="settings-tab"][data-v="look"]');
 await click('[data-action="settings-close"]');
 await view('table');
 check('a view slides in', (await entrance('view-table')) === 'fx-rise', await entrance('view-table'));
+
+// Names of the CSS animations running on the first match, '' when there are none.
+const moving = (sel) => ev(`(document.querySelector(${JSON.stringify(sel)})?.getAnimations() ?? []).map((a) => a.animationName).filter(Boolean).join()`);
+const expectMove = async (name, sel, anim) => check(name, (await moving(sel)) === anim, `${sel} "${await moving(sel)}"`);
+for (const style of ['exam', 'audit', 'matrix']) {
+  await sleep(250);
+  await click(`[data-action="trace"][data-v="${style}"]`);
+  await expectMove(`the ${style} trace slides in`, '.trace > *', 'fx-rise');
+}
+await sleep(250);
+await key('l');
+await expectMove('stepping the table does not replay it', '.trace > *', '');
 await view('simulate');
+await fresh();
+for (let i = 0; i < 4; i++) await key('l');
+await expectMove('the current timeline step pops', '.chip.now', 'fx-pop');
+await expectMove('the step sentence rises', '#explain > p', 'fx-rise');
+await expectMove('the evicted page pops into swap', '#swap .swapped:last-child', 'fx-pop');
+await key('t');
+await expectMove('a redraw leaves the sentence still', '#explain > p', '');
+await expectMove('a redraw leaves swap still', '#swap .swapped:last-child', '');
+await key('t');
+await click('[data-action="edit-refs"]');
+await expectMove('the reference editor slides in', '#refsEditor', 'fx-rise');
+await apply('0 1 9');
+await expectMove('the note slides in', '#refsNote', 'fx-rise');
+await apply('x');
+await expectMove('the error slides in', '#refsError', 'fx-rise');
+await click('[data-action="edit-apps"]');
+await expectMove('the app editor slides in', '#appsEditor', 'fx-rise');
+await sleep(250);
+await expectMove('dock apps start still', '#dock .dock-app:last-child', '');
+await click('[data-action="add-page"]');
+await expectMove('a new page pops into the dock', '#dock .dock-app:last-child', 'fx-pop');
+await expectMove('and into the editor', '#appsEditor .field:nth-of-type(9)', 'fx-pop');
+await click('.live summary');
+await expectMove('opened details slide in', '#liveAll', 'fx-rise');
+await click('#predictBtn');
+await expectMove('the question slides in', '#predictPrompt', 'fx-rise');
+await expectMove('the guess buttons slide in', '#guessBtns', 'fx-rise');
+await click('#predictBtn');
+await view('analyze');
+await click('[data-action="belady"]');
+await expectMove('the anomaly scan slides in', '#belady', 'fx-rise');
+await view('simulate');
+// Closing the dialog fades it out before it leaves.
+await click('[data-action="settings"]');
+await sleep(250);
+await click('[data-action="settings-close"]');
+const shownNow = () => ev(`getComputedStyle(document.querySelector('#settings')).display`);
+const closing = await shownNow();
+await sleep(400);
+check('the dialog fades out', closing !== 'none' && (await shownNow()) === 'none', `${closing} then ${await shownNow()}`);
 
 // Replay starts from the top, even when the app itself is scrolled.
 await screen(1280, 700);

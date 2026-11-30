@@ -84,6 +84,31 @@
     animation: fx-rise 180ms ease-out;
   }
 
+  /* A rebuilt trace and whatever opens rises into place. */
+  .trace > *,
+  #refsEditor,
+  #appsEditor,
+  #refsNote,
+  #refsError,
+  #predictPrompt,
+  #guessBtns,
+  #belady:not(:empty),
+  details[open] > :not(summary) {
+    animation: fx-rise 160ms ease-out;
+  }
+
+  /* The newest thing pops: the current step, an added page, the page just swapped out. */
+  .chip.now,
+  .dock-app.fx,
+  .apps-editor .field.fx,
+  #swap.fx .swapped:last-child {
+    animation: fx-pop 160ms ease-out;
+  }
+
+  .say.fx #explain > :is(p, pre) {
+    animation: fx-rise 160ms ease-out;
+  }
+
   .btn,
   select,
   .swatch,
@@ -111,6 +136,28 @@
     transition:
       background-color 180ms,
       color 180ms;
+  }
+
+  /* Closing fades too; `display` and `overlay` hold on until the fade ends. */
+  .prefs-dialog {
+    transition:
+      background-color 180ms,
+      color 180ms,
+      opacity 140ms ease-out,
+      display 140ms allow-discrete,
+      overlay 140ms allow-discrete;
+  }
+
+  .prefs-dialog::backdrop {
+    transition:
+      opacity 140ms ease-out,
+      display 140ms allow-discrete,
+      overlay 140ms allow-discrete;
+  }
+
+  .prefs-dialog:not([open]),
+  .prefs-dialog:not([open])::backdrop {
+    opacity: 0;
   }
 
   .wallpaper :is(rect, path, circle) {
