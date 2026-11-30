@@ -299,6 +299,9 @@ export function setTune(tune: Tune): void {
 export function dockRef(page: number): void {
   // The dock jumps to the end of the run, which would give every answer away.
   if (state.predict) return;
+  // As other edits do, this drops a half-made delete and an old save error.
+  state.confirmDelete = null;
+  state.saveError = null;
   if (state.refs.length >= MAX_REFS) {
     state.refsError = `max ${MAX_REFS} references. Use "edit" to shorten the list.`;
     changed();

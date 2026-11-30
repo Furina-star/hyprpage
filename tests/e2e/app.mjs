@@ -1894,6 +1894,26 @@ check('a second press keeps its full feedback', (await copyLabel()) === 'Copied 
 await sleep(800);
 check('the feedback still ends', (await copyLabel()) === 'Copy Markdown Table', await copyLabel());
 
+// Adding a page from the dock drops a half-made delete and an old save error, as other edits do.
+await fresh();
+const named = (name) => ev(`const n = document.getElementById('workName'); n.value = '${name}'; n.dispatchEvent(new Event('input', { bubbles: true }))`);
+const deleteLabel = () => text('[data-action="delete-workload"]');
+await ev(act('edit'));
+await named('keep');
+await ev(act('save-workload'));
+await ev(applying('3 4 5'));
+await ev(act('edit'));
+await named('keep');
+await ev(act('delete-workload'));
+const asked = await deleteLabel();
+await click('#dock .dock-app');
+check('the dock drops a half-made delete', asked === 'confirm delete' && (await deleteLabel()) === 'delete', `${asked} then ${await deleteLabel()}`);
+await named('');
+await ev(act('save-workload'));
+const complained = await ev(`!document.getElementById('refsError').hidden`);
+await click('#dock .dock-app');
+check('the dock drops an old save error', complained && (await ev(`document.getElementById('refsError').hidden`)), `${complained} ${await text('#refsError')}`);
+
 // Phones: fingers need 40px, iOS zooms into fields under 16px, and nothing may be cut off.
 const touch = async (width, height, on = true) => {
   await phone(width, height);
