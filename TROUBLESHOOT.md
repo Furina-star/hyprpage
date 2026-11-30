@@ -23,6 +23,10 @@ Verified 2026-11-30 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | A page shows no app and has no drop-down                | Numbers past the dock have no app by design; add pages with "+ page" in "edit".                     |
 | Solve time is larger on the first solve or reads 0.00 ms | The first run warms up the engine; browsers also round their timer (0.1 ms or coarser).               |
 | Analyze does not change while stepping                  | Expected: it shows final results; it redraws when an input changes.                                   |
+| Lab says it could not start its background worker       | The browser or a content blocker refused the module worker or its wasm: check the console. The other views still work. |
+| Lab ignores your references, apps or policy             | Expected: it generates its own lists. "load into simulator" brings one into the other views.          |
+| Lab results are gone after a reload                     | Expected: they are not saved. Press Run; the fixed seed gives the same numbers.                       |
+| E2E: a Lab table check fails after an engine change     | The checks pin exact averages: run `npm run wasm`, and update them only if the change was meant to alter results. |
 | Fastfetch pane is missing                               | The window is narrower than 1100 px (browser zoom counts too).                                        |
 | Keyboard shortcuts do nothing                           | The settings dialog is open: close it with `Close` or `Esc`.                                          |
 | "Match my system" shows Tux                             | Expected: most Linux browsers report only "Linux". Pick a distro in settings instead.                 |

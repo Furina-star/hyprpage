@@ -38,6 +38,8 @@ The math runs in a pure **Rust → WebAssembly** engine; the UI is plain **TypeS
 - Compare all four policies on the same input, against the theoretical optimum (OPT).
 - Effective access time (demand paging and TLB), thrashing diagnosis, Belady's anomaly scanner.
 - Matrix, exam-style table and audit log, with Markdown copy and CSV export.
+- **Lab:** the policies averaged over 200,000 generated reference strings, and how often Belady's
+  anomaly turns up.
 - Four workload presets, your own reference strings or a random list, 2 to 6 frames.
 - Choose which of sixteen apps stands for each page, add or remove pages, or shuffle the apps.
 - A kitty-style window with a Fastfetch pane, eleven wallpapers and a dark and a light theme.
@@ -68,7 +70,7 @@ npm run build && npm run preview
 
 The top rows are shared by every view: Predict and the `?` guide, then policy, workload, frames
 and "edit". Typed page numbers can go up to 99; pages 0 to 7 have apps until you change that,
-and a note under the top rows names any page without one, which runs as a plain page. The window's bottom bar switches between the three views and opens
+and a note under the top rows names any page without one, which runs as a plain page. The window's bottom bar switches between the four views and opens
 `⚙ settings`. At 1100 px and wider, a Fastfetch pane beside the app shows the policy, frames and
 the steps, hits and faults taken so far.
 
@@ -90,6 +92,20 @@ baseline, access times, thrashing and the Belady scanner.
 
 **Table** shows the whole run as a matrix, an exam table or an audit log. The current step stays
 highlighted, and clicking a column or line jumps to it.
+
+**Lab** shows how the policies do on average, not on one list. Press **Run**: a background worker
+counts faults for FIFO, LRU, LFU, MFU and OPT on 100,000 lists of each type, 32 requests each (pages
+0 to 7), with 2 to 6 frames. It takes about five seconds on a laptop, and **Stop** keeps what was
+counted. The Lab generates its own lists and ignores your references, apps and policy.
+
+- **reused pages:** three pages are current at a time and 80% of requests ask for one of them, like
+  a program working in one area. Here the policies separate.
+- **equally likely:** every request picks any of the eight pages. Here the four policies tie.
+
+"show" switches between a table (the best policy filled, and any within 0.2% of it), bars for the
+frame count set in the top rows, and lines against the frame count. The seed is fixed, so every
+visit gives the same numbers. Below, the Lab reports the share of lists where FIFO gets more faults
+with one more frame, and "load into simulator" opens the clearest one in Analyze.
 
 ### Predict mode
 
@@ -189,7 +205,7 @@ name is read only when you choose Match my system, and is never stored.
 
 | Path                 | Purpose                                                       |
 | -------------------- | ------------------------------------------------------------- |
-| `engine/src/`        | Rust engine: policies, simulation, OPT, Belady scanner, EAT   |
+| `engine/src/`        | Rust engine: policies, simulation, OPT, Belady, EAT, the Lab  |
 | `engine/tests/`      | Engine behaviour tests                                        |
 | `src/core/`          | State, actions, presets, apps, catalogs, preferences, export  |
 | `src/views/`         | DOM rendering: the views, Fastfetch pane, settings and guide  |
