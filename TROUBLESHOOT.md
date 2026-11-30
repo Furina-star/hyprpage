@@ -49,6 +49,10 @@ Verified 2026-11-30 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | The edit panel or the guide closes at once              | Expected with reduced motion. The fold needs `interpolate-size` (Chromium); other browsers only fade. Rules are in `src/styles/motion.css`. |
 | An app shows a plain box icon                           | The app has no icon yet. A new app goes in `src/core/apps.ts` and `src/core/icons.ts`, in the same position. |
 | Chosen apps went back to the defaults                   | `localStorage['hyprpage.apps']` was invalid or cleared: it needs 2 to 16 distinct catalog numbers (0 to 15). |
+| Saved workloads are gone                                | Blocked storage keeps them for the visit only. Otherwise `localStorage['hyprpage.workloads']` was cleared; hand-edited entries with bad values are skipped. |
+| The menu shows "Custom" after a change                  | The screen no longer matches the chosen workload: references or frames, or apps for a saved one. Press "save" to update it. |
+| Removed pages come back                                 | Loading a workload gives every page it uses (up to 15) an app. The stored app choice is unchanged.    |
+| **delete** looks off                                    | The name field does not hold a saved name.                                                            |
 | Apply did not restart the run                           | The list was unchanged, so only the panel closed: press Reset.                                        |
 | The edit panel stays open after Apply                   | The list has an error, shown under the panel: fix it, or press "edit" to close.                       |
 | Settings are not remembered                             | The browser blocks storage (private window or blocked site data).                                     |

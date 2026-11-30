@@ -39,7 +39,7 @@ committed.
    `solve()`, which runs the engine again.
 3. The action calls the registered renderer, `render()` in `src/views/app.ts`.
 4. `render()` draws the shared rows, then only the view on screen. `views/editor.ts` draws the
-   "edit" panel (references and apps) on every view.
+   "edit" panel (name, references and apps) on every view.
 
 `src/core/` never touches the DOM. Its rules for Predict (`predict.ts`), apps (`apps.ts`),
 preferences (`prefs.ts`), storage (`storage.ts`), system detection (`system.ts`) and Fastfetch rows
@@ -47,6 +47,11 @@ preferences (`prefs.ts`), storage (`storage.ts`), system detection (`system.ts`)
 
 The engine only knows page numbers. `apps.ts` holds the 16-app catalog and the list of apps in use,
 one per page (2 to 16); views ask it for a name or an icon. `icons.ts` follows the catalog's order.
+
+`workloads.ts` checks and edits the saved list, stored under `hyprpage.workloads`, outside the keys
+that "reset preferences" removes. `state.preset` is the chosen entry; the menu value comes from
+`shownEntry()`, which compares the screen with it, so nothing has to mark a workload as changed.
+`actions.ts` keeps your own app choice apart from the apps a saved workload puts on screen.
 
 `colours.ts` lists the palettes and the roles that can be fine-tuned. Each palette defines eight
 accents, `--a-blue` to `--a-teal`, for both themes (`tokens.css` for Tokyo Night, `palettes.css` for

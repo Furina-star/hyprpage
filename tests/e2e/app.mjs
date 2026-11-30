@@ -1648,6 +1648,8 @@ await open(URL_);
   await typeName('this visit only');
   await act('save-workload');
   check('blocked storage still lists the save', (await myOptions()).endsWith('this visit only') && (await menu()) === 'saved:this visit only', await myOptions());
+  const about = await ev(`document.getElementById('tab-app').textContent.replace(/\\s+/g, ' ')`);
+  check('About explains saved workloads', about.includes('saved workloads stay on this device') && about.includes('Resetting preferences keeps saved workloads'), about.slice(-400));
   // A reload drops the throwing setItem before anything else writes.
   await reload();
   await fresh();

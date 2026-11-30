@@ -41,6 +41,7 @@ The math runs in a pure **Rust → WebAssembly** engine; the UI is plain **TypeS
 - **Lab:** the policies averaged over 200,000 generated reference strings, and how often Belady's
   anomaly turns up.
 - Four workload presets, your own reference strings or a random list, 2 to 6 frames.
+- Save your own workloads by name, with their frames and apps.
 - Choose which of sixteen apps stands for each page, add or remove pages, or shuffle the apps.
 - A kitty-style window with a Fastfetch pane, eleven wallpapers and a dark and a light theme.
 - Eleven colour palettes, with the primary, secondary, hit and miss colours adjustable.
@@ -69,8 +70,9 @@ npm run build && npm run preview
 ## Usage
 
 The top rows are shared by every view: Predict and the `?` guide, then policy, workload, frames
-and "edit". Typed page numbers can go up to 99; pages 0 to 7 have apps until you change that,
-and a note under the top rows names any page without one, which runs as a plain page. The window's bottom bar switches between the four views and opens
+and "edit". Typed page numbers can go up to 99. Pages up to 15 that a workload uses get an app;
+a note under the top rows names the new ones and any page without one, which runs as a plain page.
+The window's bottom bar switches between the four views and opens
 `⚙ settings`. At 1100 px and wider, a Fastfetch pane beside the app shows the policy, frames and
 the steps, hits and faults taken so far.
 
@@ -86,6 +88,13 @@ Each page on the dock stands for an app. "edit" opens one panel for the referenc
 - Each page has a drop-down with sixteen apps; choosing an app another page uses swaps the two.
 - "+ page" and "− page" add or drop the last page, from 2 to 16 pages.
 - "shuffle apps" deals new apps to the same pages, and "reset apps" restores the first eight.
+- A name and **save** (or Enter in the name field) keep the references, frames and apps as a
+  workload in the menu, under "my workloads". The same name overwrites; there is room for 20.
+- **delete** removes the named workload on a second press. What is on screen stays.
+
+The menu shows "Custom" once the screen no longer matches the chosen workload; the name field keeps
+the name, so **save** updates it. App changes made on a saved workload stay with it and do not
+replace your own app choice, which presets use.
 
 **Analyze** holds the final results, after all requests: totals, the policy scoreboard with the OPT
 baseline, access times, thrashing and the Belady scanner.
@@ -119,7 +128,8 @@ when the policy, frames or references change. Analyze and Table stay open.
 Open `⚙ settings` in the bottom bar; close it with its button or `Esc`. Opening it pauses playback.
 A side menu (a row on narrow screens) holds Appearance, Simulation, System, About the app and About
 Me. Every choice applies at once and is remembered in `localStorage`. The app chosen for each page
-is remembered there too.
+is remembered there too. Saved workloads
+are kept there as well, and resetting preferences keeps them.
 
 | Page       | Setting           | Choices                                                                      |
 | ---------- | ----------------- | ---------------------------------------------------------------------------- |
@@ -198,8 +208,8 @@ or the Default policy setting, kept in `localStorage`), then `DEFAULT_POLICY` in
 ## Privacy
 
 Everything runs in your browser and nothing is sent anywhere: the font and images ship with the
-app, and the page makes no request to another host. Preferences stay on this device. The system
-name is read only when you choose Match my system, and is never stored.
+app, and the page makes no request to another host. Preferences and saved workloads stay on this
+device. The system name is read only when you choose Match my system, and is never stored.
 
 ## Project structure
 

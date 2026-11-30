@@ -20,12 +20,17 @@
 - The edit panel and the guide open and close with motion, and new choices in the Lab rise into
   place. All are off with reduced motion.
 - About the app explains the Lab and how its lists are generated.
+- Saved workloads: name the references, frames and apps in the edit panel, keep up to 20, and pick
+  them from the workload menu. Resetting preferences keeps them.
+- Pages up to 15 that a workload uses get an app, and a note names the new ones.
 
 ### Changed
 
 - One "edit" panel holds the references, the apps and "random list", and works in every view. It
   replaces "edit refs" and "edit apps".
 - Apply and Enter close the panel. Applying an unchanged list keeps the current step.
+- The workload menu shows "Custom" once the screen no longer matches the chosen workload, also
+  after changing the frame count.
 - The opening types the title at half the speed.
 - Switching views and settings pages slides the new one in.
 - A page above 7 is called `page 8` instead of the made-up `app-8`.
