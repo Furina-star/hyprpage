@@ -46,6 +46,7 @@ Verified 2026-11-30 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | Rows show through a sticky table header                 | Dimmed rows (`.future`) paint over it: the header needs `z-index` in `src/styles/table.css`.          |
 | Content shifts sideways when a list gets long           | A scrolling box needs `scrollbar-gutter: stable`; a sideways one needs `overflow-x: scroll`.          |
 | An animation replays on every redraw, or never plays    | Step effects need the `fx` class set only on a new step (`src/views/simulate.ts`); the rest live in `src/styles/motion.css`, off under reduced motion. |
+| The edit panel or the guide closes at once              | Expected with reduced motion. The fold needs `interpolate-size` (Chromium); other browsers only fade. Rules are in `src/styles/motion.css`. |
 | An app shows a plain box icon                           | The app has no icon yet. A new app goes in `src/core/apps.ts` and `src/core/icons.ts`, in the same position. |
 | Chosen apps went back to the defaults                   | `localStorage['hyprpage.apps']` was invalid or cleared: it needs 2 to 16 distinct catalog numbers (0 to 15). |
 | Apply did not restart the run                           | The list was unchanged, so only the panel closed: press Reset.                                        |

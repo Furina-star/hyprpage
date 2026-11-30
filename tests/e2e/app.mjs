@@ -1343,6 +1343,33 @@ const closing = await shownNow();
 await sleep(400);
 check('the dialog fades out', closing !== 'none' && (await shownNow()) === 'none', `${closing} then ${await shownNow()}`);
 
+// Panels also leave with motion: they stay drawn while they fade and fold away.
+const effects = (sel) => ev(`(document.querySelector(${JSON.stringify(sel)})?.getAnimations() ?? []).map((a) => a.transitionProperty ?? a.animationName).sort().join()`);
+const display = (sel) => ev(`getComputedStyle(document.querySelector(${JSON.stringify(sel)})).display`);
+// A fresh page has the editor closed; the key ends the opening animation.
+await fresh();
+await key('t');
+await key('t');
+await sleep(250);
+for (const [name, sel, open, close] of [
+  ['edit panel', '#editor', '[data-action="edit"]', '[data-action="edit"]'],
+  ['guide', '#guide', '[data-action="guide-open"]', '[data-action="guide-close"]'],
+]) {
+  await click(open);
+  await sleep(250);
+  await click(close);
+  const leaving = await effects(sel);
+  const during = await display(sel);
+  await sleep(400);
+  check(`the ${name} closes with motion`, during !== 'none' && ['display', 'height', 'opacity'].every((e) => leaving.includes(e)) && (await display(sel)) === 'none', `${during} "${leaving}" ${await display(sel)}`);
+  await click(open);
+  const entering = await effects(sel);
+  check(`the ${name} opens with motion`, entering.includes('height'), entering);
+  await sleep(250);
+  await click(close);
+  await sleep(250);
+}
+
 // Replay starts from the top, even when the app itself is scrolled.
 await screen(1280, 700);
 await fresh();

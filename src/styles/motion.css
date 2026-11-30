@@ -64,17 +64,50 @@
     animation: fx-fade 160ms ease-out;
   }
 
-  /* A transition, so the opening's own animation on the guide does not start it a second time. */
+  /* The edit panel and the guide fold away; `display` holds on until they have left. */
+  .editor,
   .guide {
+    interpolate-size: allow-keywords;
+    overflow: clip;
     transition:
-      opacity 160ms ease-out,
-      translate 160ms ease-out;
+      opacity 140ms ease-out,
+      translate 140ms ease-out,
+      height 140ms ease-out,
+      padding 140ms ease-out,
+      margin 140ms ease-out,
+      display 140ms allow-discrete;
   }
 
+  .editor[hidden],
+  .guide[hidden] {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+
+  /* A transition, so the opening's own animation on the guide does not start it a second time. */
   @starting-style {
     .guide {
       opacity: 0;
       translate: 0 8px;
+    }
+  }
+
+  /* Folding needs `height: auto` to be animatable; elsewhere they only fade. The margin eats the header gap. */
+  @supports (interpolate-size: allow-keywords) {
+    .editor[hidden],
+    .guide[hidden] {
+      height: 0;
+      padding-block: 0;
+      margin-top: -8px;
+    }
+
+    @starting-style {
+      .editor,
+      .guide {
+        height: 0;
+        padding-block: 0;
+        margin-top: -8px;
+      }
     }
   }
 
