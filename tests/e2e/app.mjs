@@ -1942,6 +1942,22 @@ for (const [w, h] of [[320, 700], [390, 780], [844, 390]]) {
   await shot(`touch-${w}-settings`);
   await click('[data-action="settings-close"]');
 }
+// Smaller phones on their side use the narrow layout; settings must stay usable there.
+for (const [w, h] of [[667, 375], [568, 320]]) {
+  await touch(w, h);
+  await fresh();
+  await click('[data-action="settings"]');
+  const lost = [];
+  for (const tab of ['look', 'sim', 'system', 'app', 'me']) {
+    await click(`[data-action="settings-tab"][data-v="${tab}"]`);
+    const ok = await ev(`const all = [...document.querySelectorAll('#settings [role="tabpanel"] :is(button, select, input, summary, a)')].filter((e) => e.checkVisibility()); const last = all.at(-1); let ok = true;
+      if (last) { last.scrollIntoView({ block: 'nearest' }); const r = last.getBoundingClientRect(); ok = r.top >= 0 && r.bottom <= innerHeight; }
+      const c = document.querySelector('[data-action="settings-close"]').getBoundingClientRect(); ok && c.top >= 0 && c.bottom <= innerHeight`);
+    if (!ok) lost.push(tab);
+  }
+  check(`${w}x${h}: settings controls stay reachable`, lost.length === 0, lost.join());
+  await click('[data-action="settings-close"]');
+}
 await touch(390, 780);
 await fresh();
 const viewTop = await ev(`Math.round(document.querySelector('.view:not([hidden])').getBoundingClientRect().top)`);
