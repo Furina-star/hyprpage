@@ -9,6 +9,11 @@ export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.g
 export const esc = (s: string) =>
   s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
+// Write text only when it differs, so an unchanged redraw is free and a live region stays quiet.
+export function setText(el: HTMLElement, text: string): void {
+  if (el.textContent !== text) el.textContent = text;
+}
+
 // Block bar like ████░░░░ for a 0..1 fraction.
 export function bar(frac: number, width = 16): string {
   const n = Math.max(0, Math.min(width, Math.round(frac * width)));

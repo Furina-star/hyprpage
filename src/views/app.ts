@@ -5,7 +5,7 @@ import { POLICIES, PRESETS, upper } from '../core/presets';
 import { state } from '../core/state';
 import { shownEntry, type Workload } from '../core/workloads';
 import { renderAnalyze } from './analyze';
-import { $, keepFocus, markOn, pressed } from './dom';
+import { $, keepFocus, markOn, pressed, setText } from './dom';
 import { renderEditor } from './editor';
 import { renderLab } from './lab';
 import { renderPane } from './pane';
@@ -66,7 +66,7 @@ function renderSetup(): void {
   const shown = shownEntry(state.preset, state, state.saved);
   preset.value = shown;
   preset.title = PRESETS.find((p) => p.id === shown)?.note ?? '';
-  $('framesVal').textContent = String(state.frames);
+  setText($('framesVal'), String(state.frames));
 }
 
 // The palette picks the colour set; each role then points at one of its accents.
@@ -100,5 +100,5 @@ export function render(): void {
   syncSettings();
   for (const id of Object.keys(VIEWS)) $(`view-${id}`).hidden = id !== state.view;
   VIEWS[state.view]();
-  $('solveTime').textContent = `engine: rust-wasm · solve ${state.solveMs.toFixed(2)} ms`;
+  setText($('solveTime'), `engine: rust-wasm · solve ${state.solveMs.toFixed(2)} ms`);
 }

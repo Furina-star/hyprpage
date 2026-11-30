@@ -7,7 +7,7 @@ import { POLICIES, pageLabel, spokenName, upper } from '../core/presets';
 import { currentSim, currentStep, state } from '../core/state';
 import { pct } from '../core/export';
 import type { PolicyId, Simulation, Step } from '../core/types';
-import { $, esc, keepVisible, markOn, plainWithApps } from './dom';
+import { $, esc, keepVisible, markOn, plainWithApps, setText } from './dom';
 
 const QUEUE_HINT: Record<PolicyId, string> = {
   fifo: 'oldest → newest',
@@ -20,6 +20,7 @@ let timelineKey = '';
 let shownCursor = -1;
 // The step last drawn, so step effects play only when it changes.
 let drawnStep = '';
+let shownExplain = '';
 
 let dockApps: number[] | null = null;
 // Pages drawn so far; ones added after that pop in.
@@ -96,7 +97,8 @@ function renderExplain(sim: Simulation, st: Step | null, changed: boolean): void
   }
   const right = st && state.predict ? state.score.get(st.step) : undefined;
   const feedback = right === undefined ? '' : `<span class="judge ${right ? 'ok' : 'no'}">${right ? 'Right.' : 'Wrong.'}</span> `;
-  $('explain').innerHTML = feedback + html;
+  // The same sentence written again would be announced again.
+  if (feedback + html !== shownExplain) $('explain').innerHTML = shownExplain = feedback + html;
   $('say').className = `say ${st ? (st.is_hit ? 'hit' : 'miss') : 'idle'}${changed ? ' fx' : ''}`;
   markOn('explain', state.explain);
 }
@@ -127,19 +129,20 @@ function renderPredict(sim: Simulation): void {
   const prompt = $('predictPrompt');
   prompt.hidden = !asking && !done;
   if (done) {
-    prompt.textContent = `Run complete. Score ${scoreText(state.score)}. Press Reset to try again.`;
+    setText(prompt, `Run complete. Score ${scoreText(state.score)}. Press Reset to try again.`);
   } else if (asking) {
     const name = spokenName(page, state.labels);
-    prompt.textContent = state.pendingMiss
-      ? `Which frame will be evicted for ${name}? Pick its card.`
-      : `Request ${state.cursor + 1}: ${name}. Hit or miss?`;
+    setText(
+      prompt,
+      state.pendingMiss ? `Which frame will be evicted for ${name}? Pick its card.` : `Request ${state.cursor + 1}: ${name}. Hit or miss?`,
+    );
   }
   // The guess buttons vanish at the end; keyboard focus moves to what comes next.
   if (done && $('guessBtns').contains(document.activeElement)) focusReset();
 
   const score = $('predictScore');
   score.hidden = !on;
-  score.textContent = `score ${scoreText(state.score)}`;
+  setText(score, `score ${scoreText(state.score)}`);
 }
 
 // Reset is the only way on after a finished quiz.
@@ -220,7 +223,7 @@ function renderCounts(): void {
   const k = state.cursor;
   const hits = state.hitPrefix![state.policy][k];
   $('sofar').textContent = `so far: ${hits} hits · ${k - hits} misses`;
-  $('sofarRatio').textContent = k ? `miss ratio ${pct((k - hits) / k)}` : '';
+  setText($('sofarRatio'), k ? `miss ratio ${pct((k - hits) / k)}` : '');
   $('liveAll').textContent = POLICIES.map((p) => `${upper(p)} ${k - state.hitPrefix![p][k]}M`).join(' · ');
 }
 
@@ -240,5 +243,5 @@ export function renderSimulate(): void {
   renderFrames(sim, st, changed);
   renderTransfer(st, changed);
   renderCounts();
-  $('playBtn').textContent = state.playing ? '❚❚ Pause' : '▶ Play';
+  setText($('playBtn'), state.playing ? '❚❚ Pause' : '▶ Play');
 }

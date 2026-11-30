@@ -1809,6 +1809,23 @@ await open(URL_);
   const compared = await text('#kEatSub');
   check('no slowdown factor against a zero access time', /^p=\d\.\d{3}$/.test(compared), compared);
   await fresh();
+
+  // A redraw that changes no words must not rewrite them, or a screen reader repeats them.
+  const rewritten = () =>
+    ev(`(async () => {
+      const seen = new Set();
+      const watch = new MutationObserver((list) => list.forEach((m) => seen.add(m.target.id)));
+      for (const id of ['explain', 'predictPrompt', 'predictScore', 'framesVal', 'playBtn', 'solveTime', 'sofarRatio'])
+        watch.observe(document.getElementById(id), {childList: true});
+      for (let i = 0; i < 2; i++) document.body.dispatchEvent(new KeyboardEvent('keydown', {key: 't', bubbles: true}));
+      await new Promise((r) => setTimeout(r, 50));
+      watch.disconnect();
+      return [...seen].join(' ');
+    })()`);
+  check('an unchanged redraw rewrites no text', (await rewritten()) === '', await rewritten());
+  await ev(`document.getElementById('predictBtn').click()`);
+  check('an unchanged quiz redraw rewrites no text', (await rewritten()) === '', await rewritten());
+  await fresh();
 }
 
 // Phones: fingers need 40px, iOS zooms into fields under 16px, and nothing may be cut off.

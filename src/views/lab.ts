@@ -3,7 +3,7 @@
 import { LAB_FRAMES, LAB_NAMES, averages, bestCells, lab, progress, startLab, stopLab } from '../core/lab';
 import type { LabTotals, LabWorker, ListKind } from '../core/lab';
 import { state } from '../core/state';
-import { $, keepFocus, markOn } from './dom';
+import { $, keepFocus, markOn, setText } from './dom';
 
 const ABOUT: Record<ListKind, string> = {
   reused: 'Reused pages: three pages are current at a time and 80% of requests ask for one of them, like a program working in one area.',
@@ -136,8 +136,8 @@ function enter(found: boolean): void {
 export function renderLab(): void {
   markOn('lab-kind', lab.kind);
   markOn('lab-show', lab.show);
-  $('labRun').textContent = lab.status === 'running' ? 'Stop' : 'Run';
-  $('labNote').textContent = ABOUT[lab.kind];
+  setText($('labRun'), lab.status === 'running' ? 'Stop' : 'Run');
+  setText($('labNote'), ABOUT[lab.kind]);
   const t = lab.totals[lab.kind];
   const { lists, target } = progress();
   $('labProgress').hidden = lab.status === 'idle';
