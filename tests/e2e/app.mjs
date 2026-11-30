@@ -1857,6 +1857,16 @@ oneWay('phone: the error opens one way', await bottoms(applying('x')));
 oneWay('phone: the error closes one way', await bottoms(applying('1 2 3')));
 await send('Emulation.clearDeviceMetricsOverride');
 
+// A box is shown before its text is written, so a screen reader hears it.
+const writes = (id, act) =>
+  ev(`new Promise((done) => { const log = []; const o = new MutationObserver((l) => l.forEach((m) => log.push(m.type === 'attributes' ? 'shown' : 'text'))); o.observe(document.getElementById('${id}'), {attributes: true, attributeFilter: ['hidden'], childList: true}); ${act}; setTimeout(() => { o.disconnect(); done(log.join()); }, 50); })`);
+await fresh();
+const errorWrites = await writes('refsError', applying('x'));
+check('the error is shown before its text is written', errorWrites === 'shown,text', errorWrites);
+await fresh();
+const noteWrites = await writes('refsNote', applying('0 1 9'));
+check('the note is shown before its text is written', noteWrites === 'shown,text', noteWrites);
+
 // The same sentence on a new step is still written again, to be announced and to rise.
 await fresh();
 await ev(applying('1 1 1 1'));

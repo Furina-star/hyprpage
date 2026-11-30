@@ -48,6 +48,15 @@ function syncName(): void {
   if (button.textContent !== label) button.textContent = label;
 }
 
+// Shows a message box, then writes its text, so a screen reader hears it.
+function tell(box: HTMLElement, text: string): void {
+  const returning = box.hidden;
+  // A leaving box keeps its text, so it folds from its full height.
+  box.hidden = !text;
+  // Written only on change, so the alert is not repeated; a returning one is announced again.
+  if (text && (returning || box.textContent !== text)) box.textContent = text;
+}
+
 // The panel, its button and the messages under it; drawn on every view.
 export function renderEditor(): void {
   $('editor').hidden = !state.editing;
@@ -68,16 +77,11 @@ export function renderEditor(): void {
     input.value = state.refs.join(', ');
   }
   const error = $('refsError');
-  // Written only on change, so a screen reader does not repeat the alert.
   const message = state.refsError ? `refs: ${state.refsError}` : (state.saveError ?? '');
-  // A leaving box keeps its text, so it folds from its full height; a returning one is announced again.
-  if (message && (error.hidden || error.textContent !== message)) error.textContent = message;
-  error.hidden = !message;
+  tell(error, message);
   input.classList.toggle('bad', !!state.refsError);
 
   // Names new apps and pages without one, also after the panel has closed.
   const note = state.labels === 'apps' ? [addedNote(state.added), appNote(state.refs)].filter(Boolean).join(' ') : '';
-  const noteBox = $('refsNote');
-  if (note && (noteBox.hidden || noteBox.textContent !== note)) noteBox.textContent = note;
-  noteBox.hidden = !note;
+  tell($('refsNote'), note);
 }
