@@ -84,8 +84,10 @@
   font-weight: 400;
 }
 
-.score .srow:hover {
-  background: var(--bg-hl);
+@media (hover: hover) {
+  .score .srow:hover {
+    background: var(--bg-hl);
+  }
 }
 
 .score .srow.active {

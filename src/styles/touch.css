@@ -1,0 +1,134 @@
+/* Touch screens and narrow windows; loaded last so desktop rules stay as they are. */
+
+/* A tap acts at once instead of waiting to see whether it is a double-tap zoom. */
+button,
+input,
+select,
+summary {
+  touch-action: manipulation;
+}
+
+/* Fingers need 40px, and iOS zooms the page into any field with text under 16px. */
+@media (pointer: coarse) {
+  button,
+  input,
+  select,
+  summary,
+  .btn,
+  .tabbar .btn,
+  .seg.mini .btn,
+  .playback .btn {
+    min-height: 40px;
+  }
+
+  .btn.sq {
+    width: 40px;
+  }
+
+  input,
+  select {
+    font-size: 16px;
+  }
+
+  summary {
+    padding-block: 9px;
+  }
+}
+
+/* Phone header: captions give way to the controls, which pack into as few rows as they can. */
+@media (max-width: 700px) {
+  .top {
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+
+  .top > .row + .row {
+    gap: 4px 6px;
+  }
+
+  /* Both groups dissolve so their controls can share rows. */
+  .top .policy,
+  .top .setup {
+    display: contents;
+  }
+
+  /* Still read out, only not drawn. */
+  .top .policy > .muted,
+  .top .setup label > .muted {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  #tabs {
+    flex: 1 0 100%;
+  }
+
+  #tabs .btn {
+    flex: 1;
+  }
+
+  .top .setup label {
+    flex: 1 1 60%;
+  }
+
+  #preset {
+    flex: 1;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Edit sits beside the workload; the frame count and the pin share the row below. */
+  .top .setup > [role='group'] {
+    order: 1;
+  }
+
+  #pinBtn {
+    order: 2;
+    margin-left: auto;
+    padding-inline: 8px;
+  }
+}
+
+/* The narrowest phones: tighter tabs keep the bar on one row. */
+@media (max-width: 360px) {
+  .tabbar {
+    gap: 4px 4px;
+    padding-inline: 4px;
+  }
+
+  .tabbar .btn {
+    padding-inline: 5px;
+  }
+}
+
+/* A phone on its side: every line of height counts, so the window takes the whole screen. */
+@media (pointer: coarse) and (min-width: 701px) and (max-height: 500px) {
+  .desk {
+    gap: 0;
+    padding: 0;
+  }
+
+  .win {
+    width: 100%;
+    height: 100dvh;
+    box-shadow: none;
+  }
+
+  /* The settings dialog still links the repository. */
+  .repo {
+    display: none;
+  }
+
+  .app {
+    padding-block: 8px;
+  }
+
+  .top {
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+}

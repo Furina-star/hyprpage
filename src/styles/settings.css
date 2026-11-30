@@ -52,8 +52,14 @@
   text-align: left;
 }
 
-.dlg-menu .btn:not(.on):not(:hover) {
+.dlg-menu .btn:not(.on) {
   background: transparent;
+}
+
+@media (hover: hover) {
+  .dlg-menu .btn:not(.on):hover {
+    background: var(--bg-hl);
+  }
 }
 
 @media (max-width: 600px) {
@@ -142,8 +148,10 @@
   cursor: pointer;
 }
 
-.wp-choice:hover {
-  opacity: 0.8;
+@media (hover: hover) {
+  .wp-choice:hover {
+    opacity: 0.8;
+  }
 }
 
 .wp-choice.on::after {

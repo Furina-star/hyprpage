@@ -233,8 +233,14 @@
   padding: 1px 7px;
 }
 
-.tabbar .btn:not(.on):not(:hover) {
+.tabbar .btn:not(.on) {
   background: transparent;
+}
+
+@media (hover: hover) {
+  .tabbar .btn:not(.on):hover {
+    background: var(--bg-hl);
+  }
 }
 
 .tabbar .keys {
@@ -273,8 +279,10 @@
   text-decoration: none;
 }
 
-.repo:hover {
-  color: var(--blue);
+@media (hover: hover) {
+  .repo:hover {
+    color: var(--blue);
+  }
 }
 
 @media (min-width: 1800px) {

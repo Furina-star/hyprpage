@@ -26,8 +26,10 @@
   cursor: pointer;
 }
 
-.chip:hover {
-  background: var(--bg-hl);
+@media (hover: hover) {
+  .chip:hover {
+    background: var(--bg-hl);
+  }
 }
 
 .chip.hit {
@@ -263,9 +265,11 @@
   background: var(--bg-hl);
 }
 
-.btn.pick:hover {
-  background: var(--blue);
-  color: var(--on-accent);
+@media (hover: hover) {
+  .btn.pick:hover {
+    background: var(--blue);
+    color: var(--on-accent);
+  }
 }
 
 .dock,

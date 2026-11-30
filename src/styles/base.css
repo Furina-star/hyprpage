@@ -109,9 +109,12 @@ summary {
   white-space: nowrap;
 }
 
-.btn:hover,
-select:hover {
-  background: var(--bg-hl);
+/* Hover fills need a pointer that hovers, or a tapped control would stay lit. */
+@media (hover: hover) {
+  .btn:hover,
+  select:hover {
+    background: var(--bg-hl);
+  }
 }
 
 .btn.on,

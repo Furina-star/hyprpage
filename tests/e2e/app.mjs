@@ -834,7 +834,7 @@ await press('[data-action="guide-again"]');
 check('keyboard "Show again" focuses the guide', (await focusedId()) === 'guideNext', await focusedId());
 
 // The setup controls sit at the right of their line, or at the left once they wrap.
-for (const width of [700, 1100, 1200, 1280]) {
+for (const width of [701, 1100, 1200, 1280]) {
   await screen(width, 800);
   await fresh();
   const [same, right, left] = await ev(`const setup = document.querySelector('.setup'); const s = setup.getBoundingClientRect(); const row = setup.parentElement.getBoundingClientRect(); [s.top < document.getElementById('tabs').getBoundingClientRect().bottom, Math.round(row.right - s.right), Math.round(s.left - row.left)]`);
@@ -1784,6 +1784,80 @@ await open(URL_);
   check('saving here keeps the other tab\'s entry', (await savedCount()) === 2, `${await savedCount()}`);
   await fresh();
 }
+
+// Phones: fingers need 40px, iOS zooms into fields under 16px, and nothing may be cut off.
+const touch = async (width, height, on = true) => {
+  await phone(width, height);
+  await send('Emulation.setTouchEmulationEnabled', { enabled: on, maxTouchPoints: on ? 5 : 1 });
+};
+const misfits = (root) =>
+  ev(`const W = document.documentElement.clientWidth, bad = [];
+    const name = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.dataset.action ? '[' + e.dataset.action + ']' : e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : '');
+    const scrolls = (e) => { for (let p = e.parentElement; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowX) && p.scrollWidth > p.clientWidth) return true; return false; };
+    for (const e of document.querySelectorAll(${JSON.stringify(root)})) {
+      for (const c of [e, ...e.querySelectorAll('*')]) {
+        const r = c.getBoundingClientRect();
+        if (!r.width || !r.height || !c.checkVisibility()) continue;
+        if (c.matches('button, select, input, summary')) {
+          if (r.height < 39.5 || (c.classList.contains('sq') && r.width < 39.5)) bad.push(name(c) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+          if (c.matches('input, select') && parseFloat(getComputedStyle(c).fontSize) < 16) bad.push(name(c) + ' font ' + getComputedStyle(c).fontSize);
+        }
+        if (!c.closest('svg') && (r.right > W + 1 || r.left < -1) && !scrolls(c)) bad.push(name(c) + ' cut ' + Math.round(r.left) + '..' + Math.round(r.right));
+      }
+    }
+    [...new Set(bad)]`);
+await motion('reduce');
+for (const [w, h] of [[320, 700], [390, 780], [844, 390]]) {
+  await touch(w, h);
+  await fresh();
+  const at = `${w}x${h}`;
+  check(`${at}: the pointer is coarse`, await ev(`matchMedia('(pointer: coarse)').matches`));
+  const bar = await ev(`Math.round(document.querySelector('.tabbar').getBoundingClientRect().height)`);
+  check(`${at}: the tab bar is one row`, bar <= 56, `${bar}`);
+  // Sideways there is no height to spend on wallpaper around the window.
+  if (w > h) {
+    const room = await ev(`document.querySelector('.app').clientHeight`);
+    check(`${at}: the window takes the whole screen`, room >= 330, `${room}`);
+  }
+  for (const v of ['simulate', 'analyze', 'table', 'lab']) {
+    await view(v);
+    const bad = await misfits('.top, .view:not([hidden]), .tabbar');
+    check(`${at}: ${v} fits fingers and the screen`, bad.length === 0 && (await noOverflow()), `${bad.length} ${bad.slice(0, 8).join('; ')}`);
+    await shot(`touch-${w}-${v}`);
+    // The last control can be scrolled clear of the tab bar.
+    const clear = await ev(`const v = document.querySelector('.view:not([hidden])'); const all = [...v.querySelectorAll('button, select, input, summary')].filter((e) => e.checkVisibility()); const last = all.at(-1);
+      if (!last) true; else { last.scrollIntoView({ block: 'center' }); const r = last.getBoundingClientRect(); r.top >= 0 && r.bottom <= document.querySelector('.tabbar').getBoundingClientRect().top + 1 }`);
+    check(`${at}: the last ${v} control clears the tab bar`, clear);
+    await ev(`window.scrollTo(0, 0); document.querySelector('.app').scrollTop = 0`);
+  }
+  await view('simulate');
+  await click('[data-action="edit"]');
+  const inEditor = await misfits('#editor');
+  check(`${at}: the editor fits`, inEditor.length === 0 && (await noOverflow()), inEditor.slice(0, 8).join('; '));
+  await shot(`touch-${w}-editor`);
+  await click('[data-action="edit"]');
+  await click('[data-action="settings"]');
+  for (const tab of ['look', 'sim', 'system', 'app', 'me']) {
+    await click(`[data-action="settings-tab"][data-v="${tab}"]`);
+    const bad = await misfits('#settings');
+    check(`${at}: settings ${tab} fits`, bad.length === 0 && (await noOverflow()), bad.slice(0, 8).join('; '));
+  }
+  check(`${at}: the settings close button is on screen`, await ev(`const r = document.querySelector('[data-action="settings-close"]').getBoundingClientRect(); r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth`));
+  await shot(`touch-${w}-settings`);
+  await click('[data-action="settings-close"]');
+}
+await touch(390, 780);
+await fresh();
+const viewTop = await ev(`Math.round(document.querySelector('.view:not([hidden])').getBoundingClientRect().top)`);
+check('a phone shows content within 200px', viewTop <= 200, `${viewTop}`);
+check('taps are not delayed by double-tap zoom', await ev(`getComputedStyle(document.querySelector('.btn')).touchAction === 'manipulation'`));
+// A tapped button must not stay highlighted, so hover fills only apply where there is a hover.
+const loose = await ev(`const bad = []; const walk = (rules, hover) => { for (const r of rules) { if (r.selectorText?.includes(':hover') && !hover && !r.selectorText.includes('::-webkit')) bad.push(r.selectorText); if (r.cssRules) walk(r.cssRules, hover || !!r.conditionText?.includes('hover: hover')); } }; for (const sheet of document.styleSheets) walk(sheet.cssRules, false); bad`);
+check('hover styles need a hovering pointer', loose.length === 0, loose.join(' | '));
+await touch(1280, 1100, false);
+await send('Emulation.clearDeviceMetricsOverride');
+await fresh();
+check('desktop buttons keep their size', await ev(`document.querySelector('[data-action="edit"]').getBoundingClientRect().height === 28`), await ev(`document.querySelector('[data-action="edit"]').getBoundingClientRect().height`));
 
 // Only the font files the page can use are built.
 const fonts = readdirSync(new URL('../../dist/assets/', import.meta.url)).filter((f) => /\.woff2?$/.test(f));
