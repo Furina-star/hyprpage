@@ -44,7 +44,7 @@
 - A page above 7 is called `page 8` instead of the made-up `app-8`.
 - The status bar's solve time now includes handing the results back, not only the simulation.
 - Hover styles apply only where there is a pointer that can hover, so taps leave nothing lit.
-- A redraw that changes nothing leaves the explanation and labels alone.
+- A redraw that changes nothing leaves the explanation and some labels alone.
 
 ## 0.4.0
 

@@ -46,11 +46,14 @@ Verified 2026-11-30 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | Rows show through a sticky table header                 | Dimmed rows (`.future`) paint over it: the header needs `z-index` in `src/styles/table.css`.          |
 | Content shifts sideways when a list gets long           | A scrolling box needs `scrollbar-gutter: stable`; a sideways one needs `overflow-x: scroll`.          |
 | An animation replays on every redraw, or never plays    | Step effects need the `fx` class set only on a new step (`src/views/simulate.ts`); the rest live in `src/styles/motion.css`, off under reduced motion. |
-| The edit panel or the guide closes at once              | Expected with reduced motion. The fold needs `interpolate-size` (Chromium); other browsers only fade. Rules are in `src/styles/motion.css`. |
+| The edit panel or the guide closes at once              | Expected with reduced motion. The fold needs `interpolate-size` (Chromium); elsewhere boxes only fade and sections snap. Rules are in `src/styles/motion.css`. |
 | A folding box slides, then jumps away at the end       | It is a flex child kept at its content height, or its text was cleared first: it needs `min-height: 0` in the fold rules (`src/styles/motion.css`) and must keep its text while hidden. `npm run e2e` samples the heights. |
+| A fold steps back a few pixels at the start or end      | The fold margin must match the header gap: change `--top-gap`, not `gap` (`src/styles/`).             |
+| A box scrolled into view sits under the phone tab bar   | `scroll-padding-bottom` in `src/styles/shell.css` must stay taller than the bar.                      |
+| A focus ring is cut off in an open section              | Needs `overflow-clip-margin` (`src/styles/motion.css`); Safari does not support it.                   |
 | Phone: the page zooms into a field                      | Field text must be 16 px on touch screens (`src/styles/touch.css`).                                  |
 | Phone: controls look desktop-sized in device emulation  | Sizes follow `pointer: coarse`: turn on touch emulation, not only a narrow window.                    |
-| Phone: Tab order differs from the header on screen      | Expected at 700 px and narrower: CSS `order` moves the frame count and the pin.                       |
+| Narrow window: Tab order differs from the header        | Expected at 700 px and narrower: CSS `order` moves the frame count and the pin.                       |
 | Phone on its side: no repository link under the window  | Expected: the window takes the whole screen. Settings still links the repository.                     |
 | An app shows a plain box icon                           | The app has no icon yet. A new app goes in `src/core/apps.ts` and `src/core/icons.ts`, in the same position. |
 | Chosen apps went back to the defaults                   | `localStorage['hyprpage.apps']` was invalid or cleared: it needs 2 to 16 distinct catalog numbers (0 to 15). |

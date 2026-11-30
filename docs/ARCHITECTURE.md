@@ -125,12 +125,15 @@ transition collapses their height, padding and margin while `display` is held ba
   content, so the height stays put and the box vanishes at the end.
 - The text stays while a box leaves. `views/editor.ts` only hides an error or note and rewrites it
   when there is something new to say; the Belady scan keeps its rows the same way.
-- A negative top margin takes the flex gap with it.
+- A negative top margin takes the flex gap with it. The margin reads `--top-gap`, so a layout that
+  changes the header gap sets that variable.
 
-`<details>` sections fold the same way through `::details-content`. Folding needs
-`interpolate-size: allow-keywords`; a browser without it only fades. A box has no height while it
-unfolds, so `reveal()` in `main.ts` scrolls to an error after its animations finish. The Predict
-toggle and the Lab's list type swap their whole content at once and do not fold.
+`<details>` sections fold the same way through `::details-content`, with a clip margin so focus
+rings at the edge are not cut (browsers without `overflow-clip-margin` still cut them). Folding needs
+`interpolate-size: allow-keywords`; without it the other boxes only fade and `<details>` sections
+open and close at once. A box has no height while it unfolds, so `reveal()` in `main.ts` scrolls to
+an error, the guide or a loaded scan after its animations finish. The Predict toggle and the Lab's
+list type swap their whole content at once and do not fold.
 
 In the Lab, `views/lab.ts` adds `fx` to a block only when the list type, the drawing or the first
 results change.
@@ -144,12 +147,13 @@ last, so it only adds to the other sheets.
 | -------------------------------------- | ------------------------------------------------------------------------- |
 | `pointer: coarse`                      | Controls are at least 40 px high; 16 px field text stops iOS from zooming |
 | `max-width: 700px` (`shell.css`)       | The window fills the screen, the page scrolls, the tab bar sticks         |
-| `max-width: 700px` (`touch.css`)       | Header captions are not drawn and the controls pack into fewer rows       |
+| `max-width: 700px` (`touch.css`)       | Policy and workload captions are not drawn; controls pack into fewer rows |
 | `max-width: 360px`                     | Tighter tab bar, so it stays on one row                                   |
 | Coarse pointer, 701 px up, 500 px high | A phone on its side: the window takes the screen, the repo pill is hidden |
 
-The phone header moves the frame count and the pin with CSS `order`, so there the order on screen
-differs from the keyboard focus order. Hover styles sit inside `@media (hover: hover)`, so a tap does
+The narrow header moves the frame count and the pin with CSS `order`, so at 700 px and narrower,
+on a phone or in a small desktop window, the order on screen differs from the keyboard focus order.
+There `scroll-padding-bottom` also keeps scrolled-to boxes above the sticky tab bar. Hover styles sit inside `@media (hover: hover)`, so a tap does
 not leave a control looking hovered.
 
 ## Benchmark
@@ -183,9 +187,10 @@ after checking that both give identical output. Measured on 2026-11-30 with Node
 - Lists that grow with the input (timeline, trace tables) are rebuilt only when their key changes
   (`state.version`, policy, labels and so on). A step only toggles classes.
 - Hidden views are not rendered. Analyze also skips its redraw while its inputs are unchanged.
-- Labels that `render()` revisits go through `setText()` (`views/dom.ts`), and the explanation is
-  rewritten only when it differs, so an unchanged redraw leaves them alone and a live region stays
-  quiet. The frame, swap and queue markup is still rebuilt on each step.
+- Some labels that `render()` revisits (frame count, solve time, predict prompt and score, miss
+  ratio, play and Lab buttons and notes) go through `setText()` (`views/dom.ts`). The explanation is
+  rewritten only on a new step or a different sentence, so an unchanged redraw stays quiet in a live
+  region. The frame, swap and queue markup is still rebuilt on each step.
 - Long work stays off the main thread: the Lab counts in a worker that exists only while it runs.
 - One delegated click listener serves every control.
 - Playback is a `setTimeout` chain, so nothing runs while paused.
