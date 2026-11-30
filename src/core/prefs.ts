@@ -21,7 +21,7 @@ export interface Prefs {
   speedMs: number;
   wallpaper: WallpaperId;
   distro: DistroChoice;
-  // Catalog index of the app on each of pages 0 to 7.
+  // Catalog index of the app on each page; the length is the page count.
   apps: number[];
   palette: PaletteId;
   // Fine-tuned role colours, kept per palette.

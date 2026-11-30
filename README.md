@@ -39,7 +39,7 @@ The math runs in a pure **Rust → WebAssembly** engine; the UI is plain **TypeS
 - Effective access time (demand paging and TLB), thrashing diagnosis, Belady's anomaly scanner.
 - Matrix, exam-style table and audit log, with Markdown copy and CSV export.
 - Four workload presets, your own reference strings or a random list, 2 to 6 frames.
-- Choose which of sixteen apps stands for each page, or shuffle them.
+- Choose which of sixteen apps stands for each page, add or remove pages, or shuffle the apps.
 - A kitty-style window with a Fastfetch pane, eleven wallpapers and a dark and a light theme.
 - Eleven colour palettes, with the primary, secondary, hit and miss colours adjustable.
 - An opening animation that types your own title, and short motion that respects reduce motion.
@@ -67,8 +67,8 @@ npm run build && npm run preview
 ## Usage
 
 The top rows are shared by every view: Predict and the `?` guide, then policy, workload, frames
-and "edit refs". Typed page numbers can go up to 99; apps cover pages 0 to 7, and a note under the
-list names any other page, which runs as a plain page. The window's bottom bar switches between the three views and opens
+and "edit refs". Typed page numbers can go up to 99; pages 0 to 7 have apps until you change that,
+and a note under the list names any page without one, which runs as a plain page. The window's bottom bar switches between the three views and opens
 `⚙ settings`. At 1100 px and wider, a Fastfetch pane beside the app shows the policy, frames and
 the steps, hits and faults taken so far.
 
@@ -76,10 +76,11 @@ the steps, hits and faults taken so far.
 says what happened and why. The timeline, playback, the app dock and the running counts are here.
 Numbers in this view only count the steps taken so far.
 
-Pages 0 to 7 stand for apps. "edit apps" on the dock picks one of sixteen for each page; choosing
-an app another page uses swaps the two. "shuffle apps" deals eight new ones, and "reset apps"
-restores the first eight. "random list", under the timeline, replaces the references with 12 random
-requests from those pages.
+Each page on the dock stands for an app. "edit apps" picks one of sixteen for each page; choosing
+an app another page uses swaps the two. "+ page" and "− page" add or drop the last page, from 2 to
+16 pages. "shuffle apps" deals new apps to the same pages, and "reset apps" restores the first
+eight. "random list", under the timeline, replaces the references with 12 random requests from the
+current pages.
 
 **Analyze** holds the final results, after all requests: totals, the policy scoreboard with the OPT
 baseline, access times, thrashing and the Belady scanner.

@@ -20,7 +20,7 @@ Verified 2026-11-30 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | Scoreboard shows `NaN over OPT`                         | The wasm package is stale (`src/pkg` is not committed): `npm run wasm`, then `npm run build`.         |
 | `Space` does not play                                   | A button or summary has keyboard focus, so `Space` presses it.                                        |
 | The app dock stops adding requests                      | The list is at 64: use `edit refs` to shorten it.                                                     |
-| A page shows no app and has no drop-down                | Pages above 7 have no app by design; use pages 0 to 7 to see app names.                               |
+| A page shows no app and has no drop-down                | Numbers past the dock have no app by design; add pages with "+ page" in "edit apps".                |
 | Solve time is larger on the first solve or reads 0.00 ms | The first run warms up the engine; browsers also round their timer (0.1 ms or coarser).               |
 | Analyze does not change while stepping                  | Expected: it shows final results; it redraws when an input changes.                                   |
 | Fastfetch pane is missing                               | The window is narrower than 1100 px (browser zoom counts too).                                        |
@@ -41,8 +41,8 @@ Verified 2026-11-30 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | Scrollbar looks like the browser's own                  | `scrollbar-width` or `scrollbar-color` on an element disables the `::-webkit-scrollbar` rules in `src/styles/base.css`. |
 | Rows show through a sticky table header                 | Dimmed rows (`.future`) paint over it: the header needs `z-index` in `src/styles/table.css`.          |
 | Content shifts sideways when a list gets long           | A scrolling box needs `scrollbar-gutter: stable`; a sideways one needs `overflow-x: scroll`.          |
-| An app shows a plain box icon                           | Only pages 0 to 7 have apps. A new app goes in `src/core/apps.ts` and `src/core/icons.ts`, in the same position. |
-| Chosen apps went back to the defaults                   | `localStorage['hyprpage.apps']` was invalid or cleared: it needs 8 distinct catalog numbers (0 to 15). |
+| An app shows a plain box icon                           | The app has no icon yet. A new app goes in `src/core/apps.ts` and `src/core/icons.ts`, in the same position. |
+| Chosen apps went back to the defaults                   | `localStorage['hyprpage.apps']` was invalid or cleared: it needs 2 to 16 distinct catalog numbers (0 to 15). |
 | "edit apps" is missing                                  | It sits on the app dock, which Predict mode hides.                                                    |
 | Settings are not remembered                             | The browser blocks storage (private window or blocked site data).                                     |
 | Wallpaper or font missing after deploying `dist/`       | Copy all of `dist/`, including `dist/assets/`.                                                        |

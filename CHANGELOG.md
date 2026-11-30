@@ -9,6 +9,7 @@
 
 ### Added
 
+- "+ page" and "− page" in "edit apps", from 2 to 16 pages.
 - `npm run bench`: times the engine against a plain JavaScript copy.
 - A note under "edit refs" names the pages that have no app.
 

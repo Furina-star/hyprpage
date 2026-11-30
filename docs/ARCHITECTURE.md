@@ -40,8 +40,8 @@ committed.
 preferences (`prefs.ts`), storage (`storage.ts`), system detection (`system.ts`) and Fastfetch rows
 (`fetch.ts`) are tested directly in Node.
 
-The engine only knows page numbers. `apps.ts` holds the 16-app catalog and the app chosen for each
-of pages 0 to 7; views ask it for a name or an icon. `icons.ts` follows the catalog's order.
+The engine only knows page numbers. `apps.ts` holds the 16-app catalog and the list of apps in use,
+one per page (2 to 16); views ask it for a name or an icon. `icons.ts` follows the catalog's order.
 
 `colours.ts` lists the palettes and the roles that can be fine-tuned. Each palette defines eight
 accents, `--a-blue` to `--a-teal`, for both themes (`tokens.css` for Tokyo Night, `palettes.css` for

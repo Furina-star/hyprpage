@@ -3,7 +3,7 @@
 import { version } from '../package.json';
 import './styles/index.css';
 import init, { default_policy } from './pkg/hyprpage_engine.js';
-import { DEFAULT_APPS, assignApp, randomRefs, shuffleApps } from './core/apps';
+import { DEFAULT_APPS, addPage, assignApp, randomRefs, removePage, shuffleApps } from './core/apps';
 import { applyRefs, dockRef, go, guess, loadPreset, onChange, pickVictim, reset, setApps, setFrames, setPalette, setPolicy, setTune, showApps, stop, togglePlay, togglePredict } from './core/actions';
 import { nextPalette, parsePalette, tuneRole, type Accent, type Role } from './core/colours';
 import { toCsv, toMarkdown } from './core/export';
@@ -18,7 +18,6 @@ import { $ } from './views/dom';
 import { closeGuide, initGuide, nextGuide, openGuide } from './views/guide';
 import { openingIntro, playIntro } from './views/intro';
 import { bindSettings, buildSettings, closeSettings, openSettings, pickWallpaper, settingsOpen, showTab } from './views/settings';
-import { buildAppsEditor } from './views/simulate';
 
 // Text currently in the references field.
 const refsText = () => $<HTMLInputElement>('refs').value;
@@ -165,6 +164,12 @@ function onClick(e: MouseEvent): void {
     case 'edit-apps':
       state.editingApps = !state.editingApps;
       render();
+      break;
+    case 'add-page':
+      setApps(addPage(state.apps));
+      break;
+    case 'remove-page':
+      setApps(removePage(state.apps));
       break;
     case 'shuffle-apps':
       setApps(shuffleApps(state.apps, Math.random));
@@ -327,7 +332,6 @@ async function main(): Promise<void> {
   restorePreferences();
   $('preset').innerHTML =
     PRESETS.map((p) => `<option value="${p.id}">${p.label}</option>`).join('') + '<option value="custom" disabled>Custom</option>';
-  buildAppsEditor();
   buildSettings();
   $('appVersion').textContent = version;
   onChange(render);

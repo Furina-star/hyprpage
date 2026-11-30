@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CATALOG, DEFAULT_APPS, appName, appNote, appOf, assignApp, parseApps, randomRefs, shuffleApps, useApps } from '../../src/core/apps.ts';
+import { CATALOG, DEFAULT_APPS, addPage, appName, appNote, appOf, assignApp, parseApps, randomRefs, removePage, shuffleApps, useApps } from '../../src/core/apps.ts';
 import { pageLabel, spokenName } from '../../src/core/presets.ts';
 
 test('the catalog holds sixteen distinct apps', () => {
@@ -12,7 +12,9 @@ test('the catalog holds sixteen distinct apps', () => {
 
 test('parseApps keeps a valid choice and rejects the rest', () => {
   assert.deepEqual(parseApps('8,1,2,3,4,5,6,7'), [8, 1, 2, 3, 4, 5, 6, 7]);
-  for (const bad of [null, '', '1,2', '0,0,2,3,4,5,6,7', '16,1,2,3,4,5,6,7', 'a,1,2,3,4,5,6,7', ',1,2,3,4,5,6,7'])
+  assert.deepEqual(parseApps('3,9'), [3, 9]);
+  assert.deepEqual(parseApps(CATALOG.map((_, i) => i).join(',')).length, 16);
+  for (const bad of [null, '', '1', '0,0,2,3,4,5,6,7', '16,1,2,3,4,5,6,7', 'a,1,2,3,4,5,6,7', ',1,2,3,4,5,6,7'])
     assert.deepEqual(parseApps(bad), [...DEFAULT_APPS], String(bad));
 });
 
@@ -62,4 +64,23 @@ test('appNote names the pages without an app, once each', () => {
   assert.equal(appNote([12, 8, 12]), `Pages 12 and 8 have no app. ${tail} they run as plain pages.`);
   assert.equal(appNote([8, 9, 10]), `Pages 8, 9 and 10 have no app. ${tail} they run as plain pages.`);
   assert.equal(appNote([8, 9, 10, 11, 12, 13, 14, 15]), `Pages 8, 9, 10, 11, 12 and 3 more have no app. ${tail} they run as plain pages.`);
+});
+
+test('pages are added and removed at the end, between 2 and 16', () => {
+  assert.deepEqual(addPage(DEFAULT_APPS), [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  // The first unused app is taken, not the next number.
+  assert.deepEqual(addPage([1, 2]), [1, 2, 0]);
+  assert.equal(addPage(CATALOG.map((_, i) => i)).length, 16);
+  assert.deepEqual(removePage(DEFAULT_APPS), [0, 1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(removePage([5, 6]), [5, 6]);
+});
+
+test('shuffle, random list and the note follow the page count', () => {
+  const three = shuffleApps([0, 1, 2], () => 0);
+  assert.equal(new Set(three).size, 3);
+  assert.notDeepEqual(three, [0, 1, 2]);
+  useApps([0, 1, 2]);
+  assert.deepEqual(randomRefs(() => 0.999), Array(12).fill(2));
+  assert.equal(appNote([0, 3]), 'Page 3 has no app. Apps cover pages 0 to 2, so it runs as a plain page.');
+  useApps(DEFAULT_APPS);
 });

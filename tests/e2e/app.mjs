@@ -1027,6 +1027,37 @@ await ev(`localStorage.setItem('hyprpage.apps', '0,0,0')`);
 await reload();
 check('a corrupt stored choice gives the defaults', (await dockNames()) === DEFAULT_NAMES, await dockNames());
 
+// Pages are added and removed at the end, between 2 and 16.
+await fresh();
+await click('[data-action="edit-apps"]');
+const pageCount = () => ev(`[document.querySelectorAll('#appsEditor select').length, document.querySelectorAll('#dock .dock-app').length].join()`);
+const pageButton = (a) => ev(`document.querySelector('[data-action="${a}-page"]')?.click()`);
+const disabled = (a) => ev(`document.querySelector('[data-action="${a}-page"]')?.getAttribute('aria-disabled') ?? 'missing'`);
+await ev(`document.querySelector('[data-action="add-page"]')?.focus()`);
+await pageButton('add');
+check('+ page adds a drop-down and a dock app', (await pageCount()) === '9,9' && (await dockNames()).endsWith('vscode'), `${await pageCount()} ${await dockNames()}`);
+check('focus stays on + page', (await ev('document.activeElement.dataset.action')) === 'add-page');
+for (let i = 0; i < 10; i++) await pageButton('add');
+check('pages stop at 16', (await pageCount()) === '16,16' && (await disabled('add')) === 'true', `${await pageCount()} ${await disabled('add')}`);
+await phone(390, 800);
+check('16 pages do not scroll sideways on a phone', await noOverflow());
+await send('Emulation.clearDeviceMetricsOverride');
+for (let i = 0; i < 20; i++) await pageButton('remove');
+check('pages stop at 2', (await pageCount()) === '2,2' && (await disabled('remove')) === 'true' && (await disabled('add')) === 'false', `${await pageCount()} ${await disabled('remove')}`);
+await reload();
+check('the page count survives a reload', (await pageCount()) === '2,2', await pageCount());
+await click('[data-action="random-refs"]');
+const two = await ev(`document.getElementById('refs').value`);
+check('random list uses the current pages', two.split(', ').every((n) => Number(n) < 2), two);
+await click('[data-action="edit-refs"]');
+await apply('0 1 5');
+const shortNote = await textOr('#refsNote');
+check('the note names the new range', shortNote === 'Page 5 has no app. Apps cover pages 0 to 1, so it runs as a plain page.', shortNote);
+await click('[data-action="edit-apps"]');
+await click('[data-action="reset-apps"]');
+check('reset apps brings back eight pages', (await pageCount()) === '8,8' && (await dockNames()) === DEFAULT_NAMES, await pageCount());
+check('and the note follows', await hidden('#refsNote'), await textOr('#refsNote'));
+
 // Random list: a fresh run from pages 0 to 7, frame count kept.
 await fresh();
 await click('[data-action="frames-inc"]');
