@@ -19,6 +19,7 @@
   in a background worker, with progress and Stop.
 - The edit panel and the guide open and close with motion, and new choices in the Lab rise into
   place. All are off with reduced motion.
+- About the app explains the Lab and how its lists are generated.
 
 ### Changed
 

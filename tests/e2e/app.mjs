@@ -1462,6 +1462,9 @@ await view('lab');
 check('coming back slides the view only', (await rising()) === '||', await rising());
 await press('[data-action="lab-kind"][data-v="reused"]');
 await press('[data-action="lab-show"][data-v="table"]');
+// About the app says what the Lab does and where its lists come from.
+const about = await ev(`const h = [...document.querySelectorAll('#tab-app h3')].find((e) => e.textContent === 'The Lab'); let t = ''; for (let e = h?.nextElementSibling; e && e.tagName !== 'H3'; e = e.nextElementSibling) t += e.textContent; t`);
+check('About the app explains the Lab', ['100,000', 'seed', '80%', '8%', 'not real program data'].every((w) => about.includes(w)), about);
 for (let pass = 0; pass < 2; pass++) {
   const theme = await ev('document.documentElement.dataset.theme');
   for (const show of ['table', 'bars', 'lines']) {
