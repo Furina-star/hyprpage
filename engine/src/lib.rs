@@ -2,10 +2,12 @@
 //! JavaScript through wasm-bindgen.
 
 mod analysis;
+mod lab;
 mod policy;
 mod sim;
 
 pub use analysis::*;
+pub use lab::*;
 pub use policy::{Policy, DEFAULT_POLICY};
 pub use sim::*;
 
@@ -75,4 +77,26 @@ pub fn eat_tlb(alpha: f64, t_tlb: f64, t_mem: f64) -> f64 {
 #[wasm_bindgen]
 pub fn belady_scan(refs: &[u32]) -> Result<JsValue, JsValue> {
     to_js(&belady(refs))
+}
+
+// The Lab experiment for one list type ("reused" or "equal"), driven from a Web Worker.
+#[wasm_bindgen]
+pub struct Lab(LabRun);
+
+#[wasm_bindgen]
+impl Lab {
+    #[wasm_bindgen(constructor)]
+    pub fn new(kind: &str) -> Result<Lab, JsValue> {
+        let kind = match kind {
+            "reused" => ListKind::Reused,
+            "equal" => ListKind::Equal,
+            _ => return Err(JsValue::from_str("unknown list type")),
+        };
+        Ok(Lab(LabRun::new(kind)))
+    }
+
+    // Run the next batch and return the totals so far.
+    pub fn step(&mut self, lists: u32) -> Result<JsValue, JsValue> {
+        to_js(self.0.step(lists))
+    }
 }
