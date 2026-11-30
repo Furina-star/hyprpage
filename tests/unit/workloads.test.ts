@@ -13,6 +13,12 @@ test('parseWorkloads gives an empty list for missing or broken text', () => {
   for (const text of [null, '{', '{}', 'null', '[1,"a",null]']) assert.deepEqual(parseWorkloads(text), [], String(text));
 });
 
+test('parseWorkloads gives a stored entry apps for every page it uses', () => {
+  const [entry] = parseWorkloads(JSON.stringify([make('short', { refs: [0, 9], apps: [0, 1] })]));
+  assert.equal(entry.apps.length, 10);
+  assert.deepEqual(entry.apps.slice(0, 2), [0, 1]);
+});
+
 test('parseWorkloads keeps good entries and skips bad ones', () => {
   const stored = [
     make('good'),

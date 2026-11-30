@@ -1,6 +1,6 @@
 // Saved workloads: checking stored entries, editing the list and naming what is on screen; no DOM access.
 
-import { parseApps } from './apps.ts';
+import { coverPages, parseApps } from './apps.ts';
 import { MAX_FRAMES, MAX_PAGE_ID, MAX_REFS, MIN_FRAMES, PRESETS } from './presets.ts';
 
 export interface Workload {
@@ -35,7 +35,7 @@ function valid(entry: unknown): entry is Workload {
   );
 }
 
-// The saved list from storage: bad entries and repeated names are left out.
+// The saved list from storage: bad entries and repeated names are left out, missing apps are filled in.
 export function parseWorkloads(stored: string | null): Workload[] {
   let entries: unknown;
   try {
@@ -48,7 +48,7 @@ export function parseWorkloads(stored: string | null): Workload[] {
   return entries
     .filter((w): w is Workload => valid(w) && !names.has(w.name) && !!names.add(w.name))
     .slice(0, MAX_WORKLOADS)
-    .map(({ name, refs, frames, apps }) => ({ name, refs, frames, apps }));
+    .map(({ name, refs, frames, apps }) => ({ name, refs, frames, apps: [...coverPages(apps, refs)] }));
 }
 
 // A typed name as it is stored.
