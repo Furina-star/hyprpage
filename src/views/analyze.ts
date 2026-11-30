@@ -22,7 +22,9 @@ function renderEat(missRatio: number): void {
   const ma = num('ma', 200);
   const ns = eat_demand(missRatio, ma, num('tpf', 8));
   $('kEat').textContent = ns >= 1e6 ? `${(ns / 1e6).toFixed(3)} ms` : `${ns.toFixed(1)} ns`;
-  $('kEatSub').textContent = `p=${missRatio.toFixed(3)} · ${(ns / Math.max(ma, 1e-9)).toFixed(0)}× slower than ma`;
+  // With no access time there is nothing to compare against.
+  const slower = ma > 0 ? ` · ${(ns / ma).toFixed(0)}× slower than ma` : '';
+  $('kEatSub').textContent = `p=${missRatio.toFixed(3)}${slower}`;
   const tlb = eat_tlb(Math.min(1, num('alpha', 0.8)), num('ttlb', 20), num('tmem', 100));
   $('kTlb').textContent = `EAT_tlb = ${tlb.toFixed(2)} ns`;
 }

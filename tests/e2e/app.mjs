@@ -1802,6 +1802,13 @@ await open(URL_);
   await held('c', true);
   check('holding T or C does not cycle the colours', (await look()) === before, `${before} then ${await look()}`);
   await fresh();
+
+  // A memory access time of 0 leaves nothing to compare the result with.
+  await ev(`(() => { const f = document.getElementById('ma'); f.value = '0'; f.dispatchEvent(new Event('input', {bubbles: true})); })()`);
+  await ev(`document.querySelector('[data-action="view"][data-v="analyze"]').click()`);
+  const compared = await text('#kEatSub');
+  check('no slowdown factor against a zero access time', /^p=\d\.\d{3}$/.test(compared), compared);
+  await fresh();
 }
 
 // Phones: fingers need 40px, iOS zooms into fields under 16px, and nothing may be cut off.
