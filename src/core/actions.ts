@@ -1,6 +1,6 @@
 // Every change to the simulation (stepping, playback, inputs); each one asks for a re-render.
 
-import { useApps } from './apps';
+import { coverPages, useApps } from './apps';
 import type { PaletteId, Tune } from './colours';
 import { framesFull, judge, record, type Guess } from './predict';
 import { MAX_FRAMES, MAX_REFS, MIN_FRAMES, PRESETS, parseRefs } from './presets';
@@ -131,6 +131,14 @@ export function setFrames(f: number): void {
   changed();
 }
 
+// Every page the list uses gets an app, on screen only: the stored choice is left alone.
+function cover(): void {
+  const before = state.apps.length;
+  const apps = coverPages(state.apps, state.refs);
+  if (apps !== state.apps) showApps([...apps]);
+  state.added = state.apps.map((_, page) => page).slice(before);
+}
+
 // Load a workload preset and restart.
 export function loadPreset(id: string): void {
   const p = PRESETS.find((x) => x.id === id);
@@ -141,6 +149,7 @@ export function loadPreset(id: string): void {
   state.frames = p.frames;
   state.cursor = 0;
   state.refsError = null;
+  cover();
   clearPredict();
   solve();
   changed();
@@ -159,6 +168,7 @@ export function applyRefs(text: string): void {
   state.refs = parsed;
   state.cursor = 0;
   state.preset = PRESETS.find((p) => p.refs.join() === parsed.join())?.id ?? 'custom';
+  cover();
   clearPredict();
   solve();
   changed();
@@ -187,6 +197,7 @@ export function loadExample(refs: number[], frames: number): void {
 // Show a page-to-app choice; names are labels only, so nothing is solved again.
 export function showApps(apps: number[]): void {
   state.apps = apps;
+  state.added = [];
   useApps(apps);
   // Timeline and table rebuild their names when the version moves.
   state.version++;
@@ -227,6 +238,7 @@ export function dockRef(page: number): void {
   state.refs = [...state.refs, page];
   state.cursor = state.refs.length;
   state.preset = 'custom';
+  state.added = [];
   solve();
   changed();
 }

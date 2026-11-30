@@ -369,15 +369,18 @@ await ev(`document.querySelector('[data-action="edit"]')?.click()`);
 await apply('1, x');
 check('bad input error visible', await ev(`document.getElementById('refsError').offsetParent !== null`));
 
-// A page above 7 is accepted, named plainly and explained under the top rows.
+// A used page up to 15 gets an app; one above is named plainly. Both are said under the top rows.
+const fieldCount = () => ev(`document.querySelectorAll('#appsEditor .field').length`);
 const noteShown = () => ev(`!!document.getElementById('refsNote')?.offsetParent`);
 await apply('0 1 2 3');
 check('no note while every page has an app', (await noteShown()) === false);
 await apply('0 1 8');
-check('a page without an app is explained', (await noteShown()) && (await text('#refsNote')).startsWith('Page 8 has no app.'));
+check('a used page gets an app', (await noteShown()) && (await text('#refsNote')) === 'Added an app for page 8.' && (await fieldCount()) === 9, `${await text('#refsNote')} ${await fieldCount()}`);
+await apply('0 1 16');
+check('a page above 15 stays without an app', (await text('#refsNote')).endsWith('Page 16 has no app. Apps cover pages 0 to 15, so it runs as a plain page.'), await text('#refsNote'));
 for (let k = 0; k < 3; k++) await click('[data-action="next"]');
 const shownText = await ev('document.body.innerText');
-check('no made-up app name anywhere', !shownText.includes('app-8') && !shownText.includes('page 8 (page 8)') && !shownText.includes('8:page'));
+check('no made-up app name anywhere', !shownText.includes('app-16') && !shownText.includes('page 16 (page 16)') && !shownText.includes('16:page'));
 check('the note stays after the editor closes', (await editorHidden()) === true && (await noteShown()));
 
 // The status bar times the whole call: with a clock that ticks 10 ms per reading, only an outer
@@ -1044,13 +1047,21 @@ await send('Emulation.clearDeviceMetricsOverride');
 for (let i = 0; i < 20; i++) await pageButton('remove');
 check('pages stop at 2', (await pageCount()) === '2,2' && (await disabled('remove')) === 'true' && (await disabled('add')) === 'false', `${await pageCount()} ${await disabled('remove')}`);
 await reload();
-check('the page count survives a reload', (await pageCount()) === '2,2', await pageCount());
+// Class Notes uses page 7, so loading it shows eight apps and leaves the stored two alone.
+const storedApps = () => ev(`localStorage.getItem('hyprpage.apps')?.split(',').length`);
+check('the stored page count survives a reload', (await storedApps()) === 2 && (await pageCount()) === '8,8', `${await storedApps()} ${await pageCount()}`);
+await click('[data-action="edit"]');
+for (let i = 0; i < 6; i++) await pageButton('remove');
 await click('[data-action="random-refs"]');
 const two = await ev(`document.getElementById('refs').value`);
 check('random list uses the current pages', two.split(', ').every((n) => Number(n) < 2), two);
 await apply('0 1 5');
+check('applying adds the missing apps', (await pageCount()) === '6,6' && (await textOr('#refsNote')) === 'Added apps for pages 2 to 5.', `${await pageCount()} ${await textOr('#refsNote')}`);
+await pageButton('remove');
 const shortNote = await textOr('#refsNote');
-check('the note names the new range', shortNote === 'Page 5 has no app. Apps cover pages 0 to 1, so it runs as a plain page.', shortNote);
+check('the note names the new range', shortNote === 'Page 5 has no app. Apps cover pages 0 to 4, so it runs as a plain page.', shortNote);
+await apply('0 1 5');
+check('applying an unchanged list keeps a removed page removed', (await pageCount()) === '5,5', await pageCount());
 await click('[data-action="reset-apps"]');
 check('reset apps brings back eight pages', (await pageCount()) === '8,8' && (await dockNames()) === DEFAULT_NAMES, await pageCount());
 check('and the note follows', await hidden('#refsNote'), await textOr('#refsNote'));
@@ -1323,7 +1334,7 @@ await sleep(250);
 await expectMove('dock apps start still', '#dock .dock-app:last-child', '');
 await click('[data-action="add-page"]');
 await expectMove('a new page pops into the dock', '#dock .dock-app:last-child', 'fx-pop');
-await expectMove('and into the editor', '#appsEditor .field:nth-of-type(9)', 'fx-pop');
+await expectMove('and into the editor', '#appsEditor .field:nth-of-type(11)', 'fx-pop');
 await click('.live summary');
 await expectMove('opened details slide in', '#liveAll', 'fx-rise');
 await click('#predictBtn');

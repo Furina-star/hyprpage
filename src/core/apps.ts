@@ -48,6 +48,21 @@ export function removePage(apps: readonly number[]): number[] {
   return apps.slice(0, Math.max(MIN_PAGES, apps.length - 1));
 }
 
+// Apps up to the highest page used, added at the end; the same list when none is needed.
+export function coverPages(apps: readonly number[], refs: readonly number[]): readonly number[] {
+  const wanted = Math.min(MAX_PAGES, Math.max(0, ...refs) + 1);
+  let next = apps;
+  while (next.length < wanted) next = addPage(next);
+  return next;
+}
+
+// One sentence naming the pages that just got an app, or '' when none did.
+export function addedNote(pages: readonly number[]): string {
+  if (!pages.length) return '';
+  if (pages.length === 1) return `Added an app for page ${pages[0]}.`;
+  return `Added apps for pages ${pages[0]} to ${pages[pages.length - 1]}.`;
+}
+
 // As many distinct apps as before, drawn from the whole catalog, never the same line-up.
 export function shuffleApps(apps: readonly number[], rand: () => number): number[] {
   const pool = CATALOG.map((_, i) => i);

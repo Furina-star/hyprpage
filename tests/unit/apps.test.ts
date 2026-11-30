@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CATALOG, DEFAULT_APPS, addPage, appName, appNote, appOf, assignApp, parseApps, randomRefs, removePage, shuffleApps, useApps } from '../../src/core/apps.ts';
+import { CATALOG, DEFAULT_APPS, addPage, addedNote, appName, appNote, appOf, assignApp, coverPages, parseApps, randomRefs, removePage, shuffleApps, useApps } from '../../src/core/apps.ts';
 import { pageLabel, spokenName } from '../../src/core/presets.ts';
 
 test('the catalog holds sixteen distinct apps', () => {
@@ -83,4 +83,20 @@ test('shuffle, random list and the note follow the page count', () => {
   assert.deepEqual(randomRefs(() => 0.999), Array(12).fill(2));
   assert.equal(appNote([0, 3]), 'Page 3 has no app. Apps cover pages 0 to 2, so it runs as a plain page.');
   useApps(DEFAULT_APPS);
+});
+
+test('coverPages adds apps up to the highest page, at most sixteen', () => {
+  const ten = coverPages(DEFAULT_APPS, [0, 9]);
+  assert.equal(ten.length, 10);
+  assert.deepEqual(ten.slice(0, 8), [...DEFAULT_APPS]);
+  assert.equal(coverPages(DEFAULT_APPS, [0, 7]), DEFAULT_APPS);
+  const full = coverPages(DEFAULT_APPS, [0, 40]);
+  assert.equal(full.length, 16);
+  assert.equal(new Set(full).size, 16);
+});
+
+test('addedNote names the pages that got an app', () => {
+  assert.equal(addedNote([]), '');
+  assert.equal(addedNote([8]), 'Added an app for page 8.');
+  assert.equal(addedNote([8, 9]), 'Added apps for pages 8 to 9.');
 });

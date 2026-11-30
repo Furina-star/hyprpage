@@ -27,6 +27,8 @@ export interface AppState {
   wallpaper: WallpaperId;
   distro: DistroChoice;
   apps: number[];
+  // Pages that got an app from the last list; the note under the top rows names them.
+  added: number[];
   palette: PaletteId;
   tune: Tune;
   title: string;
@@ -64,6 +66,7 @@ export const state: AppState = {
   wallpaper: 'ridges',
   distro: 'arch',
   apps: [...DEFAULT_APPS],
+  added: [],
   palette: 'tokyo',
   tune: {},
   title: '',

@@ -1,6 +1,6 @@
 // The one editor for references and apps, with the messages about the reference list.
 
-import { CATALOG, MAX_PAGES, MIN_PAGES, appNote } from '../core/apps';
+import { CATALOG, MAX_PAGES, MIN_PAGES, addedNote, appNote } from '../core/apps';
 import { state } from '../core/state';
 import { $ } from './dom';
 
@@ -50,8 +50,8 @@ export function renderEditor(): void {
   if (error.textContent !== message) error.textContent = message;
   input.classList.toggle('bad', !!state.refsError);
 
-  // Explains pages without an app, also after the panel has closed.
-  const note = state.labels === 'apps' ? appNote(state.refs) : '';
+  // Names new apps and pages without one, also after the panel has closed.
+  const note = state.labels === 'apps' ? [addedNote(state.added), appNote(state.refs)].filter(Boolean).join(' ') : '';
   const noteBox = $('refsNote');
   noteBox.hidden = !note;
   if (noteBox.textContent !== note) noteBox.textContent = note;
