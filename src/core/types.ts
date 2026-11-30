@@ -3,7 +3,7 @@
 export type PolicyId = 'fifo' | 'lru' | 'lfu' | 'mfu';
 export type Labels = 'apps' | 'raw';
 export type TraceTab = 'matrix' | 'exam' | 'audit';
-export type ViewId = 'simulate' | 'analyze' | 'table';
+export type ViewId = 'simulate' | 'analyze' | 'table' | 'lab';
 export type ExplainMode = 'plain' | 'tech';
 export type Theme = 'dark' | 'light';
 export type WallpaperId = 'ridges' | 'frames' | 'tiles' | 'stars' | 'contours' | 'wave' | 'rain' | 'redfuji' | 'snow' | 'wheat' | 'andes';

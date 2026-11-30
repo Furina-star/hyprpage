@@ -395,7 +395,7 @@ await preset('class');
 await click('#tabs .tab:nth-child(1)');
 for (let k = 0; k < 4; k++) await click('[data-action="next"]');
 for (const theme of ['dark', 'light']) {
-  for (const v of ['simulate', 'analyze', 'table']) {
+  for (const v of ['simulate', 'analyze', 'table', 'lab']) {
     await view(v);
     const b = await borders();
     check(`${theme} ${v}: no borders`, b.length === 0, b.join(' '));
@@ -412,7 +412,7 @@ await click('#dock [data-v="1"]');
 check('dock at 64 shows error', (await ev(`document.getElementById('refsError').offsetParent !== null`)) && (await text('#refsError')).includes('max 64'));
 await send('Emulation.setDeviceMetricsOverride', { width: 420, height: 900, deviceScaleFactor: 1, mobile: true });
 await sleep(200);
-for (const v of ['simulate', 'analyze', 'table']) {
+for (const v of ['simulate', 'analyze', 'table', 'lab']) {
   await view(v);
   check(`64 refs ${v}: no page overflow`, await noOverflow());
   await shot(`narrow-${v}`);
@@ -527,7 +527,7 @@ const screen = (width, height) => send('Emulation.setDeviceMetricsOverride', { w
 const gradients = () =>
   ev(`const hit = [...document.querySelectorAll('*')].flatMap(e => [null, '::before', '::after'].filter(p => getComputedStyle(e, p).backgroundImage.includes('gradient')).map(p => e.tagName + (p ?? ''))); hit.concat([...document.querySelectorAll('linearGradient, radialGradient')].map(e => e.tagName)).slice(0, 5)`);
 await reload();
-check('view tabs sit in the tab bar', (await ev(`document.querySelectorAll('#status [data-action="view"]').length`)) === 3);
+check('view tabs sit in the tab bar', (await ev(`document.querySelectorAll('#status [data-action="view"]').length`)) === 4);
 const repo = await ev(`const a = document.querySelector('a.repo'); a ? [a.href, a.target, a.rel] : []`);
 check('repo link', repo[0] === 'https://github.com/Furina-star/hyprpage' && repo[1] === '_blank' && repo[2].includes('noopener'), JSON.stringify(repo));
 await screen(1280, 900);
@@ -1379,6 +1379,96 @@ const passed = await ev(`const t = document.getElementById('tabbtn-look'); t.foc
 check('modified arrows leave the menu alone', passed);
 await click('[data-action="settings-close"]');
 await send('Emulation.clearDeviceMetricsOverride');
+// The Lab: a full run in its worker, the three displays, Stop and loading an example.
+const until = async (expr, ms = 60000) => {
+  for (let t = 0; t < ms; t += 100) {
+    if (await ev(expr)) return true;
+    await sleep(100);
+  }
+  return false;
+};
+const cells = () => ev(`[...document.querySelectorAll('#labResult tbody tr')].map(r => [...r.querySelectorAll('td')].map(c => c.textContent + (c.classList.contains('best') ? '*' : '')).join(' '))`);
+const counted = `parseInt(document.getElementById('labCount').textContent.replace(/\\D*(\\d[\\d,]*).*/, '$1').replace(/,/g, '')) > 0`;
+await fresh();
+await view('lab');
+check('lab tab shows its view', await ev(`!document.getElementById('view-lab').hidden && document.querySelector('[data-action="view"][data-v="lab"]').getAttribute('aria-pressed') === 'true'`));
+check('lab says what Run will do', (await text('#labResult')).includes('100,000') && (await text('#labRun')) === 'Run', await text('#labResult'));
+await press('#labRun');
+check('lab run turns into stop', (await text('#labRun')) === 'Stop');
+await until(counted);
+await press('#labRun');
+const stopped = await text('#labCount');
+await sleep(500);
+check('stop keeps partial results', stopped.startsWith('stopped at') && (await text('#labCount')) === stopped && (await cells()).length === 5, stopped);
+await press('#labRun');
+await view('simulate');
+await sleep(500);
+await view('lab');
+check('lab run finishes after a view switch', await until(`document.getElementById('labCount').textContent.startsWith('100,000 of 100,000')`), await text('#labCount'));
+check('finished run reports its time', /· \d+\.\d s$/.test(await text('#labCount')), await text('#labCount'));
+let rows = await cells();
+check('reused pages: same numbers every visit, best filled', rows[1] === '12.53 11.73* 12.11 13.64 8.93', rows.join(' | '));
+check('table fits without scrolling', await ev(`const t = document.querySelector('#labResult table'); t.scrollWidth <= t.parentElement.clientWidth`));
+await press('[data-action="lab-kind"][data-v="equal"]');
+rows = await cells();
+check('equally likely pages: the four policies tie', rows[1] === '20.83* 20.83* 20.85* 20.83* 15.13', rows.join(' | '));
+await press('[data-action="lab-kind"][data-v="reused"]');
+check('belady share', (await text('#labShare')).includes('0.12%'), await text('#labShare'));
+for (let pass = 0; pass < 2; pass++) {
+  const theme = await ev('document.documentElement.dataset.theme');
+  for (const show of ['table', 'bars', 'lines']) {
+    await press(`[data-action="lab-show"][data-v="${show}"]`);
+    const found = (await borders()).concat(await gradients());
+    check(`${theme} lab ${show}: no borders or gradients`, found.length === 0, found.join(' '));
+    await shot(`lab-${theme}-${show}`);
+  }
+  await key('t');
+}
+await press('[data-action="lab-show"][data-v="bars"]');
+const widths = await ev(`[...document.querySelectorAll('#labResult .lab-fill')].map(f => f.getBoundingClientRect().width)`);
+check('bars are drawn from zero', widths.length === 5 && Math.abs(widths[4] / widths[3] - 8.93 / 13.64) < 0.02, widths.join(' '));
+await click('[data-action="frames-inc"]');
+check('bars follow the frame count', (await text('#labResult h3')).includes('4 frames'), await text('#labResult h3'));
+await press('[data-action="lab-show"][data-v="lines"]');
+// Chart text scales with the drawing, so measure it as painted.
+const labelPx = () => ev(`const s = document.querySelector('#labResult .lab-chart'); parseFloat(getComputedStyle(s.querySelector('text')).fontSize) * s.getBoundingClientRect().width / s.viewBox.baseVal.width`);
+let label = await labelPx();
+check('chart labels match the page text', label >= 10 && label <= 13.5, `${label}px`);
+check('one line per policy, OPT dashed', await ev(`const l = [...document.querySelectorAll('#labResult .lab-chart polyline')]; l.length === 5 && l.every(p => p.points.length === 5) && l.filter(p => getComputedStyle(p).strokeDasharray !== 'none').length === 1`));
+await phone(400, 850);
+for (const show of ['table', 'bars', 'lines']) {
+  await press(`[data-action="lab-show"][data-v="${show}"]`);
+  await sleep(200);
+  check(`phone lab ${show}: no page overflow`, await noOverflow());
+  if (show === 'lines') {
+    label = await labelPx();
+    check('phone: chart labels stay readable', label >= 10 && label <= 13.5, `${label}px`);
+  }
+  await shot(`lab-phone-${show}`);
+}
+await press('[data-action="lab-show"][data-v="table"]');
+check('phone: table fits', await ev(`const t = document.querySelector('#labResult table'); t.scrollWidth <= t.parentElement.clientWidth && t.getBoundingClientRect().right <= innerWidth`));
+check('phone: four tabs and settings fit', await ev(`[...document.querySelectorAll('#status [data-action="view"], #status [data-action="settings"]')].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })`));
+await send('Emulation.clearDeviceMetricsOverride');
+// Loading the example works with fewer app pages than it uses.
+await click('[data-action="remove-page"]');
+await click('[data-action="remove-page"]');
+const example = await text('#labExample .lab-list');
+await press('[data-action="lab-load"]');
+check('example opens in Analyze', await ev(`!document.getElementById('view-analyze').hidden`));
+check('example list, frames and FIFO are set', (await ev(`document.getElementById('refs').value`)) === example.split(' ').join(', ') && (await text('#framesVal')) === '4' && (await text('#tabs .tab.active')).includes('FIFO'), example);
+check('scanner shows the anomaly', (await text('#belady')).includes('4→5 (14→16)'), (await text('#belady')).slice(0, 120));
+check('no made-up app names', !(await ev(`document.body.textContent.includes('undefined')`)));
+// A worker that cannot start leaves the rest of the app working.
+await fresh();
+await ev(`window.Worker = class { constructor() { throw new Error('blocked'); } }`);
+await view('lab');
+await press('#labRun');
+check('blocked worker is reported', await until(`document.getElementById('labResult').textContent.includes('could not start')`, 5000), await text('#labResult'));
+await view('simulate');
+await click('[data-action="next"]');
+check('other views keep working', (await text('#stepLbl')).startsWith('step 1'));
+await fresh();
 await send('Network.setBlockedURLs', { urls: ['*.wasm'] });
 await open(URL_);
 check('an engine error stays readable', await ev(`const f = document.querySelector('.fatal'); !!f && f.offsetParent !== null && getComputedStyle(f).opacity === '1'`));

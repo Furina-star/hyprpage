@@ -174,6 +174,16 @@ export function applyAndClose(text: string): void {
   changed();
 }
 
+// A list the Lab found: FIFO at the lower frame count, on Analyze with the scanner open.
+export function loadExample(refs: number[], frames: number): void {
+  state.policy = 'fifo';
+  state.frames = frames;
+  state.view = 'analyze';
+  state.beladyOpen = true;
+  state.editing = false;
+  applyRefs(refs.join(' '));
+}
+
 // Show a page-to-app choice; names are labels only, so nothing is solved again.
 export function showApps(apps: number[]): void {
   state.apps = apps;

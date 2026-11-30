@@ -1,0 +1,161 @@
+/* Lab view: run progress, the results table, bars, the line chart and the Belady box. */
+
+/* One colour per policy; OPT is the muted yardstick. */
+.p-fifo {
+  --c: var(--a-blue);
+}
+
+.p-lru {
+  --c: var(--a-green);
+}
+
+.p-lfu {
+  --c: var(--a-orange);
+}
+
+.p-mfu {
+  --c: var(--a-purple);
+}
+
+.p-opt {
+  --c: var(--muted);
+}
+
+.lab-progress {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 12px;
+}
+
+.lab-progress .lab-track {
+  flex: 1 1 180px;
+  height: 8px;
+}
+
+.lab-track {
+  background: var(--control);
+}
+
+.lab-fill {
+  display: block;
+  height: 100%;
+  background: var(--c, var(--blue));
+}
+
+/* Fixed columns, so numbers never move while the run updates them. */
+.lab-table {
+  width: 100%;
+  max-width: 560px;
+  table-layout: fixed;
+  border-spacing: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-table th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.lab-table th,
+.lab-table td {
+  padding: 4px 2px;
+  text-align: right;
+}
+
+.lab-table td {
+  background: var(--control);
+}
+
+.lab-table td.best {
+  background: var(--tint-hit);
+  color: var(--green);
+  font-weight: 700;
+}
+
+.lab-hint {
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.lab-bar {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 48px;
+  gap: 8px;
+  align-items: center;
+  max-width: 560px;
+  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-bar .lab-track {
+  height: 14px;
+}
+
+.lab-bar > :last-child {
+  text-align: right;
+}
+
+.lab-chart {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+}
+
+/* Sizes are in drawing units, which a wide chart scales up by about 1.55. */
+.lab-chart text {
+  fill: var(--muted);
+  font-size: 8px;
+}
+
+@media (max-width: 480px) {
+  .lab-chart text {
+    font-size: 11px;
+  }
+}
+
+.lab-chart .lab-grid {
+  stroke: var(--bg-hl);
+}
+
+.lab-chart polyline {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2;
+}
+
+.lab-chart .p-opt,
+.lab-legend .p-opt path {
+  stroke-dasharray: 5 3;
+}
+
+.lab-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12px;
+}
+
+.lab-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.lab-legend svg {
+  width: 18px;
+  height: 4px;
+}
+
+.lab-legend path {
+  stroke: var(--c);
+  stroke-width: 3;
+}
+
+/* The found list wraps between pages. */
+.lab-list {
+  margin: 4px 0 8px;
+  color: var(--blue);
+  overflow-wrap: anywhere;
+}

@@ -279,6 +279,39 @@
                 </div>
                 <div id="trace" class="trace"></div>
               </section>
+
+              <!-- Lab: the policies over many generated reference strings. -->
+              <section id="view-lab" class="view" aria-label="Lab" hidden>
+                <div class="row">
+                  <div class="field">
+                    <span class="muted">lists</span>
+                    <div class="seg" role="group" aria-label="List type">
+                      <button class="btn" data-action="lab-kind" data-v="reused">reused pages</button>
+                      <button class="btn" data-action="lab-kind" data-v="equal">equally likely</button>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <span class="muted">show</span>
+                    <div class="seg" role="group" aria-label="Result display">
+                      <button class="btn" data-action="lab-show" data-v="table">table</button>
+                      <button class="btn" data-action="lab-show" data-v="bars">bars</button>
+                      <button class="btn" data-action="lab-show" data-v="lines">lines</button>
+                    </div>
+                  </div>
+                  <button id="labRun" class="btn primary" data-action="lab-run">Run</button>
+                </div>
+                <p id="labNote" class="muted"></p>
+                <div id="labProgress" class="lab-progress" hidden>
+                  <div id="labBar" class="lab-track" role="progressbar" aria-label="Lists done" aria-valuemin="0" aria-valuemax="100000"><div id="labFill" class="lab-fill"></div></div>
+                  <span id="labCount" class="muted"></span>
+                </div>
+                <div id="labResult" class="panel"></div>
+                <div class="panel">
+                  <h3>Belady's anomaly</h3>
+                  <div id="labShare"></div>
+                  <div id="labExample"></div>
+                </div>
+              </section>
             </main>
           </div>
         </div>
@@ -287,6 +320,7 @@
             <button class="btn" data-action="view" data-v="simulate">Simulate</button>
             <button class="btn" data-action="view" data-v="analyze">Analyze</button>
             <button class="btn" data-action="view" data-v="table">Table</button>
+            <button class="btn" data-action="view" data-v="lab">Lab</button>
           </nav>
           <span class="keys">1-4 policy · <span id="playKey">Space play · </span>←/→ h/l step · r reset · t theme<span class="keys-more"> · c colours · s settings</span></span>
           <span id="solveTime"></span>
@@ -407,6 +441,7 @@
               <li>Compares the four policies with the theoretical optimum, OPT.</li>
               <li>Works out effective access time, diagnoses thrashing and scans for Belady’s anomaly.</li>
               <li>Shows the whole run as a table, with Markdown copy and CSV export.</li>
+              <li>Runs the policies on 100,000 generated lists of each of two types and averages their faults.</li>
             </ul>
             <h3>How to use it</h3>
             <ul>
@@ -414,6 +449,7 @@
               <li><b>Simulate</b> shows one step at a time: press Next and read the sentence above the frames.</li>
               <li><b>Analyze</b> holds the results after all requests.</li>
               <li><b>Table</b> shows the whole run; click a column or line to jump to it.</li>
+              <li><b>Lab</b> averages the policies over generated lists: press Run. It does not use your references.</li>
               <li><b>Predict</b> asks for your answer before each step is shown.</li>
             </ul>
             <h3>Policy rules</h3>

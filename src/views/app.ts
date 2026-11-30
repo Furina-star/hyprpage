@@ -6,12 +6,13 @@ import { state } from '../core/state';
 import { renderAnalyze } from './analyze';
 import { $, keepFocus, markOn, pressed } from './dom';
 import { renderEditor } from './editor';
+import { renderLab } from './lab';
 import { renderPane } from './pane';
 import { syncSettings } from './settings';
 import { renderSimulate } from './simulate';
 import { renderTable } from './table';
 
-const VIEWS = { simulate: renderSimulate, analyze: renderAnalyze, table: renderTable };
+const VIEWS = { simulate: renderSimulate, analyze: renderAnalyze, table: renderTable, lab: renderLab };
 
 let tabsKey = '';
 

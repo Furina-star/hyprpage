@@ -4,8 +4,9 @@ import { version } from '../package.json';
 import './styles/index.css';
 import init, { default_policy } from './pkg/hyprpage_engine.js';
 import { DEFAULT_APPS, addPage, assignApp, randomRefs, removePage, shuffleApps } from './core/apps';
-import { applyAndClose, applyRefs, dockRef, go, guess, loadPreset, onChange, pickVictim, reset, setApps, setFrames, setPalette, setPolicy, setTune, showApps, stop, togglePlay, togglePredict } from './core/actions';
+import { applyAndClose, applyRefs, dockRef, go, guess, loadExample, loadPreset, onChange, pickVictim, reset, setApps, setFrames, setPalette, setPolicy, setTune, showApps, stop, togglePlay, togglePredict } from './core/actions';
 import { nextPalette, parsePalette, tuneRole, type Accent, type Role } from './core/colours';
+import { lab } from './core/lab';
 import { toCsv, toMarkdown } from './core/export';
 import { loadPrefs } from './core/prefs';
 import { POLICIES, PRESETS, isPolicy } from './core/presets';
@@ -17,6 +18,7 @@ import { render } from './views/app';
 import { $ } from './views/dom';
 import { closeGuide, initGuide, nextGuide, openGuide } from './views/guide';
 import { openingIntro, playIntro } from './views/intro';
+import { renderLab, toggleLab } from './views/lab';
 import { bindSettings, buildSettings, closeSettings, openSettings, pickWallpaper, settingsOpen, showTab } from './views/settings';
 
 // Text currently in the references field.
@@ -98,7 +100,7 @@ function onClick(e: MouseEvent): void {
   const v = btn.dataset.v ?? '';
   switch (btn.dataset.action) {
     case 'view':
-      state.view = v === 'analyze' || v === 'table' ? v : 'simulate';
+      state.view = v === 'analyze' || v === 'table' || v === 'lab' ? v : 'simulate';
       render();
       break;
     case 'policy':
@@ -230,6 +232,26 @@ function onClick(e: MouseEvent): void {
       scanBelady();
       render();
       break;
+    case 'lab-kind':
+      lab.kind = v === 'equal' ? 'equal' : 'reused';
+      renderLab();
+      break;
+    case 'lab-show':
+      lab.show = v === 'bars' || v === 'lines' ? v : 'table';
+      renderLab();
+      break;
+    case 'lab-run':
+      toggleLab();
+      break;
+    case 'lab-load': {
+      const example = lab.totals[lab.kind]?.example;
+      if (!example) break;
+      loadExample(example.refs, example.from);
+      // The button's view is gone, so focus moves on with the reader.
+      focusContent();
+      $('belady').scrollIntoView({ block: 'nearest' });
+      break;
+    }
     case 'guide-open':
       openGuide();
       break;
