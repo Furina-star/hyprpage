@@ -43,3 +43,5 @@ Verified 2026-11-30 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | Settings are not remembered                             | The browser blocks storage (private window or blocked site data).                                     |
 | Wallpaper or font missing after deploying `dist/`       | Copy all of `dist/`, including `dist/assets/`.                                                        |
 | Live site is old or missing                             | Check the latest `Pages` run (`gh run list`); the repo Pages source must be "GitHub Actions".          |
+| `npm run bench` reports a failed assertion              | The engine and `bench/engine.js` differ: bring the copy up to date with `engine/src/`.                |
+| `npm run bench` cannot find `src/pkg/`                   | Run `npm run wasm` first.                                                                             |

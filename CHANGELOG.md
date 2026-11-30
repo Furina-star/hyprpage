@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `npm run bench`: times the engine against a plain JavaScript copy.
+
+### Changed
+
+- The opening types the title at half the speed.
+- Switching views and settings pages slides the new one in.
+
 ## 0.4.0
 
 ### Added

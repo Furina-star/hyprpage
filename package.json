@@ -11,7 +11,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "e2e": "node tests/e2e/app.mjs /tmp"
+    "e2e": "node tests/e2e/app.mjs /tmp",
+    "bench": "node bench/run.mjs"
   },
   "devDependencies": {
     "typescript": "^5.6.0",

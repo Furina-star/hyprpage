@@ -90,9 +90,31 @@ read only while the distro setting is "Match my system". The version in About th
 All motion is CSS in `src/styles/motion.css`, inside `prefers-reduced-motion: no-preference`.
 `<html data-intro>` starts as `wait`, which holds the window back for at most 3 s so a slow or broken
 script cannot leave the page blank. `views/intro.ts` switches it to `play` and removes it after 1 s,
-or at once on a click or key. Later effects stay shorter than 200 ms, one step of 4× playback.
+or at once on a click or key. Showing a view or a settings page slides it in. Later effects stay shorter than 200 ms, one step of 4× playback.
 `render()` rebuilds the frame cards, so `views/simulate.ts` adds `fx` to the hit or loaded card only
 when the step changes; redraws do not replay it.
+
+## Benchmark
+
+`npm run wasm && npm run bench` times the engine against `bench/engine.js`, a plain JavaScript copy,
+after checking that both give identical output. Measured on 2026-11-30 with Node 24 on an AMD Ryzen 5
+5500U (median time per call):
+
+| Work                              | References | WebAssembly | JavaScript | Faster            |
+| --------------------------------- | ---------- | ----------- | ---------- | ----------------- |
+| Four policies with step snapshots | 64         | 1.08 ms     | 0.22 ms    | JavaScript, 4.9×  |
+| Four policies with step snapshots | 5,000      | 86 ms       | 19 ms      | JavaScript, 4.6×  |
+| Belady scan (counting only)       | 64         | 0.007 ms    | 0.011 ms   | WebAssembly, 1.6× |
+| Belady scan (counting only)       | 1,000,000  | 105 ms      | 195 ms     | WebAssembly, 1.9× |
+
+- WebAssembly wins where the work is mostly computing and the answer is small.
+- It loses on the app's main solve, because the answer is large (a snapshot of every step) and has
+  to be turned into JavaScript objects. Of the 1.07 ms for 64 references, about 0.24 ms is the
+  simulation itself.
+- The app accepts at most 64 references and solves once per input change, so neither engine's time
+  is noticeable. A change that matters here would have to shrink what crosses the boundary.
+- `bench/engine.js` must follow the Rust engine; the benchmark fails if their output differs. It is
+  not part of the app build.
 
 ## Performance rules
 

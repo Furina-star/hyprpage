@@ -191,6 +191,7 @@ name is read only when you choose Match my system, and is never stored.
 | `src/styles/`        | Colour tokens, base layout, window shell and one file per view |
 | `src/assets/`        | Picture wallpapers and their thumbnails                       |
 | `src/main.ts`        | Startup, click and keyboard handling                          |
+| `bench/`             | The engine timed against a plain JavaScript copy              |
 | `tests/unit/`        | Node tests for the DOM-free TypeScript                        |
 | `tests/e2e/app.mjs`  | Browser checks through the Chrome DevTools Protocol           |
 | `docs/`              | [Architecture](docs/ARCHITECTURE.md) and screenshots          |
@@ -200,6 +201,7 @@ name is read only when you choose Match my system, and is never stored.
 ```bash
 npm test                    # engine tests and unit tests
 npm run build               # type check and bundle
+npm run bench               # engine against JavaScript; run `npm run wasm` first
 npm run preview -- --port 4173 --strictPort   # keep running in one terminal
 npm run e2e                 # in another; needs `brave` on PATH, screenshots go to /tmp
 ```
