@@ -1867,6 +1867,10 @@ const sentence = await text('#explain');
 const rewrites = await ev(`new Promise((done) => { let n = 0; const o = new MutationObserver((l) => (n += l.length)); o.observe(document.getElementById('explain'), {childList: true}); document.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true, cancelable: true})); setTimeout(() => { o.disconnect(); done(n); }, 50); })`);
 check('a repeated hit is written again', sentence === (await text('#explain')) && rewrites > 0, `${rewrites} ${sentence}`);
 
+// A focus ring reaches past its control, so an open section must not clip at its edge.
+const room = await ev(`[...document.querySelectorAll('details')].map((d) => { const was = d.open; d.open = true; const v = getComputedStyle(d, '::details-content').overflowClipMargin; d.open = was; return v; })`);
+check('open sections leave room for focus rings', room.length > 0 && room.every((v) => parseFloat(v) >= 3), room.join());
+
 // Phones: fingers need 40px, iOS zooms into fields under 16px, and nothing may be cut off.
 const touch = async (width, height, on = true) => {
   await phone(width, height);
