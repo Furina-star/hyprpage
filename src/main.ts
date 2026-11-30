@@ -16,7 +16,7 @@ import { KEY, readStore, resetStore, writeStore } from './core/storage';
 import { WORKLOADS_KEY, parseWorkloads } from './core/workloads';
 import { EAT_INPUTS, renderAnalyze } from './views/analyze';
 import { render } from './views/app';
-import { renderEditor } from './views/editor';
+import { forgetName, renderEditor } from './views/editor';
 import { $ } from './views/dom';
 import { closeGuide, initGuide, nextGuide, openGuide } from './views/guide';
 import { openingIntro, playIntro } from './views/intro';
@@ -345,7 +345,10 @@ function onKey(e: KeyboardEvent): void {
 function bind(): void {
   document.addEventListener('click', onClick);
   document.addEventListener('keydown', onKey);
-  $('preset').addEventListener('change', (e) => loadPreset((e.target as HTMLSelectElement).value));
+  $('preset').addEventListener('change', (e) => {
+    forgetName();
+    loadPreset((e.target as HTMLSelectElement).value);
+  });
   $('speed').addEventListener('change', (e) => {
     state.speedMs = Number((e.target as HTMLSelectElement).value);
     writeStore(KEY.speed, String(state.speedMs));

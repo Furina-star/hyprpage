@@ -1683,6 +1683,13 @@ await open(URL_);
   await pickApp(1, 9);
   check('after another list, borrowed apps are not stored as your own', (await storedApps()) === own, `${own} -> ${await storedApps()}`);
 
+  // Choosing the same entry again drops a typed, unsaved name.
+  await borrow();
+  await typeName('half typed');
+  await act('frames-inc');
+  await preset('saved:borrowed');
+  check('choosing the entry again restores its name', (await nameValue()) === 'borrowed', await nameValue());
+
 }
 
 // Only the font files the page can use are built.

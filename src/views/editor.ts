@@ -28,6 +28,11 @@ function syncAppFields(): void {
   atLimit('add-page', MAX_PAGES);
 }
 
+// Choosing an entry puts its name back, even if it was already the chosen one.
+export function forgetName(): void {
+  shownEntryName = null;
+}
+
 // The name row: the field follows the chosen entry, delete works only on a saved name.
 function syncName(): void {
   const field = $<HTMLInputElement>('workName');
