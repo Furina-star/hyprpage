@@ -12,6 +12,9 @@
 - Clearing storage in another tab refreshes the saved workloads.
 - Holding Space, T or C acts once instead of flickering.
 - A memory access time of 0 no longer shows a meaningless "× slower than ma".
+- A second press of copy or export keeps its full feedback.
+- Adding a page from the dock drops a half-made delete and an old save error.
+- The settings menu announces its new direction when the screen turns while it is open.
 
 ### Added
 

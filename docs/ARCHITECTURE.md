@@ -148,7 +148,7 @@ last, so it only adds to the other sheets.
 | `pointer: coarse`                      | Controls are at least 40 px high; 16 px field text stops iOS from zooming |
 | `max-width: 700px` (`shell.css`)       | The window fills the screen, the page scrolls, the tab bar sticks         |
 | `max-width: 700px` (`touch.css`)       | Policy and workload captions are not drawn; controls pack into fewer rows |
-| `max-width: 360px`                     | Tighter tab bar, so it stays on one row                                   |
+| `max-width: 360px`                     | Tighter tab bar and pin, so neither row wraps                             |
 | Coarse pointer, 701 px up, 500 px high | A phone on its side: the window takes the screen, the repo pill is hidden |
 
 The narrow header moves the frame count and the pin with CSS `order`, so at 700 px and narrower,

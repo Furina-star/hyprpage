@@ -54,6 +54,8 @@ Verified 2026-11-30 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | Phone: the page zooms into a field                      | Field text must be 16 px on touch screens (`src/styles/touch.css`).                                  |
 | Phone: controls look desktop-sized in device emulation  | Sizes follow `pointer: coarse`: turn on touch emulation, not only a narrow window.                    |
 | Narrow window: Tab order differs from the header        | Expected at 700 px and narrower: CSS `order` moves the frame count and the pin.                       |
+| The pin takes its own row on a 320 px screen            | It needs the `max-width: 360px` rules in `src/styles/touch.css`.                                      |
+| `npm run e2e`: one check after a reload sees start text | The page took over 1.5 s to start (busy machine): run it again.                                       |
 | Phone on its side: no repository link under the window  | Expected: the window takes the whole screen. Settings still links the repository.                     |
 | An app shows a plain box icon                           | The app has no icon yet. A new app goes in `src/core/apps.ts` and `src/core/icons.ts`, in the same position. |
 | Chosen apps went back to the defaults                   | `localStorage['hyprpage.apps']` was invalid or cleared: it needs 2 to 16 distinct catalog numbers (0 to 15). |
