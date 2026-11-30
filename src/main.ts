@@ -58,12 +58,17 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
+// The pending label restore of each flashed button.
+const flashes = new WeakMap<HTMLElement, number>();
+
 // Swap a button's label briefly as feedback.
 function flash(btn: HTMLElement, text: string): void {
   const prev = btn.dataset.label ?? btn.textContent ?? '';
   btn.dataset.label = prev;
   btn.textContent = text;
-  window.setTimeout(() => (btn.textContent = prev), 1200);
+  // A second press restarts the wait.
+  window.clearTimeout(flashes.get(btn));
+  flashes.set(btn, window.setTimeout(() => (btn.textContent = prev), 1200));
 }
 
 // Save text as a file through a temporary object URL.

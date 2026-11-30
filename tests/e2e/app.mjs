@@ -1881,6 +1881,19 @@ check('a repeated hit is written again', sentence === (await text('#explain')) &
 const room = await ev(`[...document.querySelectorAll('details')].map((d) => { const was = d.open; d.open = true; const v = getComputedStyle(d, '::details-content').overflowClipMargin; d.open = was; return v; })`);
 check('open sections leave room for focus rings', room.length > 0 && room.every((v) => parseFloat(v) >= 3), room.join());
 
+// A second press restarts the feedback, so it is not cut short by the first one.
+await fresh();
+await ev(`navigator.clipboard.writeText = async () => {}; 1`);
+await view('table');
+const copyLabel = () => text('[data-action="copy-md"]');
+await click('[data-action="copy-md"]');
+await sleep(800);
+await click('[data-action="copy-md"]');
+await sleep(700);
+check('a second press keeps its full feedback', (await copyLabel()) === 'Copied ✓', await copyLabel());
+await sleep(800);
+check('the feedback still ends', (await copyLabel()) === 'Copy Markdown Table', await copyLabel());
+
 // Phones: fingers need 40px, iOS zooms into fields under 16px, and nothing may be cut off.
 const touch = async (width, height, on = true) => {
   await phone(width, height);
