@@ -349,6 +349,12 @@ function bind(): void {
     forgetName();
     loadPreset((e.target as HTMLSelectElement).value);
   });
+  // Another tab changed the saved list; taking it keeps a later save from undoing that.
+  window.addEventListener('storage', (e) => {
+    if (e.key !== WORKLOADS_KEY) return;
+    state.saved = parseWorkloads(e.newValue);
+    render();
+  });
   $('speed').addEventListener('change', (e) => {
     state.speedMs = Number((e.target as HTMLSelectElement).value);
     writeStore(KEY.speed, String(state.speedMs));

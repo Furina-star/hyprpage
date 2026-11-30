@@ -1690,6 +1690,18 @@ await open(URL_);
   await preset('saved:borrowed');
   check('choosing the entry again restores its name', (await nameValue()) === 'borrowed', await nameValue());
 
+  // Another tab's save arrives as a storage event; a frame on the same origin stands in for it.
+  await fresh();
+  const entry = { name: 'other tab', refs: [0, 1], frames: 3, apps: [0, 1, 2, 3, 4, 5, 6, 7] };
+  await ev(`document.body.append(document.createElement('iframe'))`);
+  await ev(`document.querySelector('iframe').contentWindow.localStorage.setItem('hyprpage.workloads', ${JSON.stringify(JSON.stringify([entry]))})`);
+  await sleep(200);
+  check('a save in another tab shows up', (await myOptions()) === 'other tab', await myOptions());
+  await openPanel();
+  await typeName('this tab');
+  await act('save-workload');
+  check('saving here keeps the other tab\'s entry', (await savedCount()) === 2, `${await savedCount()}`);
+  await fresh();
 }
 
 // Only the font files the page can use are built.
