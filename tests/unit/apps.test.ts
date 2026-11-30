@@ -2,7 +2,8 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CATALOG, DEFAULT_APPS, appName, appOf, assignApp, parseApps, randomRefs, shuffleApps, useApps } from '../../src/core/apps.ts';
+import { CATALOG, DEFAULT_APPS, appName, appNote, appOf, assignApp, parseApps, randomRefs, shuffleApps, useApps } from '../../src/core/apps.ts';
+import { pageLabel, spokenName } from '../../src/core/presets.ts';
 
 test('the catalog holds sixteen distinct apps', () => {
   assert.equal(new Set(CATALOG).size, 16);
@@ -38,8 +39,27 @@ test('names follow the current choice', () => {
   useApps(assignApp(DEFAULT_APPS, 0, 9));
   assert.equal(appName(0), 'chromium');
   assert.equal(appOf(0), 9);
-  assert.equal(appName(12), 'app-12');
+  assert.equal(appName(12), 'page 12');
   assert.equal(appOf(12), -1);
   useApps(DEFAULT_APPS);
   assert.equal(appName(0), 'kitty');
+});
+
+test('a page without an app is never given a made-up name', () => {
+  useApps(DEFAULT_APPS);
+  assert.equal(pageLabel(2, 'apps'), '2:firefox');
+  assert.equal(pageLabel(8, 'apps'), '8');
+  assert.equal(pageLabel(8, 'raw'), '8');
+  assert.equal(spokenName(2, 'apps'), 'firefox (2)');
+  assert.equal(spokenName(8, 'apps'), 'page 8');
+  assert.equal(spokenName(2, 'raw'), 'page 2');
+});
+
+test('appNote names the pages without an app, once each', () => {
+  const tail = 'Apps cover pages 0 to 7, so';
+  assert.equal(appNote([0, 7, 3]), '');
+  assert.equal(appNote([0, 8, 1, 8]), `Page 8 has no app. ${tail} it runs as a plain page.`);
+  assert.equal(appNote([12, 8, 12]), `Pages 12 and 8 have no app. ${tail} they run as plain pages.`);
+  assert.equal(appNote([8, 9, 10]), `Pages 8, 9 and 10 have no app. ${tail} they run as plain pages.`);
+  assert.equal(appNote([8, 9, 10, 11, 12, 13, 14, 15]), `Pages 8, 9, 10, 11, 12 and 3 more have no app. ${tail} they run as plain pages.`);
 });

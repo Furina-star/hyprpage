@@ -1,5 +1,6 @@
 // Chrome shared by all views (top row, setup row, footer) and the view switch.
 
+import { appNote } from '../core/apps';
 import { ROLES, ROLE_TOKEN, resolveRoles } from '../core/colours';
 import { POLICIES, PRESETS, upper } from '../core/presets';
 import { state } from '../core/state';
@@ -57,6 +58,12 @@ function renderSetup(): void {
   const message = state.refsError ? `refs: ${state.refsError}` : '';
   if (error.textContent !== message) error.textContent = message;
   input.classList.toggle('bad', !!state.refsError);
+
+  // Explains pages without an app while the list is open for editing.
+  const note = state.editing && state.labels === 'apps' ? appNote(state.refs) : '';
+  const noteBox = $('refsNote');
+  noteBox.hidden = !note;
+  if (noteBox.textContent !== note) noteBox.textContent = note;
 }
 
 // The palette picks the colour set; each role then points at one of its accents.

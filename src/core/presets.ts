@@ -1,6 +1,6 @@
 // Workload presets, limits, page labels and reference-string parsing.
 
-import { appName } from './apps.ts';
+import { appName, appOf } from './apps.ts';
 import type { Labels, PolicyId } from './types';
 
 export const POLICIES: PolicyId[] = ['fifo', 'lru', 'lfu', 'mfu'];
@@ -55,9 +55,17 @@ export const isPolicy = (s: string | null): s is PolicyId => !!s && (POLICIES as
 // Display name of a policy.
 export const upper = (p: PolicyId) => p.toUpperCase();
 
+// Whether a page is shown with an app: Apps+ID mode and the page has one.
+const named = (id: number, labels: Labels) => labels === 'apps' && appOf(id) >= 0;
+
 // Page label honoring the Apps+ID / Raw ID toggle.
 export function pageLabel(id: number, labels: Labels): string {
-  return labels === 'apps' ? `${id}:${appName(id)}` : `${id}`;
+  return named(id, labels) ? `${id}:${appName(id)}` : `${id}`;
+}
+
+// Page name as used inside a sentence.
+export function spokenName(id: number, labels: Labels): string {
+  return named(id, labels) ? `${appName(id)} (${id})` : `page ${id}`;
 }
 
 // Parse "7, 0 1;2" into page IDs; returns an error string on bad input.

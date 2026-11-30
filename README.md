@@ -67,7 +67,8 @@ npm run build && npm run preview
 ## Usage
 
 The top rows are shared by every view: Predict and the `?` guide, then policy, workload, frames
-and "edit refs". The window's bottom bar switches between the three views and opens
+and "edit refs". Typed page numbers can go up to 99; apps cover pages 0 to 7, and a note under the
+list names any other page, which runs as a plain page. The window's bottom bar switches between the three views and opens
 `⚙ settings`. At 1100 px and wider, a Fastfetch pane beside the app shows the policy, frames and
 the steps, hits and faults taken so far.
 

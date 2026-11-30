@@ -3,7 +3,7 @@
 import { CATALOG, DEFAULT_APPS, appName, appOf } from '../core/apps';
 import { scoreText } from '../core/predict';
 import { appIcon } from '../core/icons';
-import { POLICIES, pageLabel, upper } from '../core/presets';
+import { POLICIES, pageLabel, spokenName, upper } from '../core/presets';
 import { currentSim, currentStep, state } from '../core/state';
 import { pct } from '../core/export';
 import type { PolicyId, Simulation, Step } from '../core/types';
@@ -116,7 +116,7 @@ function renderNextUp(sim: Simulation, st: Step | null): void {
   const page = sim.reference[state.cursor];
   let text = 'Run complete. Open Analyze for the results.';
   if (page !== undefined) {
-    const name = state.labels === 'apps' ? `${appName(page)} (${page})` : `page ${page}`;
+    const name = spokenName(page, state.labels);
     const loaded = st?.frames.some((f) => f?.page_id === page);
     text = `Next: ${name}, ${loaded ? 'already loaded' : 'not loaded'}.`;
   }
@@ -139,7 +139,7 @@ function renderPredict(sim: Simulation): void {
   if (done) {
     prompt.textContent = `Run complete. Score ${scoreText(state.score)}. Press Reset to try again.`;
   } else if (asking) {
-    const name = state.labels === 'apps' ? `${appName(page)} (${page})` : `page ${page}`;
+    const name = spokenName(page, state.labels);
     prompt.textContent = state.pendingMiss
       ? `Which frame will be evicted for ${name}? Pick its card.`
       : `Request ${state.cursor + 1}: ${name}. Hit or miss?`;

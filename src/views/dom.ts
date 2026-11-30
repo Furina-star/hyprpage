@@ -1,6 +1,6 @@
 // Small DOM helpers shared by the views.
 
-import { appName } from '../core/apps';
+import { appName, appOf } from '../core/apps';
 import type { Labels } from '../core/types';
 
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -18,7 +18,7 @@ export function bar(frac: number, width = 16): string {
 // Plain reasons gain app names in Apps+ID mode.
 export function plainWithApps(text: string, labels: Labels): string {
   if (labels === 'raw') return text;
-  return text.replace(/\b([Pp]age) (\d+)/g, (_, w, d) => `${w} ${d} (${appName(Number(d))})`);
+  return text.replace(/\b[Pp]age (\d+)/g, (all, d) => (appOf(Number(d)) < 0 ? all : `${all} (${appName(Number(d))})`));
 }
 
 // Rebuild markup without losing keyboard focus: refocus the control with the same action and value.

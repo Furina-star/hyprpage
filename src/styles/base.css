@@ -214,6 +214,13 @@ input.bad {
   padding: 4px 10px;
 }
 
+/* A remark about an accepted list, so it is not styled as an error. */
+.refs-note {
+  color: var(--yellow);
+  background: color-mix(in srgb, var(--yellow) 13%, var(--bg));
+  padding: 4px 10px;
+}
+
 /* First-run guide: sits in the flow, so it never covers a control. */
 .guide {
   display: flex;

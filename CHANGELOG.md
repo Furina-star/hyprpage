@@ -5,11 +5,13 @@
 ### Added
 
 - `npm run bench`: times the engine against a plain JavaScript copy.
+- A note under "edit refs" names the pages that have no app.
 
 ### Changed
 
 - The opening types the title at half the speed.
 - Switching views and settings pages slides the new one in.
+- A page above 7 is called `page 8` instead of the made-up `app-8`.
 
 ## 0.4.0
 

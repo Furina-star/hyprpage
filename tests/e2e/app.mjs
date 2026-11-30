@@ -369,6 +369,20 @@ await click('[data-action="edit-refs"]');
 await apply('1, x');
 check('bad input error visible', await ev(`document.getElementById('refsError').offsetParent !== null`));
 
+// A page above 7 is accepted, named plainly and explained under the open editor.
+const noteShown = () => ev(`!!document.getElementById('refsNote')?.offsetParent`);
+await click('[data-action="edit-refs"]');
+await apply('0 1 2 3');
+check('no note while every page has an app', (await noteShown()) === false);
+await apply('0 1 8');
+check('a page without an app is explained', (await noteShown()) && (await text('#refsNote')).startsWith('Page 8 has no app.'));
+for (let k = 0; k < 3; k++) await click('[data-action="next"]');
+const shownText = await ev('document.body.innerText');
+check('no made-up app name anywhere', !shownText.includes('app-8') && !shownText.includes('page 8 (page 8)') && !shownText.includes('8:page'));
+await click('[data-action="edit-refs"]');
+check('the note closes with the editor', (await noteShown()) === false);
+
+
 // Every view in both themes: screenshots and no borders.
 await preset('class');
 await click('#tabs .tab:nth-child(1)');

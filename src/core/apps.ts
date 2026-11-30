@@ -60,5 +60,18 @@ export function useApps(apps: readonly number[]): void {
 // Catalog index of a page's app, or -1 for pages without one.
 export const appOf = (page: number): number => current[page] ?? -1;
 
-// App name for a page; pages without an app become app-{id}.
-export const appName = (page: number): string => CATALOG[appOf(page)] ?? `app-${page}`;
+// App name for a page; a page without an app keeps its plain page name.
+export const appName = (page: number): string => CATALOG[appOf(page)] ?? `page ${page}`;
+
+// One sentence naming the requested pages that have no app, or '' when all have one.
+export function appNote(refs: readonly number[]): string {
+  const extra = [...new Set(refs.filter((page) => page >= PAGES))];
+  if (extra.length === 0) return '';
+  const one = extra.length === 1;
+  const shown = extra.slice(0, 5).map(String);
+  const last = extra.length > shown.length ? `${extra.length - shown.length} more` : shown.pop();
+  const list = one ? last : `${shown.join(', ')} and ${last}`;
+  const subject = one ? `Page ${list} has` : `Pages ${list} have`;
+  const rest = one ? 'it runs as a plain page' : 'they run as plain pages';
+  return `${subject} no app. Apps cover pages 0 to ${PAGES - 1}, so ${rest}.`;
+}
