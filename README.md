@@ -5,7 +5,7 @@
 **Watch, predict and compare page replacement, in a terminal window on a Hyprland desktop.**
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-7aa2f7)](LICENSE)
-![Version 0.4.0](https://img.shields.io/badge/version-0.4.0-9ece6a)
+![Version 0.5.0](https://img.shields.io/badge/version-0.5.0-9ece6a)
 ![Rust](https://img.shields.io/badge/Rust-engine-f7768e?logo=rust&logoColor=white)
 ![WebAssembly](https://img.shields.io/badge/WebAssembly-wasm--pack-654ff0?logo=webassembly&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-no%20framework-3178c6?logo=typescript&logoColor=white)
@@ -30,6 +30,10 @@ The math runs in a pure **Rust → WebAssembly** engine; the UI is plain **TypeS
 | --------------------------------------------- | ------------------------------------------ |
 | ![Settings dialog](docs/images/settings.png)  | ![Light theme](docs/images/light.png)      |
 
+<div align="center">
+  <img src="docs/images/phone.png" alt="Simulate view on a phone" width="300">
+</div>
+
 ## Features
 
 - Step through a reference string, with a plain-English or technical explanation of each decision.
@@ -46,6 +50,8 @@ The math runs in a pure **Rust → WebAssembly** engine; the UI is plain **TypeS
 - A kitty-style window with a Fastfetch pane, eleven wallpapers and a dark and a light theme.
 - Eleven colour palettes, with the primary, secondary, hit and miss colours adjustable.
 - An opening animation that types your own title, and short motion that respects reduce motion.
+- Works on phones, upright or sideways: the same layout packed tighter, with larger controls on
+  touch screens.
 - A settings dialog with a side menu, pages about the app and its author, and a three-step guide on
   first visit.
 
@@ -219,7 +225,7 @@ device. The system name is read only when you choose Match my system, and is nev
 | `engine/tests/`      | Engine behaviour tests                                        |
 | `src/core/`          | State, actions, presets, apps, catalogs, preferences, export  |
 | `src/views/`         | DOM rendering: the views, Fastfetch pane, settings and guide  |
-| `src/styles/`        | Colour tokens, base layout, window shell and one file per view |
+| `src/styles/`        | Colour tokens, base layout, window shell, motion, touch rules |
 | `src/assets/`        | Picture wallpapers and their thumbnails                       |
 | `src/main.ts`        | Startup, click and keyboard handling                          |
 | `bench/`             | The engine timed against a plain JavaScript copy              |

@@ -47,6 +47,11 @@ Verified 2026-11-30 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | Content shifts sideways when a list gets long           | A scrolling box needs `scrollbar-gutter: stable`; a sideways one needs `overflow-x: scroll`.          |
 | An animation replays on every redraw, or never plays    | Step effects need the `fx` class set only on a new step (`src/views/simulate.ts`); the rest live in `src/styles/motion.css`, off under reduced motion. |
 | The edit panel or the guide closes at once              | Expected with reduced motion. The fold needs `interpolate-size` (Chromium); other browsers only fade. Rules are in `src/styles/motion.css`. |
+| A folding box slides, then jumps away at the end       | It is a flex child kept at its content height, or its text was cleared first: it needs `min-height: 0` in the fold rules (`src/styles/motion.css`) and must keep its text while hidden. `npm run e2e` samples the heights. |
+| Phone: the page zooms into a field                      | Field text must be 16 px on touch screens (`src/styles/touch.css`).                                  |
+| Phone: controls look desktop-sized in device emulation  | Sizes follow `pointer: coarse`: turn on touch emulation, not only a narrow window.                    |
+| Phone: Tab order differs from the header on screen      | Expected at 700 px and narrower: CSS `order` moves the frame count and the pin.                       |
+| Phone on its side: no repository link under the window  | Expected: the window takes the whole screen. Settings still links the repository.                     |
 | An app shows a plain box icon                           | The app has no icon yet. A new app goes in `src/core/apps.ts` and `src/core/icons.ts`, in the same position. |
 | Chosen apps went back to the defaults                   | `localStorage['hyprpage.apps']` was invalid or cleared: it needs 2 to 16 distinct catalog numbers (0 to 15). |
 | Saved workloads are gone                                | Blocked storage keeps them for the visit only. Otherwise `localStorage['hyprpage.workloads']` was cleared; hand-edited entries with bad values are skipped. |

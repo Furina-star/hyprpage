@@ -53,7 +53,7 @@ that "reset preferences" removes. `state.preset` is the chosen entry; the menu v
 `shownEntry()`, which compares the screen with it, so nothing has to mark a workload as changed.
 `actions.ts` keeps your own app choice apart from the apps a saved workload puts on screen, and
 stores nothing while those are still showing. `main.ts` takes another tab's list from the `storage`
-event.
+event, including one with a `null` key, which means the other tab cleared everything.
 
 `colours.ts` lists the palettes and the roles that can be fine-tuned. Each palette defines eight
 accents, `--a-blue` to `--a-teal`, for both themes (`tokens.css` for Tokyo Night, `palettes.css` for
@@ -94,10 +94,10 @@ on the machine used for the benchmark below.
 ```
 .wallpaper        fixed behind everything, picked by <html data-wallpaper>
 .desk
-├── .win
+├── .win          the whole screen at 700 px and narrower, where the page scrolls
 │   ├── .win-body
 │   │   ├── #pane     Fastfetch (views/pane.ts), shown from 1100 px
-│   │   └── .app      header and the four views; scrolls inside the window
+│   │   └── .app      header and the four views; scrolls inside the window above 700 px
 │   └── .tabbar       view tabs, key hints, solve time, settings
 └── a.repo
 dialog#settings   Settings, About the app, About Me (views/settings.ts)
@@ -117,10 +117,40 @@ or at once on a click or key. Showing a view or a settings page slides it in. La
 `render()` rebuilds the frame cards, so `views/simulate.ts` adds `fx` to the hit or loaded card only
 when the step changes; redraws do not replay it.
 
-The edit panel and the guide also leave with motion: a transition folds them away while `display` is
-held back by `allow-discrete`, and `@starting-style` unfolds them. Folding needs
-`interpolate-size: allow-keywords`; a browser without it only fades them. In the Lab,
-`views/lab.ts` adds `fx` to a block only when the list type, the drawing or the first results change.
+The edit panel, the guide, the editor's error and note, and the Belady scan fold both ways: a
+transition collapses their height, padding and margin while `display` is held back by
+`allow-discrete`, and `@starting-style` unfolds them. Three things keep a fold from ending in a jump:
+
+- `min-height: 0`. These boxes are flex children, which otherwise refuse to shrink below their
+  content, so the height stays put and the box vanishes at the end.
+- The text stays while a box leaves. `views/editor.ts` only hides an error or note and rewrites it
+  when there is something new to say; the Belady scan keeps its rows the same way.
+- A negative top margin takes the flex gap with it.
+
+`<details>` sections fold the same way through `::details-content`. Folding needs
+`interpolate-size: allow-keywords`; a browser without it only fades. A box has no height while it
+unfolds, so `reveal()` in `main.ts` scrolls to an error after its animations finish. The Predict
+toggle and the Lab's list type swap their whole content at once and do not fold.
+
+In the Lab, `views/lab.ts` adds `fx` to a block only when the list type, the drawing or the first
+results change.
+
+## Phones and touch
+
+The phone layout is the desktop one adapted, not a second layout. `src/styles/touch.css` is imported
+last, so it only adds to the other sheets.
+
+| Condition                              | Effect                                                                    |
+| -------------------------------------- | ------------------------------------------------------------------------- |
+| `pointer: coarse`                      | Controls are at least 40 px high; 16 px field text stops iOS from zooming |
+| `max-width: 700px` (`shell.css`)       | The window fills the screen, the page scrolls, the tab bar sticks         |
+| `max-width: 700px` (`touch.css`)       | Header captions are not drawn and the controls pack into fewer rows       |
+| `max-width: 360px`                     | Tighter tab bar, so it stays on one row                                   |
+| Coarse pointer, 701 px up, 500 px high | A phone on its side: the window takes the screen, the repo pill is hidden |
+
+The phone header moves the frame count and the pin with CSS `order`, so there the order on screen
+differs from the keyboard focus order. Hover styles sit inside `@media (hover: hover)`, so a tap does
+not leave a control looking hovered.
 
 ## Benchmark
 
@@ -153,6 +183,9 @@ after checking that both give identical output. Measured on 2026-11-30 with Node
 - Lists that grow with the input (timeline, trace tables) are rebuilt only when their key changes
   (`state.version`, policy, labels and so on). A step only toggles classes.
 - Hidden views are not rendered. Analyze also skips its redraw while its inputs are unchanged.
+- Labels that `render()` revisits go through `setText()` (`views/dom.ts`), and the explanation is
+  rewritten only when it differs, so an unchanged redraw leaves them alone and a live region stays
+  quiet. The frame, swap and queue markup is still rebuilt on each step.
 - Long work stays off the main thread: the Lab counts in a worker that exists only while it runs.
 - One delegated click listener serves every control.
 - Playback is a `setTimeout` chain, so nothing runs while paused.
