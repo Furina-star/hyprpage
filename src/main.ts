@@ -356,8 +356,9 @@ function bind(): void {
   });
   // Another tab changed the saved list; taking it keeps a later save from undoing that.
   window.addEventListener('storage', (e) => {
-    if (e.key !== WORKLOADS_KEY) return;
-    state.saved = parseWorkloads(e.newValue);
+    // A null key means the other tab cleared everything.
+    if (e.key !== null && e.key !== WORKLOADS_KEY) return;
+    state.saved = parseWorkloads(readStore(WORKLOADS_KEY));
     render();
   });
   $('speed').addEventListener('change', (e) => {
