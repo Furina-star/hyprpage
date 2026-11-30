@@ -110,6 +110,11 @@ or at once on a click or key. Showing a view or a settings page slides it in. La
 `render()` rebuilds the frame cards, so `views/simulate.ts` adds `fx` to the hit or loaded card only
 when the step changes; redraws do not replay it.
 
+The edit panel and the guide also leave with motion: a transition folds them away while `display` is
+held back by `allow-discrete`, and `@starting-style` unfolds them. Folding needs
+`interpolate-size: allow-keywords`; a browser without it only fades them. In the Lab,
+`views/lab.ts` adds `fx` to a block only when the list type, the drawing or the first results change.
+
 ## Benchmark
 
 `npm run wasm && npm run bench` times the engine against `bench/engine.js`, a plain JavaScript copy,

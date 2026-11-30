@@ -1420,9 +1420,13 @@ await fresh();
 await view('lab');
 check('lab tab shows its view', await ev(`!document.getElementById('view-lab').hidden && document.querySelector('[data-action="view"][data-v="lab"]').getAttribute('aria-pressed') === 'true'`));
 check('lab says what Run will do', (await text('#labResult')).includes('100,000') && (await text('#labRun')) === 'Run', await text('#labResult'));
+// Counts the entrances of the results: the first ones rise, later progress does not.
+await ev(`window.__rose = 0; document.getElementById('labResult').addEventListener('animationstart', () => window.__rose++)`);
 await press('#labRun');
 check('lab run turns into stop', (await text('#labRun')) === 'Stop');
 await until(counted);
+await sleep(300);
+check('first results rise once, later progress is still', (await ev('window.__rose')) === 1, String(await ev('window.__rose')));
 await press('#labRun');
 const stopped = await text('#labCount');
 await sleep(500);
@@ -1441,6 +1445,23 @@ rows = await cells();
 check('equally likely pages: the four policies tie', rows[1] === '20.83* 20.83* 20.85* 20.83* 15.13', rows.join(' | '));
 await press('[data-action="lab-kind"][data-v="reused"]');
 check('belady share', (await text('#labShare')).includes('0.12%'), await text('#labShare'));
+// Inside the Lab, a new choice rises into place like the Table's styles; a redraw stays still.
+const rising = async () => (await Promise.all(['#labResult', '#labNote', '#labShare'].map((id) => ev(`document.querySelector('${id}').getAnimations().map((a) => a.animationName).join()`)))).join('|');
+await sleep(250);
+await press('[data-action="lab-show"][data-v="bars"]');
+check('switching the display rises', (await rising()) === 'fx-rise||', await rising());
+await sleep(250);
+await press('[data-action="lab-kind"][data-v="equal"]');
+check('switching the lists rises', (await rising()) === 'fx-rise|fx-rise|fx-rise', await rising());
+await sleep(250);
+await key('t');
+check('a redraw leaves the Lab still', (await rising()) === '||', await rising());
+await key('t');
+await view('simulate');
+await view('lab');
+check('coming back slides the view only', (await rising()) === '||', await rising());
+await press('[data-action="lab-kind"][data-v="reused"]');
+await press('[data-action="lab-show"][data-v="table"]');
 for (let pass = 0; pass < 2; pass++) {
   const theme = await ev('document.documentElement.dataset.theme');
   for (const show of ['table', 'bars', 'lines']) {

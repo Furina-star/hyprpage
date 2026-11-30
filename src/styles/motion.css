@@ -125,6 +125,8 @@
   #predictPrompt,
   #guessBtns,
   #belady:not(:empty),
+  #labProgress,
+  :is(#labResult, #labNote, #labShare, #labExample).fx,
   details[open] > :not(summary) {
     animation: fx-rise 160ms ease-out;
   }

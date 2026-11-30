@@ -104,6 +104,35 @@ function status(): string {
   return lab.status === 'running' ? done : '';
 }
 
+// What was last on screen: the list type, the drawing and whether there were results.
+let seen: { kind: ListKind; drawing: string; found: boolean } | undefined;
+const rested = (e: Event) => (e.currentTarget as Element).classList.remove('fx');
+
+// Restart the rise on the parts a new choice changed; redraws and progress updates leave them still.
+// The first draw rides on the view's own slide.
+function enter(found: boolean): void {
+  const now = { kind: lab.kind, drawing: lab.show === 'bars' ? `bars ${state.frames}` : lab.show, found };
+  const was = seen;
+  seen = now;
+  if (!was || state.view !== 'lab') return;
+  const kind = was.kind !== now.kind;
+  const results = kind || was.found !== now.found;
+  const ids = [
+    ...(results || was.drawing !== now.drawing ? ['labResult'] : []),
+    ...(kind ? ['labNote'] : []),
+    ...(results ? ['labShare', 'labExample'] : []),
+  ];
+  for (const id of ids) {
+    const el = $(id);
+    el.classList.remove('fx');
+    // Reading the layout between the two lets the same animation start again.
+    void el.offsetWidth;
+    el.classList.add('fx');
+    // Dropped when done, so showing the view again does not replay it.
+    el.addEventListener('animationend', rested);
+  }
+}
+
 export function renderLab(): void {
   markOn('lab-kind', lab.kind);
   markOn('lab-show', lab.show);
@@ -120,6 +149,7 @@ export function renderLab(): void {
   const [share, example] = belady(t);
   put('labShare', share);
   put('labExample', example);
+  enter(t !== null && t !== undefined);
 }
 
 let pending = 0;

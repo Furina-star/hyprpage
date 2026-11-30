@@ -17,6 +17,8 @@
 - A Lab tab: average page faults over 100,000 generated reference strings of each of two types, as a
   table, bars or lines, with the share that shows Belady's anomaly and one example to load. It runs
   in a background worker, with progress and Stop.
+- The edit panel and the guide open and close with motion, and new choices in the Lab rise into
+  place. All are off with reduced motion.
 
 ### Changed
 
