@@ -76,6 +76,11 @@ function download(name: string, text: string, type: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// A folding box has no height yet, so scroll to it once it has finished unfolding.
+function reveal(box: HTMLElement): void {
+  void Promise.allSettled(box.getAnimations().map((a) => a.finished)).then(() => box.scrollIntoView({ block: 'nearest' }));
+}
+
 // Manual stepping always pauses playback.
 function step(cursor: number): void {
   stop();
@@ -156,7 +161,7 @@ function onClick(e: MouseEvent): void {
     case 'guide-again':
       closeSettings();
       openGuide();
-      $('guide').scrollIntoView({ block: 'nearest' });
+      reveal($('guide'));
       // A keyboard user would otherwise be left back on the settings button.
       if (e.detail === 0) $('guideNext').focus();
       break;
@@ -225,7 +230,7 @@ function onClick(e: MouseEvent): void {
     case 'dock':
       dockRef(Number(v));
       // The message sits above the views, which can be off screen on a phone.
-      if (state.refsError) $('refsError').scrollIntoView({ block: 'nearest' });
+      if (state.refsError) reveal($('refsError'));
       break;
     case 'explain':
       state.explain = v === 'tech' ? 'tech' : 'plain';

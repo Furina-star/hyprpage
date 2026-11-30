@@ -1325,10 +1325,12 @@ await expectMove('a redraw leaves swap still', '#swap .swapped:last-child', '');
 await key('t');
 await click('[data-action="edit"]');
 await expectMove('the editor slides in', '#editor', 'fx-rise');
+// The note and the error fold open like the panel, so nothing below them jumps.
+const folding = (sel) => ev(`(document.querySelector(${JSON.stringify(sel)})?.getAnimations() ?? []).map((a) => a.transitionProperty).filter(Boolean).join()`);
 await apply('0 1 9');
-await expectMove('the note slides in', '#refsNote', 'fx-rise');
+check('the note folds open', (await folding('#refsNote')).includes('height'), await folding('#refsNote'));
 await apply('x');
-await expectMove('the error slides in', '#refsError', 'fx-rise');
+check('the error folds open', (await folding('#refsError')).includes('height'), await folding('#refsError'));
 await click('[data-action="edit"]');
 await sleep(250);
 await expectMove('dock apps start still', '#dock .dock-app:last-child', '');
@@ -1380,6 +1382,58 @@ for (const [name, sel, open, close] of [
   await click(close);
   await sleep(250);
 }
+
+// A fold moves a little each frame: no single frame may take most of the height.
+const heights = (selector, act) =>
+  ev(`new Promise((done) => { const out = []; const t0 = performance.now(); const sample = () => { out.push(document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect().height); performance.now() - t0 < 400 ? requestAnimationFrame(sample) : done(out); }; sample(); ${act}; })`);
+const smooth = (name, h, grows) => {
+  const full = Math.max(...h);
+  const ends = grows ? h[0] < 1 && h.at(-1) >= full - 1 : h[0] >= full - 1 && h.at(-1) < 1;
+  const step = Math.max(...h.slice(1).map((v, i) => Math.abs(v - h[i])));
+  check(name, full > 0 && ends && step <= full * 0.45, `full ${full} step ${step} ${h.map(Math.round).join()}`);
+};
+const act = (action) => `document.querySelector('[data-action="${action}"]').click()`;
+const applying = (refs) => `document.getElementById('refs').value = '${refs}'; ${act('apply')}`;
+await fresh();
+await key('t');
+await key('t');
+await sleep(250);
+smooth('edit opens without a jump', await heights('#editor', act('edit')), true);
+smooth('edit closes without a jump', await heights('#editor', act('edit')), false);
+await heights('#editor', act('edit'));
+smooth('Apply closes without a jump', await heights('#editor', act('apply')), false);
+smooth('the guide opens without a jump', await heights('#guide', act('guide-open')), true);
+smooth('the guide closes without a jump', await heights('#guide', act('guide-close')), false);
+await click('[data-action="edit"]');
+await sleep(250);
+smooth('the note opens without a jump', await heights('#refsNote', applying('0 1 9')), true);
+smooth('the note closes without a jump', await heights('#refsNote', `const s = document.getElementById('preset'); s.value = 'class'; s.dispatchEvent(new Event('change'))`), false);
+await click('[data-action="edit"]');
+await sleep(250);
+smooth('the error opens without a jump', await heights('#refsError', applying('x')), true);
+smooth('the error closes without a jump', await heights('#refsError', applying('1 2 3')), false);
+// A second press while the panel is still moving settles on closed.
+await ev(act('edit'));
+await sleep(40);
+await ev(act('edit'));
+await sleep(400);
+const settled = await ev(`const e = document.getElementById('editor'); [e.hidden, e.getBoundingClientRect().height]`);
+check('a quick double press ends closed', settled[0] === true && settled[1] === 0, JSON.stringify(settled));
+await motion('reduce');
+const still = await heights('#editor', act('edit'));
+check('reduced motion opens the editor at once', still[1] > 0 && still[1] === still.at(-1), still.map(Math.round).join());
+await click('[data-action="edit"]');
+await motion('no-preference');
+// The full-list error scrolls into view on a phone even though it grows from nothing.
+await phone(390, 664);
+await fresh();
+await key('t');
+await ev(`document.getElementById('refs').value = Array(64).fill(1).join(); document.querySelector('[data-action="apply"]').click()`);
+await sleep(300);
+await ev(`document.querySelector('#dock .dock-app').scrollIntoView({ block: 'center' })`);
+await click('#dock .dock-app');
+await sleep(900);
+check('the full error is on screen after it unfolds', await ev(`const r = document.getElementById('refsError').getBoundingClientRect(); r.height > 0 && r.top >= 0 && r.bottom <= innerHeight`), await ev(`const e = document.getElementById('refsError'); const r = e.getBoundingClientRect(); [e.hidden, r.top, r.height, innerHeight, scrollY, e.textContent].join()`));
 
 // Replay starts from the top, even when the app itself is scrolled.
 await screen(1280, 700);

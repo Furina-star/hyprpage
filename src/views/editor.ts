@@ -70,13 +70,14 @@ export function renderEditor(): void {
   const error = $('refsError');
   // Written only on change, so a screen reader does not repeat the alert.
   const message = state.refsError ? `refs: ${state.refsError}` : (state.saveError ?? '');
+  // A leaving box keeps its text, so it folds from its full height; a returning one is announced again.
+  if (message && (error.hidden || error.textContent !== message)) error.textContent = message;
   error.hidden = !message;
-  if (error.textContent !== message) error.textContent = message;
   input.classList.toggle('bad', !!state.refsError);
 
   // Names new apps and pages without one, also after the panel has closed.
   const note = state.labels === 'apps' ? [addedNote(state.added), appNote(state.refs)].filter(Boolean).join(' ') : '';
   const noteBox = $('refsNote');
+  if (note && (noteBox.hidden || noteBox.textContent !== note)) noteBox.textContent = note;
   noteBox.hidden = !note;
-  if (noteBox.textContent !== note) noteBox.textContent = note;
 }

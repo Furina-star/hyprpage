@@ -64,9 +64,13 @@
     animation: fx-fade 160ms ease-out;
   }
 
-  /* The edit panel and the guide fold away; `display` holds on until they have left. */
+  /* The edit panel, the guide and the reference messages fold away; `display` holds on until they have left. */
   .editor,
-  .guide {
+  .guide,
+  .refs-error,
+  .refs-note {
+    /* Flex children keep their content height unless told otherwise, which would stop the fold. */
+    min-height: 0;
     interpolate-size: allow-keywords;
     overflow: clip;
     transition:
@@ -79,7 +83,9 @@
   }
 
   .editor[hidden],
-  .guide[hidden] {
+  .guide[hidden],
+  .refs-error[hidden],
+  .refs-note[hidden] {
     opacity: 0;
     translate: 0 -8px;
   }
@@ -95,7 +101,9 @@
   /* Folding needs `height: auto` to be animatable; elsewhere they only fade. The margin eats the header gap. */
   @supports (interpolate-size: allow-keywords) {
     .editor[hidden],
-    .guide[hidden] {
+    .guide[hidden],
+    .refs-error[hidden],
+    .refs-note[hidden] {
       height: 0;
       padding-block: 0;
       margin-top: -8px;
@@ -103,7 +111,9 @@
 
     @starting-style {
       .editor,
-      .guide {
+      .guide,
+      .refs-error,
+      .refs-note {
         height: 0;
         padding-block: 0;
         margin-top: -8px;
@@ -120,8 +130,6 @@
   /* A rebuilt trace and whatever opens rises into place. */
   .trace > *,
   #editor,
-  #refsNote,
-  #refsError,
   #predictPrompt,
   #guessBtns,
   #belady:not(:empty),
