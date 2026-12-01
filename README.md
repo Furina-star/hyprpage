@@ -30,9 +30,11 @@ The math runs in a pure **Rust → WebAssembly** engine; the UI is plain **TypeS
 | --------------------------------------------- | ------------------------------------------ |
 | ![Settings dialog](docs/images/settings.png)  | ![Light theme](docs/images/light.png)      |
 
-<div align="center">
-  <img src="docs/images/phone.png" alt="Simulate view on a phone" width="300">
-</div>
+### On a phone
+
+| Simulate                                           | Analyze                                                   | Table                                                 |
+| -------------------------------------------------- | --------------------------------------------------------- | ----------------------------------------------------- |
+| ![Simulate view on a phone](docs/images/phone.png) | ![Analyze view on a phone](docs/images/phone-analyze.png) | ![Table view on a phone](docs/images/phone-table.png) |
 
 ## Features
 
