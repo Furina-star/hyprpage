@@ -15,6 +15,8 @@
 - The policy tabs, the pin and the `1-4 policy` hint are hidden until the switcher is on.
 - Analyze and the Lab list the main algorithm first and mark it; the scoreboard rows are plain text
   while the switcher is off. Analyze, Simulate's "so far" line and the Lab still show every algorithm.
+- The Analyze heading names the algorithm its totals belong to ("FIFO · final, after all 12
+  requests"), so a Lab example loaded under another main algorithm is not read as FIFO's numbers.
 - Lab, About and help text rewritten in plain words: what a page fault is, what a row, a column and a
   number mean, and what OPT is.
 - Solving is 3.8× faster (1.10 ms to 0.29 ms at 64 references): the engine returns counts for every
