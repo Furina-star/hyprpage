@@ -360,19 +360,20 @@
   color: var(--muted);
 }
 
-.swatch {
+.legend .dot {
   display: inline-block;
   width: 10px;
   height: 10px;
   margin-right: 6px;
+  vertical-align: -1px;
   background: var(--panel);
 }
 
-.swatch.loaded {
+.legend .dot.loaded {
   background: var(--tint-loaded);
 }
 
-.swatch.victim {
+.legend .dot.victim {
   background: var(--tint-next);
 }
 

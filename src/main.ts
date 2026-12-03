@@ -19,7 +19,8 @@ import { render } from './views/app';
 import { forgetName, renderEditor } from './views/editor';
 import { $ } from './views/dom';
 import { initHints } from './views/hints';
-import { closeGuide, initGuide, nextGuide, openGuide } from './views/guide';
+import { chooseDoor, doorsOpen, initDoors } from './views/doors';
+import { closeGuide, nextGuide, openGuide } from './views/guide';
 import { openingIntro, playIntro } from './views/intro';
 import { renderLab, toggleLab } from './views/lab';
 import { bindSettings, buildSettings, closeSettings, openSettings, pickWallpaper, settingsOpen, showTab } from './views/settings';
@@ -284,6 +285,9 @@ function onClick(e: MouseEvent): void {
       reveal($('belady'));
       break;
     }
+    case 'door':
+      if (v === 'new' || v === 'algo' || v === 'skip') chooseDoor(v);
+      break;
     case 'guide-open':
       openGuide();
       break;
@@ -357,7 +361,11 @@ function onKey(e: KeyboardEvent): void {
     e.preventDefault();
     step(state.cursor + 1);
   } else if (k === 'r') reset();
-  else if (k === 'Escape') closeGuide();
+  else if (k === 'Escape') {
+    // The question is skippable: Escape answers "Just open it".
+    if (doorsOpen()) chooseDoor('skip');
+    else closeGuide();
+  }
   else if ((k === 't' || k === 'T') && !e.repeat) toggleTheme();
   else if ((k === 'c' || k === 'C') && !e.repeat) setPalette(nextPalette(state.palette));
   else if (k === 's' || k === 'S') {
@@ -430,7 +438,7 @@ async function main(): Promise<void> {
   initHints();
   loadPreset('class');
   focusContent();
-  initGuide();
+  initDoors();
   openingIntro();
 }
 

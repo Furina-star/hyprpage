@@ -7,7 +7,7 @@ import { $, setText } from './dom';
 const PURPOSE =
   'Memory is small. When a page you ask for is not in memory, that is a page fault. The algorithm decides which page to kick out. Watch it happen, one request at a time.';
 
-// The legend swatch classes match the card colours: loaded, next to go, and the plain card.
+// The legend dot classes match the card colours: loaded, next to go, and the plain card.
 const LEGEND = {
   plain: [
     ['loaded', 'just loaded'],
@@ -36,6 +36,6 @@ export function renderLayers(): void {
   // Predict mode shows no next victim on the cards, so the legend leaves it out too.
   const entries = LEGEND[state.explain].filter(([kind]) => !(state.predict && kind === 'victim'));
   $('legend').innerHTML = entries
-    .map(([kind, label]) => `<span><i class="swatch ${kind}"></i>${label}</span>`)
+    .map(([kind, label]) => `<span><i class="dot ${kind}"></i>${label}</span>`)
     .join('');
 }

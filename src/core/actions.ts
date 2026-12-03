@@ -302,8 +302,11 @@ export function setApps(apps: number[]): void {
 export function setHelp(level: HelpLevel): void {
   Object.assign(state, applyHelp(level, state));
   writeStore(KEY.help, level);
-  writeStore(KEY.explain, state.explain);
-  writeStore(KEY.hints, state.hints ? 'on' : 'off');
+  // "Just open it" changes no setting, so it stores none.
+  if (level !== 'skip') {
+    writeStore(KEY.explain, state.explain);
+    writeStore(KEY.hints, state.hints ? 'on' : 'off');
+  }
   changed();
 }
 

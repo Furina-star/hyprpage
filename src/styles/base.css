@@ -336,3 +336,28 @@ input.bad {
   padding: 16px;
   white-space: pre-wrap;
 }
+
+/* First-visit question: a panel like the guide, with buttons that wrap on a narrow screen. */
+.doors {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--tint-on);
+}
+
+.doors p {
+  flex: 1 1 100%;
+}
+
+.doors .btn {
+  flex: 1 1 200px;
+  white-space: normal;
+  text-align: left;
+}
+
+/* The control the current tip points at gets a fill, never an outline. */
+:is(.setup, .btn, .say).guide-target {
+  background: var(--tint-next);
+}

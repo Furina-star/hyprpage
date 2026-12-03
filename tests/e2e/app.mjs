@@ -100,36 +100,88 @@ await sleep(1500);
 await ev(`localStorage.clear(); localStorage.setItem('hyprpage.theme','dark'); localStorage.setItem('hyprpage.switcher','on'); location.reload()`);
 await sleep(1500);
 
-// First-run guide: shown once, steps through, closes, reopens from `?`.
+// First visit: three doors, then tips that point at the real controls.
 const reload = async () => {
   await ev('location.reload()');
   await sleep(1500);
 };
-const guideShown = () => ev(`!!document.getElementById('guide')?.offsetParent`);
+const onScreen = (sel) => ev(`!!document.querySelector(${JSON.stringify(sel)})?.offsetParent`);
+const guideShown = () => onScreen('#guide');
 const guideText = () => ev(`document.getElementById('guideText')?.textContent ?? 'no #guideText'`);
 const guideClick = (a) => ev(`document.querySelector('[data-action="${a}"]')?.click()`);
-check('guide shows on first run', await guideShown());
-check('guide step 1', (await guideText()) === '1. Pick a workload and the number of frames.', await guideText());
-const guideBorders = await borders();
-check('guide has no borders', guideBorders.length === 0, guideBorders.join(' '));
+const door = (v) => ev(`document.querySelector('[data-action="door"][data-v="${v}"]').click()`);
+const filled = (sel) => ev(`document.querySelector(${JSON.stringify(sel)}).classList.contains('guide-target')`);
+const fills = () => ev(`document.querySelectorAll('.guide-target').length`);
+const stored = (k) => ev(`localStorage.getItem('hyprpage.${k}')`);
+const fresh_ = async () => {
+  await ev(`localStorage.clear(); localStorage.setItem('hyprpage.theme','dark'); localStorage.setItem('hyprpage.switcher','on')`);
+  await reload();
+};
+check('fresh storage shows the doors, not the guide', (await onScreen('#doors')) && !(await guideShown()));
+const doorBorders = await borders();
+check('doors have no borders', doorBorders.length === 0, doorBorders.join(' '));
+await send('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: false });
+check('doors fit 320 px', await noOverflow());
+await send('Emulation.clearDeviceMetricsOverride');
+await shot('doors');
+
+// Door A: new to this.
+await door('new');
+check('door new hides the doors and opens tip 1 on the setup row', !(await onScreen('#doors')) && (await guideShown()) && (await guideText()) === '1. Pick a workload and how many memory slots.' && (await filled('.top .setup')) && (await fills()) === 1, await guideText());
+check('door new stores plain, hints on, seen', (await stored('help')) === 'new' && (await stored('guideSeen')) === '1' && (await onScreen('#purpose')));
 await shot('guide');
 await guideClick('guide-next');
-check('guide step 2', (await guideText()) === '2. Press Next ▶ to handle one request.', await guideText());
+check('tip 2 fills the Next button', (await guideText()) === '2. Press Next ▶ to handle one request.' && (await filled('#view-simulate [data-action="next"]')) && !(await filled('.top .setup')) && (await fills()) === 1, await guideText());
 await guideClick('guide-next');
-check('guide step 3', (await guideText()) === '3. Read the sentence above the frames: it says what happened and why.', await guideText());
+check('tip 3 fills the sentence', (await guideText()) === '3. Read this sentence: it says what happened and why.' && (await filled('#say')) && (await fills()) === 1, await guideText());
 await guideClick('guide-next');
-check('finishing hides the guide', !(await guideShown()) && (await ev(`localStorage.getItem('hyprpage.guideSeen')`)) === '1');
+check('Done hides the guide and clears the fill', !(await guideShown()) && (await fills()) === 0 && (await stored('guideSeen')) === '1');
 await reload();
-check('guide stays away after finishing', !(await guideShown()));
+check('after a door a reload shows neither doors nor guide', !(await onScreen('#doors')) && !(await guideShown()));
 await guideClick('guide-open');
-check('? reopens the guide at step 1', (await guideShown()) && (await guideText()).startsWith('1.'));
+check('? reopens the tips at tip 1', (await guideShown()) && (await guideText()).startsWith('1.') && (await filled('.top .setup')));
 await key('Escape');
-check('Escape closes the guide', !(await guideShown()));
-await ev(`localStorage.removeItem('hyprpage.guideSeen')`);
+check('Escape closes the guide and clears the fill', !(await guideShown()) && (await fills()) === 0);
+
+// Door B: knows the algorithm.
+await fresh_();
+await door('algo');
+check('door algo is technical, hints off, one tip on edit', (await text('#explain')).includes('READY') && !(await onScreen('#purpose')) && (await stored('hints')) === 'off' && (await guideText()) === 'Edit sets the list. Analyze, Table and Lab hold the results. Press ? to see this again.' && (await filled('[data-action="edit"]')) && (await text('#guideNext')) === 'Done', await guideText());
+await guideClick('guide-next');
+check('the one tip ends the tour', !(await guideShown()) && (await fills()) === 0);
 await reload();
+check('door algo survives a reload with no doors', !(await onScreen('#doors')) && !(await guideShown()) && (await stored('help')) === 'algo');
+await guideClick('guide-open');
+check('? reopens the algorithm tip', (await guideText()).startsWith('Edit sets the list'));
 await guideClick('guide-close');
+
+// Door C: just open it.
+await fresh_();
+await door('skip');
+check('door skip opens no guide and changes no setting', !(await onScreen('#doors')) && !(await guideShown()) && (await stored('explain')) === null && (await stored('hints')) === null && (await stored('guideSeen')) === '1' && (await stored('help')) === 'skip');
 await reload();
-check('guide stays away after close', !(await guideShown()));
+check('door skip survives a reload', !(await onScreen('#doors')) && !(await guideShown()));
+await guideClick('guide-open');
+check('? after skip shows the new-visitor tips', (await guideText()).startsWith('1. Pick a workload'));
+
+// Escape on the doors answers "Just open it".
+await fresh_();
+await key('Escape');
+check('Escape on the doors acts as Just open it', !(await onScreen('#doors')) && !(await guideShown()) && (await stored('help')) === 'skip');
+
+// A returning visitor with only the old guide flag sees nothing, and nothing is written for them.
+await ev(`localStorage.clear(); localStorage.setItem('hyprpage.guideSeen', '1')`);
+await reload();
+check('returning visitor gets no doors and no guide', !(await onScreen('#doors')) && !(await guideShown()) && (await stored('help')) === null);
+
+// A junk stored level counts as none: the doors show and work.
+await ev(`localStorage.clear(); localStorage.setItem('hyprpage.help', 'zzz')`);
+await reload();
+check('junk help level shows the doors', await onScreen('#doors'));
+await door('new');
+check('a door works after junk', (await stored('help')) === 'new' && (await guideShown()));
+await ev(`localStorage.clear(); localStorage.setItem('hyprpage.theme','dark'); localStorage.setItem('hyprpage.switcher','on'); localStorage.setItem('hyprpage.guideSeen', '1')`);
+await reload();
 
 // Storage that throws must not stop the app from loading (only on the `?blocked` URL).
 await send('Page.addScriptToEvaluateOnNewDocument', {
@@ -141,18 +193,27 @@ const open = async (url) => {
 };
 await open(`${URL_}?blocked`);
 check('loads with storage blocked', (await ev(`document.getElementById('explain')?.textContent ?? ''`)).includes('12 requests'));
+check('blocked storage still shows the doors', await onScreen('#doors'));
+await door('algo');
+check('a door applies for the visit with storage blocked', !(await onScreen('#doors')) && (await text('#explain')).includes('READY') && !(await onScreen('#purpose')));
 await open(URL_);
 await ev(`localStorage.setItem('hyprpage.guideSeen', '1')`);
 await reload();
 
 // First-screen layers: purpose box, legend, term hints, plain vocabulary, app map.
-const onScreen = (sel) => ev(`!!document.querySelector(${JSON.stringify(sel)})?.offsetParent`);
 const fs_purpose = await text('#purpose');
 check('purpose box explains a page fault', (await onScreen('#purpose')) && fs_purpose.includes('page fault') && fs_purpose.includes('kick out'), fs_purpose);
 check('app map hidden while hints are on', !(await onScreen('#where')));
 check('setup row says slots, with memory slots on hover', (await text('#framesLbl')) === 'slots' && (await ev(`document.getElementById('framesLbl').title`)) === 'memory slots', await text('#framesLbl'));
 const fs_legend = await text('#legend');
 check('legend uses plain labels', fs_legend.includes('just loaded') && fs_legend.includes('about to be kicked out') && fs_legend.includes('stays'), fs_legend);
+// The legend dots sit inline beside their words and are small squares, not Settings' palette swatches.
+const fs_dots = await ev(`[...document.querySelectorAll('#legend span')].map((s) => {
+  const dot = s.firstElementChild.getBoundingClientRect();
+  const row = s.getBoundingClientRect();
+  return dot.width <= 12 && row.height < 24 && dot.top >= row.top - 2 && dot.bottom <= row.bottom + 2;
+}).join()`);
+check('legend dots are small and level with their words', fs_dots === 'true,true,true', fs_dots);
 check('plain card head says slot 0', (await text('.card .card-head')).startsWith('slot 0'), await text('.card .card-head'));
 await click('#timeline [data-step="4"]');
 check('plain step sentence has a hint term', (await ev(`document.querySelectorAll('#explain .term').length`)) > 0);

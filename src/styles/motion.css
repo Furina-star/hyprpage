@@ -15,7 +15,7 @@
   }
 
   /* The rest rises into place in reading order, finishing within a second. */
-  html[data-intro='play'] :is(.pane, .top > .row:first-child > .btn, .top > .row + .row, .guide, .view > *, .tabbar) {
+  html[data-intro='play'] :is(.pane, .top > .row:first-child > .btn, .top > .row + .row, .guide, .doors, .view > *, .tabbar) {
     animation: intro-rise 200ms var(--rise-at) ease-out backwards;
   }
 
@@ -31,7 +31,8 @@
     --rise-at: 560ms;
   }
 
-  .guide {
+  .guide,
+  .doors {
     --rise-at: 600ms;
   }
 
@@ -67,6 +68,7 @@
   /* The edit panel, the guide, the messages and the scan fold away; `display` holds on until they have left. */
   .editor,
   .guide,
+  .doors,
   .refs-error,
   .refs-note,
   .belady {
@@ -85,6 +87,7 @@
 
   .editor[hidden],
   .guide[hidden],
+  .doors[hidden],
   .refs-error[hidden],
   .refs-note[hidden],
   .belady[hidden] {
@@ -94,7 +97,8 @@
 
   /* A transition, so the opening's own animation on the guide does not start it a second time. */
   @starting-style {
-    .guide {
+    .guide,
+    .doors {
       opacity: 0;
       translate: 0 8px;
     }
@@ -104,6 +108,7 @@
   @supports (interpolate-size: allow-keywords) {
     .editor[hidden],
     .guide[hidden],
+    .doors[hidden],
     .refs-error[hidden],
     .refs-note[hidden],
     .belady[hidden] {
@@ -115,6 +120,7 @@
     @starting-style {
       .editor,
       .guide,
+      .doors,
       .refs-error,
       .refs-note,
       .belady {

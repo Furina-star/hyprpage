@@ -1,45 +1,62 @@
-// First-run guide: a three-step, non-blocking panel that is shown once and reopened by `?`.
+// First-run guide: a short, non-blocking panel whose tips point at the real controls; reopened by `?`.
 
-import { KEY, readStore, writeStore } from '../core/storage';
+import type { HelpLevel } from '../core/help';
+import { state } from '../core/state';
+import { KEY, writeStore } from '../core/storage';
 import { $ } from './dom';
 
-const STEPS = [
-  '1. Pick a workload and the number of frames.',
-  '2. Press Next ▶ to handle one request.',
-  '3. Read the sentence above the frames: it says what happened and why.',
-];
+type Tip = { text: string; target: string };
+
+// Tips per level; each target is the control that gets a colour fill while its tip shows.
+const TIPS: Record<'new' | 'algo', Tip[]> = {
+  new: [
+    { text: 'Pick a workload and how many memory slots.', target: '.top .setup' },
+    { text: 'Press Next ▶ to handle one request.', target: '#view-simulate [data-action="next"]' },
+    { text: 'Read this sentence: it says what happened and why.', target: '#say' },
+  ],
+  algo: [
+    { text: 'Edit sets the list. Analyze, Table and Lab hold the results. Press ? to see this again.', target: '[data-action="edit"]' },
+  ],
+};
+let tips: Tip[] = TIPS.new;
 let at = 0;
 
-// Show the current step; the last one offers to finish.
-function draw(): void {
-  $('guideText').textContent = STEPS[at];
-  $('guideNext').textContent = at === STEPS.length - 1 ? 'Done' : 'Next tip';
+// Move the fill to the current tip's control.
+function mark(): void {
+  for (const el of document.querySelectorAll('.guide-target')) el.classList.remove('guide-target');
+  if (!$('guide').hidden) document.querySelector(tips[at].target)?.classList.add('guide-target');
 }
 
-// Show the guide from its first step.
-export function openGuide(): void {
+// Show the current tip; the last one offers to finish.
+function draw(): void {
+  const prefix = tips.length > 1 ? `${at + 1}. ` : '';
+  $('guideText').textContent = prefix + tips[at].text;
+  $('guideNext').textContent = at === tips.length - 1 ? 'Done' : 'Next tip';
+  mark();
+}
+
+// Show the guide from its first tip; with no level given it follows the help level, and "new" tips cover the rest.
+export function openGuide(level: HelpLevel | null = state.help): void {
+  tips = TIPS[level === 'algo' ? 'algo' : 'new'];
   at = 0;
-  draw();
+  // Shown first: the fill is placed only while the guide is on screen.
   $('guide').hidden = false;
+  draw();
 }
 
 // Closing early counts as seen, so the panel does not come back by itself.
 export function closeGuide(): void {
   if ($('guide').hidden) return;
   $('guide').hidden = true;
+  mark();
   writeStore(KEY.guide, '1');
 }
 
-// Advance one step, closing after the last.
+// Advance one tip, closing after the last.
 export function nextGuide(): void {
-  if (at === STEPS.length - 1) closeGuide();
+  if (at === tips.length - 1) closeGuide();
   else {
     at++;
     draw();
   }
-}
-
-// Open the guide only for a first visit.
-export function initGuide(): void {
-  if (readStore(KEY.guide) === null) openGuide();
 }
