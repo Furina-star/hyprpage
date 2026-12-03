@@ -14,6 +14,8 @@ export const KEY = {
   tune: 'hyprpage.tune',
   title: 'hyprpage.title',
   guide: 'hyprpage.guideSeen',
+  help: 'hyprpage.help',
+  hints: 'hyprpage.hints',
 };
 
 // Read a preference; null when storage is blocked.

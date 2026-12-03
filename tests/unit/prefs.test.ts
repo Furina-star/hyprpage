@@ -25,6 +25,8 @@ test('empty storage gives the defaults', () => {
     palette: 'tokyo',
     tune: {},
     title: '',
+    help: null,
+    hints: true,
   });
 });
 
@@ -90,4 +92,13 @@ test('the algorithm switcher is off unless stored as on', () => {
 test('a bad stored or URL main algorithm falls back to the built-in FIFO', () => {
   assert.equal(loadPrefs(from({ 'hyprpage.default': 'clock' }), { ...env, urlDefault: 'nope' }).defaultPolicy, 'fifo');
   assert.equal(loadPrefs(from({ 'hyprpage.default': 'lru' }), { ...env, urlDefault: 'nope' }).defaultPolicy, 'lru');
+});
+
+test('the help level and term hints load with validation', () => {
+  assert.equal(loadPrefs(from({ 'hyprpage.help': 'algo' }), env).help, 'algo');
+  assert.equal(loadPrefs(from({ 'hyprpage.guideSeen': '1' }), env).help, 'skip');
+  const junk = loadPrefs(from({ 'hyprpage.help': '{', 'hyprpage.hints': 'banana' }), env);
+  assert.equal(junk.help, null);
+  assert.equal(junk.hints, true);
+  assert.equal(loadPrefs(from({ 'hyprpage.hints': 'off' }), env).hints, false);
 });

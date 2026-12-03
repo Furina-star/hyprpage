@@ -3,6 +3,7 @@
 import { belady_scan } from '../pkg/hyprpage_engine.js';
 import { DEFAULT_APPS } from './apps';
 import type { PaletteId, Tune } from './colours';
+import type { HelpLevel } from './help';
 import type { BeladyReport, ExplainMode, Labels, PolicyId, Simulation, Step, Theme, TraceTab, ViewId, DistroChoice, WallpaperId } from './types';
 import { simFor, solveAll } from './solve';
 import type { Solved } from './solve';
@@ -39,6 +40,8 @@ export interface AppState {
   palette: PaletteId;
   tune: Tune;
   title: string;
+  help: HelpLevel | null;
+  hints: boolean;
   belady: BeladyReport | null;
   beladyOpen: boolean;
   view: ViewId;
@@ -78,6 +81,8 @@ export const state: AppState = {
   palette: 'tokyo',
   tune: {},
   title: '',
+  help: null,
+  hints: true,
   belady: null,
   beladyOpen: false,
   view: 'simulate',

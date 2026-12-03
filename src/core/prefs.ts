@@ -2,6 +2,7 @@
 
 import { parseApps } from './apps.ts';
 import { parsePalette, parseTune, type PaletteId, type Tune } from './colours.ts';
+import { parseHelp, settleHelp, type HelpLevel } from './help.ts';
 import { isPolicy } from './presets.ts';
 import { KEY } from './storage.ts';
 import { cleanTitle } from './title.ts';
@@ -31,6 +32,10 @@ export interface Prefs {
   tune: Tune;
   // Own title text; empty shows the default.
   title: string;
+  // The visitor's help level; null until the doors are answered.
+  help: HelpLevel | null;
+  // Whether hard terms get hover definitions.
+  hints: boolean;
 }
 
 // A stored value when it is one of the allowed ones, else the fallback.
@@ -62,5 +67,7 @@ export function loadPrefs(
     palette: parsePalette(read(KEY.palette)),
     tune: parseTune(read(KEY.tune)),
     title: cleanTitle(read(KEY.title)),
+    help: settleHelp(parseHelp(read(KEY.help)), read(KEY.guide) !== null),
+    hints: read(KEY.hints) !== 'off',
   };
 }
