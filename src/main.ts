@@ -4,7 +4,7 @@ import { version } from '../package.json';
 import './styles/index.css';
 import init, { default_policy } from './pkg/hyprpage_engine.js';
 import { DEFAULT_APPS, addPage, assignApp, randomRefs, removePage, shuffleApps } from './core/apps';
-import { applyAndClose, applyRefs, deleteSaved, dockRef, go, guess, loadExample, loadPreset, onChange, pickVictim, reset, restoreApps, saveCurrent, setApps, setEditing, setFrames, setPalette, setPolicy, setSwitcher, setTune, stop, togglePlay, togglePredict } from './core/actions';
+import { applyAndClose, applyRefs, deleteSaved, dockRef, go, guess, loadExample, loadPreset, onChange, pickVictim, reset, restoreApps, saveCurrent, setApps, setEditing, setFrames, setHelp, setHints, setPalette, setPolicy, setSwitcher, setTune, stop, togglePlay, togglePredict } from './core/actions';
 import { nextPalette, parsePalette, tuneRole, type Accent, type Role } from './core/colours';
 import { lab } from './core/lab';
 import { toCsv, toMarkdown } from './core/export';
@@ -248,6 +248,12 @@ function onClick(e: MouseEvent): void {
       state.explain = v === 'tech' ? 'tech' : 'plain';
       writeStore(KEY.explain, state.explain);
       render();
+      break;
+    case 'help-set':
+      if (v === 'new' || v === 'algo' || v === 'skip') setHelp(v);
+      break;
+    case 'hints':
+      setHints(v === 'on');
       break;
     case 'trace':
       state.trace = v === 'exam' || v === 'audit' ? v : 'matrix';

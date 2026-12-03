@@ -26,7 +26,8 @@ export function applyHelp(
   level: HelpLevel,
   current: { explain: ExplainMode; hints: boolean },
 ): { help: HelpLevel; explain: ExplainMode; hints: boolean } {
-  return { help: level, ...(helpPreset(level) ?? current) };
+  const { explain, hints } = helpPreset(level) ?? current;
+  return { help: level, explain, hints };
 }
 
 export type TermId = 'page fault' | 'miss' | 'hit' | 'victim' | 'frame' | 'reference string' | 'OPT' | 'thrashing';

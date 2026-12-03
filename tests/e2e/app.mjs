@@ -188,6 +188,31 @@ await send('Emulation.clearDeviceMetricsOverride');
 await ev(`localStorage.removeItem('hyprpage.hints')`);
 await reload();
 
+// Settings: Help level and Term hints preset the same switches the layers read.
+await click('[data-action="settings"]');
+await click('[data-action="settings-tab"][data-v="sim"]');
+const terms = () => ev(`document.querySelectorAll('.term').length`);
+const marked = (a) => ev(`[...new Set([...document.querySelectorAll('[data-action="${a}"].on')].map((b) => b.dataset.v))].join()`);
+// A visitor who has seen the guide before starts at "Just open it", so no door ambushes them.
+check('a returning visitor starts at Just open it', (await marked('help-set')) === 'skip', await marked('help-set'));
+await click('[data-action="help-set"][data-v="algo"]');
+check('Know the algorithm: technical, no hints, no purpose box', (await text('#explain')).includes('READY') && !(await onScreen('#purpose')) && (await terms()) === 0 && (await marked('explain')) === 'tech' && (await marked('hints')) === 'off');
+check('Know the algorithm is marked', (await marked('help-set')) === 'algo');
+await click('[data-action="help-set"][data-v="new"]');
+check('New to this: plain, hints, purpose box', (await onScreen('#purpose')) && (await marked('explain')) === 'plain' && (await marked('hints')) === 'on' && (await terms()) > 0);
+await click('[data-action="hints"][data-v="off"]');
+check('Term hints off removes every term and the purpose box', (await terms()) === 0 && !(await onScreen('#purpose')) && (await onScreen('#where')));
+await click('[data-action="help-set"][data-v="skip"]');
+check('Just open it keeps the current switches', (await marked('hints')) === 'off' && (await marked('explain')) === 'plain' && (await marked('help-set')) === 'skip');
+await reload();
+check('help level and hints survive a reload', (await terms()) === 0 && (await ev(`localStorage.getItem('hyprpage.help')`)) === 'skip' && (await ev(`localStorage.getItem('hyprpage.hints')`)) === 'off');
+await click('[data-action="settings"]');
+await click('[data-action="settings-tab"][data-v="sim"]');
+await click('[data-action="help-set"][data-v="new"]');
+await click('[data-action="settings-close"]');
+check('settings close with hints back on', (await terms()) > 0 && (await onScreen('#purpose')));
+await ev(`localStorage.removeItem('hyprpage.help')`);
+
 // Step 0: one view, an instruction, no totals.
 check('only one view visible', (await ev(`document.querySelectorAll('[id^="view-"]:not([hidden])').length`)) === 1);
 const intro = await text('#explain');

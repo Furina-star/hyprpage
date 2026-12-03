@@ -174,6 +174,9 @@ export function syncSettings(): void {
   markOn('switcher', state.switcher ? 'on' : 'off');
   // Simulate marks these only while it is the view on screen.
   markOn('explain', state.explain);
+  // No level is marked until a door or this row has chosen one.
+  markOn('help-set', state.help ?? '');
+  markOn('hints', state.hints ? 'on' : 'off');
   markOn('palette', state.palette);
   markOn('wallpaper', state.wallpaper);
   // Rewritten only when it means something else, so typing is left as it is.

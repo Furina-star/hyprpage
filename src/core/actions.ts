@@ -1,6 +1,7 @@
 // Every change to the simulation (stepping, playback, inputs); each one asks for a re-render.
 
 import { DEFAULT_APPS, coverPages, useApps } from './apps';
+import { applyHelp, type HelpLevel } from './help';
 import type { PaletteId, Tune } from './colours';
 import { framesFull, judge, record, type Guess } from './predict';
 import { MAX_FRAMES, MAX_REFS, MIN_FRAMES, PRESETS, parseRefs } from './presets';
@@ -294,6 +295,22 @@ export function setApps(apps: number[]): void {
     ownApps = apps;
     writeStore(KEY.apps, apps.join(','));
   }
+  changed();
+}
+
+// Pick a help level: its preset sets the explanation style and hints; "skip" leaves them.
+export function setHelp(level: HelpLevel): void {
+  Object.assign(state, applyHelp(level, state));
+  writeStore(KEY.help, level);
+  writeStore(KEY.explain, state.explain);
+  writeStore(KEY.hints, state.hints ? 'on' : 'off');
+  changed();
+}
+
+// Turn term hints and the purpose box on or off.
+export function setHints(on: boolean): void {
+  state.hints = on;
+  writeStore(KEY.hints, on ? 'on' : 'off');
   changed();
 }
 

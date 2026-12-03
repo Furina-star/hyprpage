@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DEFINITIONS, VOCAB, helpPreset, parseHelp, settleHelp, termHtml, word } from '../../src/core/help.ts';
+import { DEFINITIONS, VOCAB, applyHelp, helpPreset, parseHelp, settleHelp, termHtml, word } from '../../src/core/help.ts';
 
 test('parseHelp accepts the three levels only', () => {
   for (const v of ['new', 'algo', 'skip']) assert.equal(parseHelp(v), v);
@@ -46,4 +46,10 @@ test('every vocabulary pair differs between the two styles', () => {
   for (const [key, pair] of Object.entries(VOCAB)) assert.notEqual(pair.plain, pair.tech, key);
   assert.equal(word('slots', 'plain'), 'memory slots');
   assert.equal(word('slots', 'tech'), 'frames');
+});
+
+test('applyHelp returns only its three fields, so skip cannot keep an old level', () => {
+  const state = { help: 'new', explain: 'plain', hints: false, cursor: 4 } as const;
+  assert.deepEqual(applyHelp('skip', state), { help: 'skip', explain: 'plain', hints: false });
+  assert.deepEqual(applyHelp('algo', state), { help: 'algo', explain: 'tech', hints: false });
 });
