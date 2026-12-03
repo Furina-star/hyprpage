@@ -10,7 +10,9 @@ import type { Workload } from './workloads';
 
 export interface AppState {
   policy: PolicyId;
+  // The main algorithm; Simulate and Table follow it unless the switcher is on.
   defaultPolicy: PolicyId;
+  switcher: boolean;
   frames: number;
   refs: number[];
   // The chosen menu entry; the menu shows Custom once the screen no longer matches it.
@@ -53,6 +55,7 @@ export interface AppState {
 export const state: AppState = {
   policy: 'fifo',
   defaultPolicy: 'fifo',
+  switcher: false,
   frames: 3,
   refs: [],
   preset: 'class',

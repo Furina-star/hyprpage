@@ -405,7 +405,7 @@
               </select>
             </label>
             <label class="setting">
-              <span>Default policy</span>
+              <span>Main algorithm</span>
               <select id="defaultSel">
                 <option value="fifo">FIFO</option>
                 <option value="lru">LRU</option>
@@ -413,6 +413,14 @@
                 <option value="mfu">MFU</option>
               </select>
             </label>
+            <div class="setting">
+              <span>Algorithm switcher</span>
+              <div class="seg" role="group" aria-label="Algorithm switcher">
+                <button class="btn" data-action="switcher" data-v="off">Off</button>
+                <button class="btn" data-action="switcher" data-v="on">On</button>
+              </div>
+            </div>
+            <p class="muted">Off: Simulate and Table use the main algorithm. On: tabs and keys 1–4 switch between FIFO, LRU, LFU and MFU.</p>
           </div>
           <div id="tab-system" role="tabpanel" aria-labelledby="tabbtn-system" hidden>
             <label class="setting">

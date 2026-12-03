@@ -1,6 +1,6 @@
 // The settings dialog: opening it, switching its pages, and its drop-down, colour, wallpaper and title choices.
 
-import { stop } from '../core/actions';
+import { setMainPolicy, stop } from '../core/actions';
 import { ACCENTS, PALETTES, ROLES, resolveRoles, type Role } from '../core/colours';
 import { DISTROS, SPEEDS, WALLPAPERS } from '../core/prefs';
 import { isPolicy } from '../core/presets';
@@ -25,12 +25,12 @@ const SELECTS: { id: string; key: string; get: () => string; set: (v: string) =>
     get: () => String(state.speedMs),
     set: (v) => SPEEDS.includes(Number(v)) && !!(state.speedMs = Number(v)),
   },
-  // Only the default changes; the policy on screen stays.
+  // With the switcher on only the main algorithm changes and the policy on screen stays.
   {
     id: 'defaultSel',
     key: KEY.def,
     get: () => state.defaultPolicy,
-    set: (v) => isPolicy(v) && !!(state.defaultPolicy = v),
+    set: (v) => isPolicy(v) && (setMainPolicy(v), true),
   },
 ];
 
@@ -171,6 +171,7 @@ export function buildSettings(): void {
 export function syncSettings(): void {
   for (const s of SELECTS) $<HTMLSelectElement>(s.id).value = s.get();
   markOn('theme-set', state.theme);
+  markOn('switcher', state.switcher ? 'on' : 'off');
   // Simulate marks these only while it is the view on screen.
   markOn('explain', state.explain);
   markOn('palette', state.palette);

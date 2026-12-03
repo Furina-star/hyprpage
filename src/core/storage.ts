@@ -2,6 +2,7 @@
 
 export const KEY = {
   def: 'hyprpage.default',
+  switcher: 'hyprpage.switcher',
   theme: 'hyprpage.theme',
   labels: 'hyprpage.labels',
   explain: 'hyprpage.explain',

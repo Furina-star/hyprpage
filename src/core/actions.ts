@@ -243,9 +243,24 @@ export function deleteSaved(name: string): void {
   changed();
 }
 
+// Choose the main algorithm; with the switcher off it is also what Simulate and Table show.
+export function setMainPolicy(p: PolicyId): void {
+  state.defaultPolicy = p;
+  if (state.switcher) changed();
+  else setPolicy(p);
+}
+
+// Turn the algorithm switcher on or off; off returns the screen to the main algorithm.
+export function setSwitcher(on: boolean): void {
+  state.switcher = on;
+  writeStore(KEY.switcher, on ? 'on' : 'off');
+  if (on) changed();
+  else setPolicy(state.defaultPolicy);
+}
+
 // A list the Lab found: FIFO at the lower frame count, on Analyze with the scanner open.
 export function loadExample(refs: number[], frames: number): void {
-  state.policy = 'fifo';
+  state.policy = state.switcher ? 'fifo' : state.defaultPolicy;
   state.frames = frames;
   state.view = 'analyze';
   state.beladyOpen = true;

@@ -14,6 +14,7 @@ const from = (o: Record<string, string>) => (k: string) => o[k] ?? null;
 test('empty storage gives the defaults', () => {
   assert.deepEqual(loadPrefs(from({}), env), {
     defaultPolicy: 'fifo',
+    switcher: false,
     labels: 'apps',
     theme: 'dark',
     explain: 'plain',
@@ -79,4 +80,14 @@ test('every wallpaper id loads, and pictures are fully credited', () => {
       assert.ok(size < (dir ? 30_000 : 450_000), `${dir}${w.id} ${size}`);
     }
   }
+});
+
+test('the algorithm switcher is off unless stored as on', () => {
+  assert.equal(loadPrefs(from({ 'hyprpage.switcher': 'on' }), env).switcher, true);
+  for (const bad of ['off', '1', 'true', 'ON', '']) assert.equal(loadPrefs(from({ 'hyprpage.switcher': bad }), env).switcher, false, bad);
+});
+
+test('a bad stored or URL main algorithm falls back to the built-in FIFO', () => {
+  assert.equal(loadPrefs(from({ 'hyprpage.default': 'clock' }), { ...env, urlDefault: 'nope' }).defaultPolicy, 'fifo');
+  assert.equal(loadPrefs(from({ 'hyprpage.default': 'lru' }), { ...env, urlDefault: 'nope' }).defaultPolicy, 'lru');
 });

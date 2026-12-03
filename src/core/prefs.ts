@@ -14,7 +14,10 @@ export const DISTROS: DistroChoice[] = ['arch', 'debian', 'ubuntu', 'fedora', 'm
 export const SPEEDS = [1600, 800, 400, 200];
 
 export interface Prefs {
+  // The main algorithm: what Simulate and Table show unless the switcher is on.
   defaultPolicy: PolicyId;
+  // Whether the other algorithms get tabs and 1-4 keys.
+  switcher: boolean;
   labels: Labels;
   theme: Theme;
   explain: ExplainMode;
@@ -34,7 +37,11 @@ export interface Prefs {
 const oneOf = <T extends string>(value: string | null, allowed: readonly T[], fallback: T): T =>
   allowed.includes(value as T) ? (value as T) : fallback;
 
-// Default policy priority: ?default= URL param > stored choice > Rust DEFAULT_POLICY.
+// The policy Simulate and Table follow: the picked one with the switcher on, else the main algorithm.
+export const activePolicy = (s: { defaultPolicy: PolicyId; switcher: boolean; policy: PolicyId }): PolicyId =>
+  s.switcher ? s.policy : s.defaultPolicy;
+
+// Main algorithm priority: ?default= URL param > stored choice > Rust DEFAULT_POLICY.
 export function loadPrefs(
   read: (key: string) => string | null,
   env: { urlDefault: string | null; builtin: string; prefersLight: boolean },
@@ -43,6 +50,7 @@ export function loadPrefs(
   const speed = Number(read(KEY.speed));
   return {
     defaultPolicy: isPolicy(env.urlDefault) ? env.urlDefault : isPolicy(stored) ? stored : isPolicy(env.builtin) ? env.builtin : 'fifo',
+    switcher: read(KEY.switcher) === 'on',
     labels: oneOf<Labels>(read(KEY.labels), ['apps', 'raw'], 'apps'),
     // An unset theme keeps following the system.
     theme: oneOf<Theme>(read(KEY.theme), ['dark', 'light'], env.prefersLight ? 'light' : 'dark'),

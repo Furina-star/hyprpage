@@ -4,7 +4,7 @@ import { version } from '../package.json';
 import './styles/index.css';
 import init, { default_policy } from './pkg/hyprpage_engine.js';
 import { DEFAULT_APPS, addPage, assignApp, randomRefs, removePage, shuffleApps } from './core/apps';
-import { applyAndClose, applyRefs, deleteSaved, dockRef, go, guess, loadExample, loadPreset, onChange, pickVictim, reset, restoreApps, saveCurrent, setApps, setEditing, setFrames, setPalette, setPolicy, setTune, stop, togglePlay, togglePredict } from './core/actions';
+import { applyAndClose, applyRefs, deleteSaved, dockRef, go, guess, loadExample, loadPreset, onChange, pickVictim, reset, restoreApps, saveCurrent, setApps, setEditing, setFrames, setPalette, setPolicy, setSwitcher, setTune, stop, togglePlay, togglePredict } from './core/actions';
 import { nextPalette, parsePalette, tuneRole, type Accent, type Role } from './core/colours';
 import { lab } from './core/lab';
 import { toCsv, toMarkdown } from './core/export';
@@ -116,10 +116,14 @@ function onClick(e: MouseEvent): void {
       state.view = v === 'analyze' || v === 'table' || v === 'lab' ? v : 'simulate';
       render();
       break;
+    case 'switcher':
+      setSwitcher(v === 'on');
+      break;
     case 'policy':
-      if (isPolicy(v)) setPolicy(v);
+      if (isPolicy(v) && state.switcher) setPolicy(v);
       break;
     case 'pin':
+      if (!state.switcher) break;
       state.defaultPolicy = state.policy;
       writeStore(KEY.def, state.policy);
       render();
@@ -174,6 +178,8 @@ function onClick(e: MouseEvent): void {
       resetStore();
       Object.assign(state, savedPrefs());
       restoreApps(state.apps);
+      // Without the switcher the screen follows the main algorithm.
+      if (!state.switcher) setPolicy(state.defaultPolicy);
       render();
       break;
     case 'add-page':
@@ -327,7 +333,10 @@ function onKey(e: KeyboardEvent): void {
   }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key;
-  if (k >= '1' && k <= '4') setPolicy(POLICIES[Number(k) - 1]);
+  if (k >= '1' && k <= '4') {
+    // The tabs, and so these keys, exist only while the switcher is on.
+    if (state.switcher) setPolicy(POLICIES[Number(k) - 1]);
+  }
   else if (k === ' ') {
     // A focused button keeps its native Space, and Predict mode never plays.
     if (state.predict || (t instanceof HTMLElement && t.matches('button, summary'))) return;
