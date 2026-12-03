@@ -56,7 +56,9 @@ export function termHtml(text: string, hints: boolean): string {
   if (!hints) return safe;
   const seen = new Set<string>();
   return safe.replace(TERM_RE, (match) => {
-    const id = (match.toUpperCase() === 'OPT' ? 'OPT' : match.toLowerCase()) as TermId;
+    // OPT is a name, so only capitals count; the word "opt" stays plain.
+    if (match.toUpperCase() === 'OPT' && match !== 'OPT') return match;
+    const id = (match === 'OPT' ? 'OPT' : match.toLowerCase()) as TermId;
     if (seen.has(id)) return match;
     seen.add(id);
     return `<span class="term" tabindex="0" aria-describedby="termTip" data-tip="${DEFINITIONS[id]}">${match}</span>`;

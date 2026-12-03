@@ -2,6 +2,9 @@
 
 import { $ } from './dom';
 
+// True while a hint is on screen.
+export const tipOpen = (): boolean => !$('termTip').hidden;
+
 // Hide the tip, for example when the sentence it belonged to is redrawn.
 export function hideTip(): void {
   $('termTip').hidden = true;

@@ -30,6 +30,11 @@ test('termHtml escapes text and wraps each term once when hints are on', () => {
   assert.match(termHtml('a page fault', true), /<span[^>]*>page fault<\/span>/);
 });
 
+test('termHtml marks OPT only in capitals, so the word "opt" stays plain', () => {
+  assert.equal(termHtml('you may opt out', true), 'you may opt out');
+  assert.match(termHtml('OPT knows the future', true), /<span[^>]*>OPT<\/span>/);
+});
+
 test('termHtml puts the definition in data-tip, escaped', () => {
   assert.match(termHtml('hit', true), new RegExp(`data-tip="${DEFINITIONS.hit}"`));
   assert.match(termHtml('hit', true), /tabindex="0"/);

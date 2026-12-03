@@ -18,7 +18,7 @@ import { EAT_INPUTS, renderAnalyze } from './views/analyze';
 import { render } from './views/app';
 import { forgetName, renderEditor } from './views/editor';
 import { $ } from './views/dom';
-import { initHints } from './views/hints';
+import { hideTip, initHints, tipOpen } from './views/hints';
 import { chooseDoor, doorsOpen, initDoors } from './views/doors';
 import { closeGuide, nextGuide, openGuide } from './views/guide';
 import { openingIntro, playIntro } from './views/intro';
@@ -362,8 +362,9 @@ function onKey(e: KeyboardEvent): void {
     step(state.cursor + 1);
   } else if (k === 'r') reset();
   else if (k === 'Escape') {
-    // The question is skippable: Escape answers "Just open it".
-    if (doorsOpen()) chooseDoor('skip');
+    // A showing hint closes first; then the skippable question: Escape answers "Just open it".
+    if (tipOpen()) hideTip();
+    else if (doorsOpen()) chooseDoor('skip');
     else closeGuide();
   }
   else if ((k === 't' || k === 'T') && !e.repeat) toggleTheme();

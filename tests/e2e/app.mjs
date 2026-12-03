@@ -169,6 +169,16 @@ await fresh_();
 await key('Escape');
 check('Escape on the doors acts as Just open it', !(await onScreen('#doors')) && !(await guideShown()) && (await stored('help')) === 'skip');
 
+// Escape with a hint showing closes only the hint; the doors wait for the next Escape.
+await fresh_();
+await click('#timeline [data-step="4"]');
+await ev(`document.querySelector('#explain .term').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))`);
+check('a hint is showing over the doors', (await onScreen('#termTip')) && (await onScreen('#doors')));
+await key('Escape');
+check('Escape closes the hint and keeps the doors', !(await onScreen('#termTip')) && (await onScreen('#doors')) && (await stored('help')) === null);
+await key('Escape');
+check('a second Escape answers the doors', !(await onScreen('#doors')) && (await stored('help')) === 'skip');
+
 // A returning visitor with only the old guide flag sees nothing, and nothing is written for them.
 await ev(`localStorage.clear(); localStorage.setItem('hyprpage.guideSeen', '1')`);
 await reload();
