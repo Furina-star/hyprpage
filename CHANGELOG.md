@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Main algorithm: FIFO unless you choose another in Settings. Simulate and Table follow it.
+- Algorithm switcher in Settings (off by default). Turn it on to get the policy tabs, the pin and the
+  1 to 4 keys back.
+- The Lab opens with a worked example (six requests, three frames) played by the Rust engine, and shows
+  the main algorithm's average faults after a run.
+
+### Changed
+
+- The policy tabs, the pin and the `1-4 policy` hint are hidden until the switcher is on.
+- Analyze and the Lab list the main algorithm first and mark it; the scoreboard rows are plain text
+  while the switcher is off. Analyze, Simulate's "so far" line and the Lab still show every algorithm.
+- Lab, About and help text rewritten in plain words: what a page fault is, what a row, a column and a
+  number mean, and what OPT is.
+- Solving is 3.8× faster (1.10 ms to 0.29 ms at 64 references): the engine returns counts for every
+  policy and the full run for the one on screen only.
+
+### Fixed
+
+- Turning the algorithm switcher off while the main algorithm was already on screen left the old
+  tabs drawn until the next change.
+
 ## 0.5.0
 
 ### Fixed

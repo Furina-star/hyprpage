@@ -41,11 +41,13 @@ The math runs in a pure **Rust → WebAssembly** engine; the UI is plain **TypeS
 - Step through a reference string, with a plain-English or technical explanation of each decision.
 - Next-up hint, plus a mark on the frame that is first in line to be evicted.
 - **Predict mode:** guess hit or miss, and the evicted frame, before each step is shown.
+- FIFO is the main algorithm; LRU, LFU and MFU are compared against it in Analyze and the Lab, and an
+  optional switcher in Settings gives them tabs.
 - Compare all four policies on the same input, against the theoretical optimum (OPT).
 - Effective access time (demand paging and TLB), thrashing diagnosis, Belady's anomaly scanner.
 - Matrix, exam-style table and audit log, with Markdown copy and CSV export.
-- **Lab:** the policies averaged over 200,000 generated reference strings, and how often Belady's
-  anomaly turns up.
+- **Lab:** a worked page-fault example, then the policies averaged over 200,000 generated reference
+  strings, and how often Belady's anomaly turns up.
 - Four workload presets, your own reference strings or a random list, 2 to 6 frames.
 - Save your own workloads by name, with their frames and apps.
 - Choose which of sixteen apps stands for each page, add or remove pages, or shuffle the apps.
@@ -77,7 +79,7 @@ npm run build && npm run preview
 
 ## Usage
 
-The top rows are shared by every view: Predict and the `?` guide, then policy, workload, frames
+The top rows are shared by every view: Predict and the `?` guide, then (with the algorithm switcher on) policy, workload, frames
 and "edit". Typed page numbers can go up to 99. Pages up to 15 that a workload uses get an app;
 a note under the top rows names the new ones and any page without one, which runs as a plain page.
 The window's bottom bar switches between the four views and opens
@@ -110,10 +112,13 @@ baseline, access times, thrashing and the Belady scanner.
 **Table** shows the whole run as a matrix, an exam table or an audit log. The current step stays
 highlighted, and clicking a column or line jumps to it.
 
-**Lab** shows how the policies do on average, not on one list. Press **Run**: a background worker
+**Lab** shows how the policies do on average, not on one list. A card at the top explains a page fault
+with six requests and three frames, played by the Rust engine for the main algorithm. Press **Run**: a background worker
 counts faults for FIFO, LRU, LFU, MFU and OPT on 100,000 lists of each type, 32 requests each (pages
 0 to 7), with 2 to 6 frames. It takes about five seconds on a laptop, and **Stop** keeps what was
-counted. The Lab generates its own lists and ignores your references, apps and policy.
+counted. After a run, a line gives the main algorithm's average faults per list at the current frame count, and
+the table, bars and lines list the main algorithm first. The Lab generates its own lists and ignores
+your references and apps.
 
 - **reused pages:** three pages are current at a time and 80% of requests ask for one of them, like
   a program working in one area. Here the policies separate.
@@ -148,7 +153,8 @@ are kept there as well, and resetting preferences keeps them.
 | Simulation | Labels            | Apps+ID, Raw ID                                                              |
 | Simulation | Explanation style | Plain English, Technical                                                     |
 | Simulation | Playback speed    | 0.5×, 1×, 2×, 4×                                                             |
-| Simulation | Default policy    | FIFO, LRU, LFU, MFU                                                          |
+| Simulation | Main algorithm    | FIFO (default), LRU, LFU, MFU                                                |
+| Simulation | Algorithm switcher | Off (default), On: policy tabs, pin and keys 1 to 4                          |
 | System     | Distro            | Arch (default), Debian, Ubuntu, Fedora, Mint, NixOS, Random, Match my system |
 | System     | Guide             | Show again                                                                   |
 | System     | Saved preferences | Reset (forgets every `hyprpage.*` key)                                       |
@@ -170,7 +176,7 @@ Tux otherwise: most Linux browsers report only "Linux".
 
 | Key                | Action                                                     |
 | ------------------ | ---------------------------------------------------------- |
-| `1` to `4`         | FIFO, LRU, LFU, MFU                                        |
+| `1` to `4`         | FIFO, LRU, LFU, MFU (algorithm switcher on)                |
 | `Space`            | play / pause (not in Predict), or press the focused button |
 | `←` `→` or `h` `l` | previous / next step                                       |
 | `r`                | reset                                                      |
@@ -207,11 +213,12 @@ For `1 2 3 4 1 2 5 1 2 3 4 5`, FIFO has 9 faults with 3 frames and 10 with 4 (Be
 - TLB EAT: `alpha * (t_tlb + t_mem) + (1 - alpha) * (t_tlb + 2 * t_mem)`.
 - Thrashing: miss ratio of 75% or more, with at least `frames + 2` references.
 
-## Default policy
+## Main algorithm
 
 The first of these wins: the `?default=fifo|lru|lfu|mfu` URL parameter, the saved choice (`☆ pin`
-or the Default policy setting, kept in `localStorage`), then `DEFAULT_POLICY` in
-`engine/src/policy.rs`.
+with the switcher on, or the Main algorithm setting, kept in `localStorage`), then `DEFAULT_POLICY`
+(FIFO) in `engine/src/policy.rs`. With the algorithm switcher off, Simulate and Table always show the
+main algorithm.
 
 ## Privacy
 

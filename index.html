@@ -4,7 +4,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="FIFO, LRU, LFU and MFU page replacement simulator themed as a Hyprland VRAM workspace cache." />
+    <meta name="description" content="FIFO page replacement simulator, with LRU, LFU and MFU to compare, themed as a Hyprland VRAM workspace cache." />
     <title>hyprpage · page replacement simulator</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231a1b26'/%3E%3Crect x='2' y='2' width='5' height='5' fill='%237aa2f7'/%3E%3Crect x='9' y='2' width='5' height='5' fill='%239ece6a'/%3E%3Crect x='2' y='9' width='5' height='5' fill='%23e0af68'/%3E%3Crect x='9' y='9' width='5' height='5' fill='%23565f89'/%3E%3C/svg%3E" />
   </head>
@@ -458,9 +458,9 @@
             <p>hyprpage is an Operating Systems page replacement simulator, themed as the VRAM workspace cache of the Hyprland compositor. Each page is an app window and each frame is a slot in video memory.</p>
             <h3>What it does</h3>
             <ul>
-              <li>Steps through a reference string under FIFO, LRU, LFU or MFU and explains each decision.</li>
+              <li>Steps through a reference string under FIFO, the main algorithm, and explains each decision. LRU, LFU and MFU are there to compare.</li>
               <li>Lets you predict each hit, miss and evicted frame before it is shown.</li>
-              <li>Compares the four policies with the theoretical optimum, OPT.</li>
+              <li>Compares the four algorithms with the theoretical optimum, OPT, which knows the future.</li>
               <li>Works out effective access time, diagnoses thrashing and scans for Belady’s anomaly.</li>
               <li>Shows the whole run as a table, with Markdown copy and CSV export.</li>
               <li>Runs the policies on 100,000 generated lists of each of two types and averages their faults.</li>
@@ -473,13 +473,16 @@
               <li><b>Simulate</b> shows one step at a time: press Next and read the sentence above the frames.</li>
               <li><b>Analyze</b> holds the results after all requests.</li>
               <li><b>Table</b> shows the whole run; click a column or line to jump to it.</li>
-              <li><b>Lab</b> averages the policies over generated lists: press Run. It does not use your references.</li>
+              <li><b>Lab</b> explains a page fault with a small example, then averages the algorithms over generated lists: press Run. It does not use your references.</li>
+              <li>To switch algorithm on Simulate and Table, turn on <b>Algorithm switcher</b> in Settings. Otherwise they follow the <b>Main algorithm</b> setting.</li>
               <li><b>Predict</b> asks for your answer before each step is shown.</li>
             </ul>
             <h3>The Lab</h3>
-            <p>The other views follow one reference string. One list can favour a policy by luck, so the Lab shows how the policies do on average.</p>
+            <p>A page fault happens when a program asks for a page that is not in one of the few memory frames, so it has to be loaded from the slow disk. Fewer faults means a faster program. The example at the top shows six requests in three frames. The other views follow one reference string, and one list can favour an algorithm by luck, so the Lab shows how the algorithms do on average.</p>
             <ul>
-              <li><b>Run</b> generates 100,000 lists of each type, 32 requests each (pages 0 to 7), and counts the faults of FIFO, LRU, LFU, MFU and OPT with 2 to 6 frames. Fewer is better.</li>
+              <li><b>Run</b> generates 100,000 lists of each type, 32 requests each (pages 0 to 7), and counts the faults of FIFO, LRU, LFU, MFU and OPT with 2 to 6 frames. Each row of the results is a number of frames, each column is an algorithm and each number is the average page faults per list. Fewer is better. OPT knows the future, so no real algorithm can beat it.</li>
+              <li>Rust does the counting, about 160 million requests in all, in a background worker so the page stays smooth. Only the totals come back.</li>
+              <li>The main algorithm comes first and is marked, with its average at the Simulate frame count in a line above the table.</li>
               <li>The lists are made in your browser by a random number generator with a fixed seed, so every visit gives the same numbers. They are not real program data.</li>
               <li><b>Reused pages</b>: 3 pages are current. 80% of requests pick one of them and 20% pick any page. Before each request there is an 8% chance that one current page is swapped for another.</li>
               <li><b>Equally likely</b>: every request picks any of the 8 pages.</li>
@@ -511,7 +514,7 @@
             <h3>Keys</h3>
             <dl>
               <dt><code>1</code> to <code>4</code></dt>
-              <dd>FIFO, LRU, LFU, MFU</dd>
+              <dd>FIFO, LRU, LFU, MFU (only with the algorithm switcher on)</dd>
               <dt><code>Space</code></dt>
               <dd>Play or pause (not in Predict), or press the focused button</dd>
               <dt><code>←</code> <code>→</code> or <code>h</code> <code>l</code></dt>
