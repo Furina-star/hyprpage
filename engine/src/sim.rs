@@ -81,7 +81,7 @@ fn hit_reasons(policy: Policy, p: u32, slot: usize, before: &FrameSlot) -> (Stri
         Policy::Lfu | Policy::Mfu => format!("freq {} -> {}", before.freq, before.freq + 1),
     };
     (
-        format!("Page {p} is already in VRAM (frame {slot}): hit, no swap needed. {plain_tail}"),
+        format!("Page {p} is already in memory (slot {slot}), so that is a hit. {plain_tail}"),
         format!("HIT p={p} @f{slot} | {tech_tail}"),
     )
 }
@@ -100,17 +100,11 @@ fn evict_reasons(
     };
     let (plain_why, tech_why) = match policy {
         Policy::Fifo => (
-            format!(
-                "page {} has been in VRAM the longest (since t{})",
-                v.page_id, v.loaded_at
-            ),
+            format!("it has been in memory the longest (since t{})", v.loaded_at),
             format!("oldest arrival in=t{}", v.loaded_at),
         ),
         Policy::Lru => (
-            format!(
-                "page {} was used least recently (t{})",
-                v.page_id, v.last_used_at
-            ),
+            format!("it was used least recently (t{})", v.last_used_at),
             format!("least recently used=t{}", v.last_used_at),
         ),
         Policy::Lfu | Policy::Mfu => {
@@ -119,7 +113,7 @@ fn evict_reasons(
             } else {
                 ("most", "max")
             };
-            let mut plain = format!("page {} has the {word} uses ({})", v.page_id, v.freq);
+            let mut plain = format!("it has the {word} uses ({})", v.freq);
             let mut tech = format!("{key} freq={}", v.freq);
             if !ties.is_empty() {
                 plain.push_str(&format!(
@@ -136,7 +130,9 @@ fn evict_reasons(
     };
     (
         format!(
-            "Page {p} is not in VRAM and all frames are full. Since {plain_why}, it is swapped out and page {p} loads into frame {slot}."
+            "You asked for page {p}. It is not in memory, so that is a miss. Memory is full, so {} kicks out page {}: {plain_why}. Page {p} loads into slot {slot}.",
+            policy.name().to_uppercase(),
+            v.page_id
         ),
         format!(
             "MISS p={p} | EVICT p={} @f{slot} ({tech_why}) | LOAD -> f{slot}",
@@ -184,7 +180,7 @@ pub fn run(policy: Policy, frame_count: usize, refs: &[u32]) -> Simulation {
                         k,
                         None,
                         None,
-                        format!("Page {p} is not in VRAM. Frame {k} is free, so it loads there."),
+                        format!("You asked for page {p}. It is not in memory, so that is a miss. Slot {k} is free, so it loads there."),
                         format!("MISS p={p} | LOAD -> f{k} (free frame)"),
                     )
                 } else {
