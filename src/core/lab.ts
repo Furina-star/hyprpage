@@ -1,5 +1,8 @@
 // The Lab's state and its background run; no DOM access, the worker is handed in.
 
+import { orderedPolicies } from './presets.ts';
+import type { PolicyId } from './types';
+
 export type ListKind = 'reused' | 'equal';
 export type LabShow = 'table' | 'bars' | 'lines';
 export type LabStatus = 'idle' | 'running' | 'stopped' | 'done' | 'failed';
@@ -35,6 +38,10 @@ export const LAB_FRAMES = [2, 3, 4, 5, 6];
 export const LAB_NAMES = ['FIFO', 'LRU', 'LFU', 'MFU', 'OPT'];
 const TARGET = 100_000;
 
+// The worked example on the Lab's explanation card.
+export const EXAMPLE_REFS = [7, 0, 1, 2, 0, 3];
+export const EXAMPLE_FRAMES = 3;
+
 export const lab = {
   kind: 'reused' as ListKind,
   show: 'table' as LabShow,
@@ -52,6 +59,21 @@ export const averages = (t: LabTotals): number[][] => t.faults.map((row) => row.
 export function bestCells(row: number[]): boolean[] {
   const best = Math.min(...row.slice(0, 4));
   return row.map((v, i) => i < 4 && v <= best * 1.002);
+}
+
+// Column order of the five series: the main algorithm first, the rest as usual, OPT last.
+export function labOrder(main: PolicyId): number[] {
+  const first = LAB_NAMES.indexOf(main.toUpperCase());
+  return [first, ...[0, 1, 2, 3].filter((i) => i !== first), 4];
+}
+
+// The main algorithm's average at one frame count, then the others and OPT in a fixed order.
+export function labHeadline(
+  main: PolicyId,
+  averages: Record<PolicyId | 'opt', number>,
+): { main: number; others: { policy: PolicyId | 'opt'; value: number }[] } {
+  const others = [...orderedPolicies(main).slice(1), 'opt' as const].map((policy) => ({ policy, value: averages[policy] }));
+  return { main: averages[main], others };
 }
 
 // Lists finished for both types.

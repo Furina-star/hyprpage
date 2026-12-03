@@ -21,6 +21,72 @@
   --c: var(--muted);
 }
 
+/* The worked example on the explanation card. */
+.lab-demo {
+  width: 100%;
+  max-width: 360px;
+  table-layout: fixed;
+  border-spacing: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-demo th {
+  width: 22%;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+  text-align: left;
+}
+
+.lab-demo td {
+  padding: 3px 2px;
+  background: var(--control);
+  text-align: center;
+}
+
+/* The slot a miss just filled. */
+.lab-demo td.slot.new {
+  background: var(--tint-on);
+  font-weight: 700;
+}
+
+.lab-demo td.res {
+  font-size: 11px;
+}
+
+.lab-demo td.res.hit {
+  background: var(--tint-hit);
+  color: var(--green);
+}
+
+.lab-demo td.res.miss {
+  background: var(--tint-miss);
+  color: var(--red);
+}
+
+.lab-intro p + p,
+.lab-intro .lab-demo-box + p {
+  margin-top: 6px;
+}
+
+@media (max-width: 400px) {
+  .lab-demo td.res {
+    font-size: 9px;
+  }
+}
+
+/* The main algorithm's result, big, with the others in one dim line. */
+.lab-big {
+  font-size: 15px;
+}
+
+.lab-table th.main::after {
+  content: 'main';
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+}
+
 .lab-progress {
   display: flex;
   align-items: center;

@@ -1,16 +1,26 @@
-// Lab view: run controls, the three result displays and the Belady box.
+// Lab view: the worked example, run controls, the main-algorithm headline, three result displays and the Belady box.
 
-import { LAB_FRAMES, LAB_NAMES, averages, bestCells, lab, progress, startLab, stopLab } from '../core/lab';
+import { EXAMPLE_FRAMES, EXAMPLE_REFS, LAB_FRAMES, LAB_NAMES, averages, bestCells, lab, labHeadline, labOrder, progress, startLab, stopLab } from '../core/lab';
 import type { LabTotals, LabWorker, ListKind } from '../core/lab';
+import { upper } from '../core/presets';
 import { state } from '../core/state';
+import type { PolicyId, Simulation } from '../core/types';
+import { simulate } from '../pkg/hyprpage_engine.js';
 import { $, keepFocus, markOn, setText } from './dom';
 
 const ABOUT: Record<ListKind, string> = {
-  reused: 'Reused pages: three pages are current at a time and 80% of requests ask for one of them, like a program working in one area.',
-  equal: 'Equally likely: every request picks any of the 8 pages, so the past says nothing about the next one.',
+  reused: 'Reused pages: a program keeps coming back to 3 pages for a while (80% of requests), then moves on to others, like real programs do.',
+  equal: 'Equally likely: every request picks any of the 8 pages, so what happened before says nothing about what comes next.',
 };
 const INTRO =
-  'Run counts page faults for FIFO, LRU, LFU, MFU and OPT on 100,000 lists of each type, 32 requests each (pages 0 to 7), with 2 to 6 frames. Your own references are not used.';
+  'Press Run to try every algorithm on 100,000 lists of each type. A list is 32 requests for pages 0 to 7. Each row of the results is a number of frames, each column is an algorithm, and each number is the average page faults per list: lower is better. OPT is a yardstick that knows the future, so no real algorithm can beat it. Your own references are not used.';
+// What each algorithm throws out when memory is full, in one line.
+const RULE: Record<PolicyId, string> = {
+  fifo: 'FIFO throws out the oldest page loaded.',
+  lru: 'LRU throws out the page that was used longest ago.',
+  lfu: 'LFU throws out the page used the fewest times.',
+  mfu: 'MFU throws out the page used the most times.',
+};
 const FAILED = 'The Lab could not start its background worker. The other views work as before.';
 
 const count = (n: number) => n.toLocaleString('en-US');
@@ -24,20 +34,70 @@ function put(id: string, html: string): void {
   keepFocus($(id), () => ($(id).innerHTML = html));
 }
 
-// Frames down, policies across.
+// Memoised worked example per algorithm: the engine plays 7 0 1 2 0 3 in 3 frames once.
+const demos = new Map<PolicyId, Simulation>();
+function demo(policy: PolicyId): Simulation {
+  let sim = demos.get(policy);
+  if (!sim) {
+    sim = simulate(policy, EXAMPLE_FRAMES, Uint32Array.from(EXAMPLE_REFS)) as Simulation;
+    demos.set(policy, sim);
+  }
+  return sim;
+}
+
+// Requests across, then each frame and the result: what memory holds after every request.
+function demoTable(sim: Simulation): string {
+  const cells = (row: (s: Simulation['steps'][number]) => string) => sim.steps.map(row).join('');
+  const req = `<tr><th scope="row">request</th>${cells((s) => `<td class="req">${s.page_ref}</td>`)}</tr>`;
+  const frames = Array.from({ length: EXAMPLE_FRAMES }, (_, f) => {
+    const slots = cells((s) => {
+      const page = s.frames[f]?.page_id;
+      const filled = !s.is_hit && s.hit_or_loaded_slot === f;
+      return `<td class="slot${filled ? ' new' : ''}">${page ?? '–'}</td>`;
+    });
+    return `<tr><th scope="row">frame ${f + 1}</th>${slots}</tr>`;
+  }).join('');
+  const result = `<tr><th scope="row">result</th>${cells((s) => `<td class="res ${s.is_hit ? 'hit' : 'miss'}">${s.is_hit ? 'hit' : 'fault'}</td>`)}</tr>`;
+  return `<table class="lab-demo" aria-label="Worked example: six requests, three frames"><tbody>${req}${frames}${result}</tbody></table>`;
+}
+
+// The card: the example for the main algorithm, and what its rule did here.
+function renderDemo(): void {
+  const main = state.defaultPolicy;
+  const sim = demo(main);
+  put('labDemo', demoTable(sim));
+  const hits = sim.hits;
+  setText($('labDemoCaption'), `${RULE[main]} Here that gives ${sim.misses} faults and ${hits} ${hits === 1 ? 'hit' : 'hits'} (a filled frame is where a fault loaded its page).`);
+}
+
+// The main algorithm's number at the current frame count, the others in one dim line.
+function headline(avg: number[][]): string {
+  const row = avg[LAB_FRAMES.indexOf(state.frames)];
+  const rec = { fifo: row[0], lru: row[1], lfu: row[2], mfu: row[3], opt: row[4] };
+  const main = state.defaultPolicy;
+  const h = labHeadline(main, rec);
+  const others = h.others.map((o) => `${o.policy.toUpperCase()} ${o.value.toFixed(2)}`).join(' · ');
+  return (
+    `<p class="lab-big"><b>${upper(main)} (main)</b>: <b>${h.main.toFixed(2)}</b> page faults per list of 32 requests with ${state.frames} frames</p>` +
+    `<p class="lab-hint muted">${others} (OPT knows the future)</p>`
+  );
+}
+
+// Frames down, algorithms across with the main one first.
 function table(avg: number[][]): string {
-  const head = LAB_NAMES.map((n) => `<th scope="col">${n}</th>`).join('');
+  const order = labOrder(state.defaultPolicy);
+  const head = order.map((i, n) => `<th scope="col"${n === 0 ? ' class="main"' : ''}>${LAB_NAMES[i]}</th>`).join('');
   const body = avg
-    .map((row, i) => {
+    .map((row, r) => {
       const best = bestCells(row);
-      const cells = row.map((v, p) => `<td${best[p] ? ' class="best"' : ''}>${v.toFixed(2)}</td>`).join('');
-      return `<tr><th scope="row">${LAB_FRAMES[i]}</th>${cells}</tr>`;
+      const cells = order.map((i) => `<td${best[i] ? ' class="best"' : ''}>${row[i].toFixed(2)}</td>`).join('');
+      return `<tr><th scope="row">${LAB_FRAMES[r]}</th>${cells}</tr>`;
     })
     .join('');
   return (
-    `<h3>average faults per list</h3>` +
+    `<h3>average page faults per list of 32 requests</h3>` +
     `<table class="lab-table"><thead><tr><th scope="col">frames</th>${head}</tr></thead><tbody>${body}</tbody></table>` +
-    `<p class="lab-hint muted">Filled: the best policy, and any within 0.2% of it. OPT knows the future.</p>`
+    `<p class="lab-hint muted">Filled: the best of the four, and any within 0.2% of it. OPT knows the future, so no real algorithm can beat it.</p>`
   );
 }
 
@@ -45,15 +105,15 @@ function table(avg: number[][]): string {
 function bars(avg: number[][]): string {
   const row = avg[LAB_FRAMES.indexOf(state.frames)];
   const max = Math.max(...row);
-  const lines = row
+  const lines = labOrder(state.defaultPolicy)
     .map(
-      (v, i) =>
+      (i) =>
         `<div class="lab-bar ${colour(i)}"><span>${LAB_NAMES[i]}</span>` +
-        `<span class="lab-track"><span class="lab-fill" style="width:${((v / max) * 100).toFixed(2)}%"></span></span>` +
-        `<span>${v.toFixed(2)}</span></div>`,
+        `<span class="lab-track"><span class="lab-fill" style="width:${((row[i] / max) * 100).toFixed(2)}%"></span></span>` +
+        `<span>${row[i].toFixed(2)}</span></div>`,
     )
     .join('');
-  return `<h3>average faults per list with ${state.frames} frames</h3>${lines}`;
+  return `<h3>average page faults per list with ${state.frames} frames</h3>${lines}`;
 }
 
 // Faults against frame count, one line per policy.
@@ -68,22 +128,26 @@ function lines(avg: number[][]): string {
   const series = LAB_NAMES.map(
     (_, p) => `<polyline class="${colour(p)}" points="${avg.map((row, i) => `${x(i)},${y(row[p]).toFixed(1)}`).join(' ')}"/>`,
   ).join('');
-  const legend = LAB_NAMES.map(
-    (name, i) => `<span class="${colour(i)}"><svg viewBox="0 0 18 4" aria-hidden="true"><path d="M0 2H18"/></svg>${name}</span>`,
-  ).join('');
+  const order = labOrder(state.defaultPolicy);
+  const legend = order
+    .map(
+      (i, n) =>
+        `<span class="${colour(i)}"><svg viewBox="0 0 18 4" aria-hidden="true"><path d="M0 2H18"/></svg>${LAB_NAMES[i]}${n === 0 ? ' (main)' : ''}</span>`,
+    )
+    .join('');
   return (
-    `<h3>average faults per list</h3>` +
+    `<h3>average page faults per list of 32 requests</h3>` +
     `<svg class="lab-chart" viewBox="0 0 360 202" role="img" aria-label="Average faults against frame count; the table shows the numbers">` +
     `${grid}${ticks}<text x="186" y="199" text-anchor="middle">frames</text>${series}</svg>` +
     `<div class="lab-legend">${legend}</div>` +
-    `<p class="lab-hint muted">Where lines overlap, the policies tie.</p>`
+    `<p class="lab-hint muted">Where lines overlap, the algorithms tie.</p>`
   );
 }
 
 // Share of lists with the anomaly and the clearest one found.
 function belady(t: LabTotals | null): [string, string] {
-  if (!t) return ['<p class="muted">Run shows how often FIFO gets more faults with one more frame.</p>', ''];
-  const share = `<p>FIFO got more faults with one more frame on <b>${((t.belady / t.lists) * 100).toFixed(2)}%</b> of lists (${count(t.belady)} of ${count(t.lists)}).</p>`;
+  if (!t) return ['<p class="muted">With FIFO, adding a frame can strangely make things worse. Run shows how often that happens.</p>', ''];
+  const share = `<p>With FIFO, one more frame gave more faults on <b>${((t.belady / t.lists) * 100).toFixed(2)}%</b> of lists (${count(t.belady)} of ${count(t.lists)}). More memory should never hurt, which is why this is odd.</p>`;
   const ex = t.example;
   if (!ex) return [share, '<p class="muted">No list has shown it yet.</p>'];
   return [
@@ -145,7 +209,11 @@ export function renderLab(): void {
   $('labBar').setAttribute('aria-valuenow', String(lists));
   $('labCount').textContent = status();
   const empty = lab.status === 'failed' ? FAILED : lab.status === 'running' ? 'Starting…' : INTRO;
-  put('labResult', t ? { table, bars, lines }[lab.show](averages(t)) : `<p>${empty}</p>`);
+  renderDemo();
+  const avg = t ? averages(t) : null;
+  $('labHeadline').hidden = !avg;
+  if (avg) put('labHeadline', headline(avg));
+  put('labResult', avg ? { table, bars, lines }[lab.show](avg) : `<p>${empty}</p>`);
   const [share, example] = belady(t);
   put('labShare', share);
   put('labExample', example);

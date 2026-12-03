@@ -1,7 +1,7 @@
 // Unit test: the Lab's averages, tie marking and the run/stop controller with a fake worker.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { averages, bestCells, lab, progress, startLab, stopLab } from '../../src/core/lab.ts';
+import { EXAMPLE_FRAMES, EXAMPLE_REFS, averages, bestCells, lab, labHeadline, labOrder, progress, startLab, stopLab } from '../../src/core/lab.ts';
 import type { LabMessage, LabTotals, LabWorker } from '../../src/core/lab.ts';
 
 // A worker that only records whether it was terminated; the test sends its messages.
@@ -67,4 +67,31 @@ test('a worker that cannot start or reports an error fails the run', () => {
     assert.equal(lab.status, 'failed');
     assert.equal(w.dead, true);
   }
+});
+
+test('the main algorithm leads the columns and OPT stays last', () => {
+  assert.deepEqual(labOrder('fifo'), [0, 1, 2, 3, 4]);
+  assert.deepEqual(labOrder('lru'), [1, 0, 2, 3, 4]);
+  assert.deepEqual(labOrder('mfu'), [3, 0, 1, 2, 4]);
+});
+
+test('the headline is the main algorithm, then the others and OPT', () => {
+  const avg = { fifo: 12.5, lru: 11.7, lfu: 12.1, mfu: 13.6, opt: 8.9 };
+  assert.deepEqual(labHeadline('fifo', avg), {
+    main: 12.5,
+    others: [
+      { policy: 'lru', value: 11.7 },
+      { policy: 'lfu', value: 12.1 },
+      { policy: 'mfu', value: 13.6 },
+      { policy: 'opt', value: 8.9 },
+    ],
+  });
+  const lru = labHeadline('lru', avg);
+  assert.equal(lru.main, 11.7);
+  assert.deepEqual(lru.others.map((o) => o.policy), ['fifo', 'lfu', 'mfu', 'opt']);
+});
+
+test('the worked example is six requests in three frames', () => {
+  assert.deepEqual(EXAMPLE_REFS, [7, 0, 1, 2, 0, 3]);
+  assert.equal(EXAMPLE_FRAMES, 3);
 });

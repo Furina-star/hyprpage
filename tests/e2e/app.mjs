@@ -1513,6 +1513,24 @@ await fresh();
 await view('lab');
 check('lab tab shows its view', await ev(`!document.getElementById('view-lab').hidden && document.querySelector('[data-action="view"][data-v="lab"]').getAttribute('aria-pressed') === 'true'`));
 check('lab says what Run will do', (await text('#labResult')).includes('100,000') && (await text('#labRun')) === 'Run', await text('#labResult'));
+// The explanation card: a worked example played by the engine for the main algorithm.
+const demoReq = () => ev(`[...document.querySelectorAll('#labDemo .req')].map((c) => c.textContent).join(' ')`);
+const demoRes = () => ev(`[...document.querySelectorAll('#labDemo .res')].map((c) => (c.classList.contains('hit') ? 'hit' : 'fault')).join(' ')`);
+const demoFrames = () => ev(`[...document.querySelectorAll('#labDemo .slot')].map((c) => c.textContent).join(' ')`);
+check('lab card asks what a page fault is', (await text('.lab-intro h3')) === 'What is a page fault?', await text('.lab-intro h3'));
+check('lab card lists the six requests', (await demoReq()) === '7 0 1 2 0 3', await demoReq());
+check('lab card shows the engine result for FIFO', (await demoRes()) === 'fault fault fault fault hit fault', await demoRes());
+check('lab card names the FIFO rule', (await text('#labDemoCaption')).includes('oldest page loaded'), await text('#labDemoCaption'));
+check('lab card says what Rust does', (await text('.lab-intro')).includes('Rust') && (await text('.lab-intro')).includes('160 million'), await text('.lab-intro'));
+const fifoFrames = await demoFrames();
+await openDialog();
+await choose('defaultSel', 'lru');
+await escape();
+check('a new main algorithm changes the lab card', (await text('#labDemoCaption')).includes('longest ago') && (await demoFrames()) !== fifoFrames && (await demoRes()) === 'fault fault fault fault hit fault', `${await text('#labDemoCaption')} | ${await demoFrames()}`);
+await openDialog();
+await choose('defaultSel', 'fifo');
+await escape();
+check('lab headline waits for a run', await ev(`document.getElementById('labHeadline').hidden`));
 // Counts the entrances of the results: the first ones rise, later progress does not.
 await ev(`window.__rose = 0; document.getElementById('labResult').addEventListener('animationstart', () => window.__rose++)`);
 await press('#labRun');
@@ -1537,6 +1555,19 @@ await press('[data-action="lab-kind"][data-v="equal"]');
 rows = await cells();
 check('equally likely pages: the four policies tie', rows[1] === '20.83* 20.83* 20.85* 20.83* 15.13', rows.join(' | '));
 await press('[data-action="lab-kind"][data-v="reused"]');
+check('lab headline is the main algorithm at this frame count', !(await ev(`document.getElementById('labHeadline').hidden`)) && (await text('#labHeadline')).startsWith('FIFO (main)') && (await text('#labHeadline')).includes('12.53') && (await text('#labHeadline')).includes('3 frames'), await text('#labHeadline'));
+const headText = await text('#labHeadline');
+check('lab headline lists the others and OPT', ['LRU 11.73', 'LFU 12.11', 'MFU 13.64', 'OPT 8.93'].every((w) => headText.includes(w)), headText);
+const heads = () => ev(`[...document.querySelectorAll('#labResult thead th')].map((t) => t.textContent + (t.classList.contains('main') ? '#' : '')).join()`);
+check('first lab column is the main algorithm, marked', (await heads()) === 'frames,FIFO#,LRU,LFU,MFU,OPT', await heads());
+await openDialog();
+await choose('defaultSel', 'lru');
+await escape();
+rows = await cells();
+check('a new main algorithm leads the lab table and headline', rows[1] === '11.73* 12.53 12.11 13.64 8.93' && (await text('#labHeadline')).startsWith('LRU (main)') && (await text('#labHeadline')).includes('11.73'), `${rows[1]} | ${await text('#labHeadline')}`);
+await openDialog();
+await choose('defaultSel', 'fifo');
+await escape();
 check('belady share', (await text('#labShare')).includes('0.12%'), await text('#labShare'));
 // Inside the Lab, a new choice rises into place like the Table's styles; a redraw stays still.
 const rising = async () => (await Promise.all(['#labResult', '#labNote', '#labShare'].map((id) => ev(`document.querySelector('${id}').getAnimations().map((a) => a.animationName).join()`)))).join('|');
@@ -1593,6 +1624,11 @@ for (const show of ['table', 'bars', 'lines']) {
 await press('[data-action="lab-show"][data-v="table"]');
 check('phone: table fits', await ev(`const t = document.querySelector('#labResult table'); t.scrollWidth <= t.parentElement.clientWidth && t.getBoundingClientRect().right <= innerWidth`));
 check('phone: four tabs and settings fit', await ev(`[...document.querySelectorAll('#status [data-action="view"], #status [data-action="settings"]')].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })`));
+// The smallest phone: the explanation card and the headline fit with no sideways scroll.
+await phone(320, 640);
+await sleep(200);
+check('320px: lab card, headline and results fit', (await noOverflow()) && (await ev(`const t = document.querySelector('#labDemo table'); t.scrollWidth <= t.parentElement.clientWidth && t.getBoundingClientRect().right <= innerWidth`)), String(await ev(`document.documentElement.scrollWidth`)));
+await shot('lab-phone-320');
 await send('Emulation.clearDeviceMetricsOverride');
 // Loading the example works with fewer app pages than it uses.
 await click('[data-action="remove-page"]');

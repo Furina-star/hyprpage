@@ -288,6 +288,13 @@
 
               <!-- Lab: the policies over many generated reference strings. -->
               <section id="view-lab" class="view" aria-label="Lab" hidden>
+                <div class="panel lab-intro">
+                  <h3>What is a page fault?</h3>
+                  <p>A computer keeps only a few pages in memory at once, in slots called frames. When a program asks for a page that is not in a frame, that is a page fault: the page has to be loaded from the slow disk, so fewer faults means a faster program.</p>
+                  <div id="labDemo" class="lab-demo-box"></div>
+                  <p id="labDemoCaption" class="muted"></p>
+                  <p class="muted">Rust does this same bookkeeping in the Lab, about 160 million requests in all, in a background worker so the page stays smooth, and sends back only the totals.</p>
+                </div>
                 <div class="row">
                   <div class="field">
                     <span class="muted">lists</span>
@@ -311,6 +318,7 @@
                   <div id="labBar" class="lab-track" role="progressbar" aria-label="Lists done" aria-valuemin="0" aria-valuemax="100000"><div id="labFill" class="lab-fill"></div></div>
                   <span id="labCount" class="muted"></span>
                 </div>
+                <div id="labHeadline" class="panel" hidden></div>
                 <div id="labResult" class="panel"></div>
                 <div class="panel">
                   <h3>Belady's anomaly</h3>
