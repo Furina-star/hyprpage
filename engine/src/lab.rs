@@ -81,19 +81,20 @@ fn other_page(taken: &[u32], rng: &mut Rng) -> u32 {
     }
 }
 
-// Misses of one policy, ranked exactly like `run` but without recording any step.
-pub fn count_faults(policy: Policy, frame_count: usize, refs: &[u32]) -> u32 {
+// Plays one policy over a list without recording snapshots, ranked exactly like `run`;
+// `seen` gets true for every hit and false for every miss, in request order.
+pub(crate) fn replay(policy: Policy, frame_count: usize, refs: &[u32], mut seen: impl FnMut(bool)) {
     let mut slots: [Option<FrameSlot>; SLOTS] = [None; SLOTS];
     let frames = &mut slots[..frame_count.clamp(1, SLOTS)];
-    let mut misses = 0;
     for (i, &p) in refs.iter().enumerate() {
         let t = i as u32 + 1;
         if let Some(s) = frames.iter_mut().flatten().find(|s| s.page_id == p) {
             s.last_used_at = t;
             s.freq += 1;
+            seen(true);
             continue;
         }
-        misses += 1;
+        seen(false);
         let k = frames
             .iter()
             .position(Option::is_none)
@@ -106,6 +107,12 @@ pub fn count_faults(policy: Policy, frame_count: usize, refs: &[u32]) -> u32 {
             freq: 1,
         });
     }
+}
+
+// Misses of one policy.
+pub fn count_faults(policy: Policy, frame_count: usize, refs: &[u32]) -> u32 {
+    let mut misses = 0;
+    replay(policy, frame_count, refs, |hit| misses += !hit as u32);
     misses
 }
 

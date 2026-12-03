@@ -100,5 +100,5 @@ export function render(): void {
   syncSettings();
   for (const id of Object.keys(VIEWS)) $(`view-${id}`).hidden = id !== state.view;
   VIEWS[state.view]();
-  setText($('solveTime'), `engine: rust-wasm · solve ${state.solveMs.toFixed(2)} ms`);
+  setText($('solveTime'), `engine: rust-wasm · solve ${state.solved!.solveMs.toFixed(2)} ms`);
 }

@@ -50,6 +50,21 @@ export interface CompareAll {
   solve_ms: number;
 }
 
+export interface PolicyCounts {
+  policy: PolicyId;
+  hits: number;
+  misses: number;
+  thrashing: boolean;
+  // Hits within the first i requests, for i in 0..=refs.length.
+  hit_prefix: number[];
+}
+
+export interface SolveCounts {
+  counts: PolicyCounts[];
+  optimal_misses: number;
+  solve_ms: number;
+}
+
 export interface BeladyReport {
   faults: { frames: number; faults: number }[];
   anomalies: { from: number; to: number; faults_from: number; faults_to: number }[];

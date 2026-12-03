@@ -1,5 +1,7 @@
 //! Step-by-step simulation: snapshot types, explanations and the run loop.
 
+use crate::analysis::optimal_faults;
+use crate::lab::replay;
 use crate::policy::{order_queue, victim, Policy};
 use serde::Serialize;
 
@@ -240,4 +242,55 @@ pub fn run_all(frame_count: usize, refs: &[u32]) -> Vec<Simulation> {
         .iter()
         .map(|&p| run(p, frame_count, refs))
         .collect()
+}
+
+// Totals of one policy without any step snapshots.
+#[derive(Clone, Debug, Serialize)]
+pub struct PolicyCounts {
+    pub policy: Policy,
+    pub hits: u32,
+    pub misses: u32,
+    pub thrashing: bool,
+    // Hits within the first i requests, for i in 0..=refs.len().
+    pub hit_prefix: Vec<u16>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct SolveCounts {
+    pub counts: Vec<PolicyCounts>,
+    pub optimal_misses: u32,
+    pub solve_ms: f64,
+}
+
+// Counts for all four policies plus OPT, the cheap half of `compare_all`.
+pub fn count_all(frame_count: usize, refs: &[u32]) -> SolveCounts {
+    let fc = frame_count.max(1);
+    let n = refs.len();
+    let counts = Policy::ALL
+        .iter()
+        .map(|&policy| {
+            let mut hit_prefix = Vec::with_capacity(n + 1);
+            hit_prefix.push(0u16);
+            let mut hits = 0u16;
+            replay(policy, fc, refs, |hit| {
+                hits += hit as u16;
+                hit_prefix.push(hits);
+            });
+            let misses = n as u32 - hits as u32;
+            // Same rule as `run`.
+            let miss_ratio = if n == 0 { 0.0 } else { misses as f64 / n as f64 };
+            PolicyCounts {
+                policy,
+                hits: hits as u32,
+                misses,
+                thrashing: n >= fc + 2 && miss_ratio >= 0.75,
+                hit_prefix,
+            }
+        })
+        .collect();
+    SolveCounts {
+        counts,
+        optimal_misses: optimal_faults(fc, refs),
+        solve_ms: 0.0,
+    }
 }

@@ -28,7 +28,7 @@ export function renderPane(): void {
     frames: state.frames,
     cursor: state.cursor,
     total: state.refs.length,
-    hits: state.hitPrefix![state.policy][state.cursor],
+    hits: state.solved!.counts[state.policy].hit_prefix[state.cursor],
   });
   const pane = $('pane');
   pane.hidden = false;

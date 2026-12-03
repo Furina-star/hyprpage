@@ -221,10 +221,11 @@ function renderTransfer(st: Step | null, changed: boolean): void {
 // Counts up to the cursor only; final totals live in Analyze.
 function renderCounts(): void {
   const k = state.cursor;
-  const hits = state.hitPrefix![state.policy][k];
+  const counts = state.solved!.counts;
+  const hits = counts[state.policy].hit_prefix[k];
   $('sofar').textContent = `so far: ${hits} hits · ${k - hits} misses`;
   setText($('sofarRatio'), k ? `miss ratio ${pct((k - hits) / k)}` : '');
-  $('liveAll').textContent = POLICIES.map((p) => `${upper(p)} ${k - state.hitPrefix![p][k]}M`).join(' · ');
+  $('liveAll').textContent = POLICIES.map((p) => `${upper(p)} ${k - counts[p].hit_prefix[k]}M`).join(' · ');
 }
 
 // Draw the whole Simulate view for the current cursor.

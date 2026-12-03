@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { cpus } from 'node:os';
-import { belady_scan, compare_all, initSync } from '../src/pkg/hyprpage_engine.js';
+import { belady_scan, compare_all, initSync, simulate, solve_counts } from '../src/pkg/hyprpage_engine.js';
 import { beladyScan, compareAll } from './engine.js';
 
 initSync({ module: readFileSync(new URL('../src/pkg/hyprpage_engine_bg.wasm', import.meta.url)) });
@@ -80,3 +80,12 @@ const inside = Array.from({ length: 2000 }, () => compare_all(4, refs).solve_ms)
 const solve = inside.reduce((a, b) => a + b, 0) / inside.length;
 const total = time(() => compare_all(4, refs));
 console.log(`\n64 references: ${ms(total)} ms per call, of which ${ms(solve)} ms is simulating the four policies.`);
+
+// What the app does on each change: counts for every policy plus one full run, against all four full runs.
+const solveRefs = refString(64, 10);
+const oldWay = time(() => compare_all(4, solveRefs));
+const newWay = time(() => {
+  solve_counts(4, solveRefs);
+  simulate('fifo', 4, solveRefs);
+});
+console.log(`app solve at 64 references: ${ms(oldWay)} ms with all four full runs, ${ms(newWay)} ms with counts and one full run (${(oldWay / newWay).toFixed(1)}x).`);
