@@ -2,9 +2,9 @@
 
 import { eat_demand, eat_tlb } from '../pkg/hyprpage_engine.js';
 import { pct } from '../core/export';
-import { POLICIES, upper } from '../core/presets';
+import { POLICIES, orderedPolicies, upper } from '../core/presets';
 import { currentSim, state } from '../core/state';
-import { $, bar, keepFocus, pressed } from './dom';
+import { $, bar, keepFocus, pressed, setText } from './dom';
 
 export const EAT_INPUTS = ['ma', 'tpf', 'alpha', 'ttlb', 'tmem'];
 
@@ -55,19 +55,23 @@ function renderBelady(): void {
 function renderScore(): void {
   const { counts, optimalMisses: opt, refs } = state.solved!;
   const n = refs.length || 1;
+  const main = state.defaultPolicy;
   const best = Math.min(...POLICIES.map((p) => counts[p].misses));
   const tied = POLICIES.every((p) => counts[p].misses === best);
-  const rows = POLICIES.map((p) => {
+  setText($('scoreTitle'), `${upper(main)} (main) against the others`);
+  const rows = orderedPolicies(main).map((p) => {
     const s = counts[p];
     const lowest = !tied && s.misses === best;
-    const cls = `${p === state.policy ? ' active' : ''}${lowest ? ' best' : ''}`;
+    const cls = `${p === main ? ' main' : ''}${state.switcher && p === state.policy ? ' active' : ''}${lowest ? ' best' : ''}`;
+    // Rows pick the algorithm only while the switcher is on; otherwise they are plain text.
+    const open = state.switcher ? `<button class="btn srow${cls}" data-action="policy" data-v="${p}">` : `<div class="btn srow plain${cls}">`;
     return (
-      `<button class="btn srow${cls}" data-action="policy" data-v="${p}">` +
-      `<span class="sname">${upper(p)}${p === state.defaultPolicy ? '*' : ''}</span>` +
+      open +
+      `<span class="sname">${upper(p)}</span>` +
       `<span class="blk">${bar(s.misses / n, 20)}</span>` +
       `<span class="scount">${s.misses}M/${s.hits}H</span>` +
       `<span class="sover">+${s.misses - opt} over OPT</span>` +
-      `<span class="sbest">${tied ? 'all tied' : lowest ? '◆ lowest' : ''}</span></button>`
+      `<span class="sbest">${tied ? 'all tied' : lowest ? '◆ lowest' : ''}</span>${state.switcher ? '</button>' : '</div>'}`
     );
   }).join('');
   // A plain line, not a button: OPT needs the future, so it cannot be run as a policy.
@@ -80,7 +84,7 @@ function renderScore(): void {
 // Draw final totals, scoreboard, access times and Belady results.
 export function renderAnalyze(): void {
   // Nothing here follows the cursor, so a step must not redo it.
-  const key = [state.version, state.policy, state.defaultPolicy, state.beladyOpen, ...EAT_INPUTS.map((id) => $<HTMLInputElement>(id).value)].join('|');
+  const key = [state.version, state.policy, state.defaultPolicy, state.switcher, state.beladyOpen, ...EAT_INPUTS.map((id) => $<HTMLInputElement>(id).value)].join('|');
   if (key === shownKey) return;
   shownKey = key;
   const sim = currentSim();

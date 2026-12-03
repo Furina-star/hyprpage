@@ -159,6 +159,12 @@ input.bad {
   gap: 6px;
 }
 
+/* Wins over the display rules above and the phone layout that dissolves the group. */
+#policyField[hidden],
+#policyKey[hidden] {
+  display: none !important;
+}
+
 /* Takes the spare room, so setup sits right of it, or at the left once wrapped. */
 .policy {
   flex: 1 1 auto;

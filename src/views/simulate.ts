@@ -3,7 +3,7 @@
 import { CATALOG, appName, appOf } from '../core/apps';
 import { scoreText } from '../core/predict';
 import { appIcon } from '../core/icons';
-import { POLICIES, pageLabel, spokenName, upper } from '../core/presets';
+import { orderedPolicies, pageLabel, spokenName, upper } from '../core/presets';
 import { currentSim, currentStep, state } from '../core/state';
 import { pct } from '../core/export';
 import type { PolicyId, Simulation, Step } from '../core/types';
@@ -225,7 +225,7 @@ function renderCounts(): void {
   const hits = counts[state.policy].hit_prefix[k];
   $('sofar').textContent = `so far: ${hits} hits · ${k - hits} misses`;
   setText($('sofarRatio'), k ? `miss ratio ${pct((k - hits) / k)}` : '');
-  $('liveAll').textContent = POLICIES.map((p) => `${upper(p)} ${k - counts[p].hit_prefix[k]}M`).join(' · ');
+  $('liveAll').textContent = orderedPolicies(state.defaultPolicy).map((p) => `${upper(p)} ${k - counts[p].hit_prefix[k]}M`).join(' · ');
 }
 
 // Draw the whole Simulate view for the current cursor.

@@ -97,7 +97,7 @@ await motion('reduce');
 await send('Network.enable');
 await send('Page.navigate', { url: URL_ });
 await sleep(1500);
-await ev(`localStorage.clear(); localStorage.setItem('hyprpage.theme','dark'); location.reload()`);
+await ev(`localStorage.clear(); localStorage.setItem('hyprpage.theme','dark'); localStorage.setItem('hyprpage.switcher','on'); location.reload()`);
 await sleep(1500);
 
 // First-run guide: shown once, steps through, closes, reopens from `?`.
@@ -166,7 +166,7 @@ check('extra misses over OPT', over === '+3 over OPT, +2 over OPT, +1 over OPT, 
 await ev(`document.querySelector('#score .orow')?.click()`);
 check('opt cannot be selected', (await ev(`!!document.querySelector('#score .orow:not(button):not([data-action])')`)) && (await text('#tabs .tab.active')) === '1:FIFO*');
 const score = await ev(`[...document.querySelectorAll('.srow')].map(r => r.querySelector('.sname').textContent + ' ' + r.querySelector('.scount').textContent)`);
-check('class-notes totals', JSON.stringify(score) === JSON.stringify(['FIFO* 10M/2H', 'LRU 9M/3H', 'LFU 8M/4H', 'MFU 10M/2H']), JSON.stringify(score));
+check('class-notes totals', JSON.stringify(score) === JSON.stringify(['FIFO 10M/2H', 'LRU 9M/3H', 'LFU 8M/4H', 'MFU 10M/2H']), JSON.stringify(score));
 
 // Step through all 12 on each policy and read the running counts.
 await view('simulate');
@@ -650,7 +650,7 @@ const escape = async () => {
   await sleep(100);
 };
 const root = (name) => ev(`document.documentElement.dataset.${name} ?? ''`);
-await ev('localStorage.clear(); localStorage.setItem("hyprpage.guideSeen", "1"); localStorage.setItem("hyprpage.theme", "dark")');
+await ev('localStorage.clear(); localStorage.setItem("hyprpage.guideSeen", "1"); localStorage.setItem("hyprpage.theme", "dark"); localStorage.setItem("hyprpage.switcher", "on")');
 await reload();
 await screen(1280, 900);
 check('theme and labels left the header', await ev(`!document.getElementById('themeBtn') && !document.querySelector('header [data-action="labels"]')`));
@@ -789,7 +789,8 @@ await send('Emulation.clearDeviceMetricsOverride');
 
 // Dialog tabs move with the arrow keys, and only the chosen one is in the tab order.
 const fresh = async () => {
-  await ev(`localStorage.clear(); localStorage.setItem('hyprpage.guideSeen', '1')`);
+  // These checks use the policy tabs, so the switcher is on; its own section turns it off.
+  await ev(`localStorage.clear(); localStorage.setItem('hyprpage.guideSeen', '1'); localStorage.setItem('hyprpage.switcher', 'on')`);
   await reload();
 };
 const focusedId = () => ev('document.activeElement.id');
@@ -2024,6 +2025,38 @@ await touch(1280, 1100, false);
 await send('Emulation.clearDeviceMetricsOverride');
 await fresh();
 check('desktop buttons keep their size', await ev(`document.querySelector('[data-action="edit"]').getBoundingClientRect().height === 28`), await ev(`document.querySelector('[data-action="edit"]').getBoundingClientRect().height`));
+
+// Algorithm switcher: off hides the policy controls, Settings brings them back.
+await fresh();
+await openDialog();
+await maybeClick('[data-action="switcher"][data-v="off"]');
+await escape();
+const shown = (sel) => ev(`document.querySelector(${JSON.stringify(sel)}).getClientRects().length > 0`);
+check('switcher off hides the tabs and pin', !(await shown('#tabs')) && !(await shown('#pinBtn')));
+check('switcher off hides the 1-4 hint', !(await shown('#policyKey')) && (await ev(`document.querySelector('.keys').innerText`)).startsWith('Space play'), await ev(`document.querySelector('.keys').innerText`));
+await key('2');
+check('key 2 does nothing with the switcher off', (await text('#tabs .tab.active')) === '1:FIFO*', await text('#tabs .tab.active'));
+await view('analyze');
+const plainRows = await ev(`[...document.querySelectorAll('#score .srow')].map(r => r.tagName + ':' + r.querySelector('.sname').textContent).join()`);
+check('scoreboard lists four plain rows, main first', plainRows === 'DIV:FIFO,DIV:LRU,DIV:LFU,DIV:MFU', plainRows);
+check('scoreboard marks the main algorithm', (await ev(`document.querySelectorAll('#score .srow.main').length`)) === 1 && (await text('#scoreTitle')) === 'FIFO (main) against the others', await text('#scoreTitle'));
+await openDialog();
+await choose('defaultSel', 'lru');
+await escape();
+const lruFirst = await ev(`[...document.querySelectorAll('#score .srow')].map(r => r.querySelector('.sname').textContent).join()`);
+check('a new main algorithm leads the scoreboard', lruFirst === 'LRU,FIFO,LFU,MFU' && (await text('#scoreTitle')) === 'LRU (main) against the others', lruFirst);
+await view('simulate');
+check('a new main algorithm drives Simulate', (await text('#liveAll')).startsWith('LRU ') && (await text('#tabs .tab.active')) === '2:LRU*', await text('#liveAll'));
+await reload();
+check('switcher off survives a reload', !(await shown('#tabs')));
+await openDialog();
+await maybeClick('[data-action="switcher"][data-v="on"]');
+await escape();
+check('switcher on brings the tabs and pin back', (await shown('#tabs')) && (await shown('#pinBtn')) && (await shown('#policyKey')));
+await key('1');
+await view('analyze');
+const buttonRows = await ev(`document.querySelectorAll('#score button.srow').length`);
+check('scoreboard rows are buttons again', buttonRows === 4, String(buttonRows));
 
 // Only the font files the page can use are built.
 const fonts = readdirSync(new URL('../../dist/assets/', import.meta.url)).filter((f) => /\.woff2?$/.test(f));

@@ -17,11 +17,14 @@ const VIEWS = { simulate: renderSimulate, analyze: renderAnalyze, table: renderT
 
 let tabsKey = '';
 
-// Policy tabs and the pin button, rebuilt only when the selection changes.
+// Policy tabs and the pin button, rebuilt only when the selection or the switcher changes.
 function renderPolicies(): void {
-  const key = `${state.policy}|${state.defaultPolicy}`;
+  const key = `${state.policy}|${state.defaultPolicy}|${state.switcher}`;
   if (key === tabsKey) return;
   tabsKey = key;
+  // With the switcher off the main algorithm is fixed here, so the tabs, pin and 1-4 hint go away.
+  $('policyField').hidden = !state.switcher;
+  $('policyKey').hidden = !state.switcher;
   keepFocus($('tabs'), () => {
     $('tabs').innerHTML = POLICIES.map(
       (p, i) =>

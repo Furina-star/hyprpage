@@ -107,7 +107,7 @@
                 <button class="btn sq" data-action="guide-open" title="How to use this" aria-label="Show the guide">?</button>
               </div>
               <div class="row">
-                <div class="field policy">
+                <div id="policyField" class="field policy">
                   <span class="muted">policy</span>
                   <nav id="tabs" class="seg" aria-label="Replacement policy"></nav>
                   <button id="pinBtn" class="btn" data-action="pin">pin default</button>
@@ -213,7 +213,7 @@
                 </div>
                 <div id="transfer" class="muted"></div>
                 <details class="live">
-                  <summary class="muted">compare policies so far</summary>
+                  <summary class="muted">compare with the other algorithms so far</summary>
                   <div id="liveAll"></div>
                 </details>
               </section>
@@ -241,7 +241,7 @@
                   </div>
                 </div>
                 <div class="panel">
-                  <h3>4-policy scoreboard</h3>
+                  <h3 id="scoreTitle">Scoreboard</h3>
                   <div id="score" class="score"></div>
                 </div>
                 <div class="duo">
@@ -328,7 +328,7 @@
             <button class="btn" data-action="view" data-v="table">Table</button>
             <button class="btn" data-action="view" data-v="lab">Lab</button>
           </nav>
-          <span class="keys">1-4 policy · <span id="playKey">Space play · </span>←/→ h/l step · r reset · t theme<span class="keys-more"> · c colours · s settings</span></span>
+          <span class="keys"><span id="policyKey">1-4 policy · </span><span id="playKey">Space play · </span>←/→ h/l step · r reset · t theme<span class="keys-more"> · c colours · s settings</span></span>
           <span id="solveTime"></span>
           <button class="btn settings" data-action="settings" title="Settings (s)">⚙ settings</button>
         </footer>

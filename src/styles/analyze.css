@@ -75,7 +75,7 @@
 
 .score .srow {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) 76px 96px 76px;
+  grid-template-columns: 84px minmax(0, 1fr) 76px 96px 76px;
   gap: 8px;
   align-items: center;
   text-align: left;
@@ -85,13 +85,29 @@
 }
 
 @media (hover: hover) {
-  .score .srow:hover {
+  .score .srow:not(.plain):hover {
     background: var(--bg-hl);
   }
 }
 
 .score .srow.active {
   background: var(--tint-on);
+}
+
+/* Plain rows (switcher off) are text, not controls. */
+.score .srow.plain {
+  cursor: default;
+}
+
+/* Colour-filled tag on the main algorithm's row. */
+.srow.main .sname::after {
+  content: 'main';
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: var(--tint-on);
+  font-size: 10px;
+  font-weight: 400;
 }
 
 .sname {
@@ -179,6 +195,14 @@
 
   .score .srow {
     grid-template-columns: 44px minmax(0, 1fr) 68px 82px;
+  }
+
+  .srow.main .sname::after {
+    content: '*';
+    margin-left: 0;
+    padding: 0;
+    background: none;
+    font-size: inherit;
   }
 
   .sbest {

@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { activePolicy } from '../../src/core/prefs.ts';
+import { orderedPolicies } from '../../src/core/presets.ts';
 
 test('with the switcher off, the main algorithm is shown whatever was picked', () => {
   assert.equal(activePolicy({ defaultPolicy: 'fifo', switcher: false, policy: 'lru' }), 'fifo');
@@ -10,4 +11,10 @@ test('with the switcher off, the main algorithm is shown whatever was picked', (
 
 test('with the switcher on, the picked policy is shown', () => {
   assert.equal(activePolicy({ defaultPolicy: 'fifo', switcher: true, policy: 'mfu' }), 'mfu');
+});
+
+test('the main algorithm is listed first and the rest keep their order', () => {
+  assert.deepEqual(orderedPolicies('fifo'), ['fifo', 'lru', 'lfu', 'mfu']);
+  assert.deepEqual(orderedPolicies('lru'), ['lru', 'fifo', 'lfu', 'mfu']);
+  assert.deepEqual(orderedPolicies('mfu'), ['mfu', 'fifo', 'lru', 'lfu']);
 });

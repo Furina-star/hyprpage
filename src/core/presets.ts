@@ -5,6 +5,9 @@ import type { Labels, PolicyId } from './types';
 
 export const POLICIES: PolicyId[] = ['fifo', 'lru', 'lfu', 'mfu'];
 
+// The main algorithm first, the others after it in their usual order.
+export const orderedPolicies = (main: PolicyId): PolicyId[] => [main, ...POLICIES.filter((p) => p !== main)];
+
 export interface Preset {
   id: string;
   label: string;

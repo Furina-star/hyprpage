@@ -254,7 +254,8 @@ export function setMainPolicy(p: PolicyId): void {
 export function setSwitcher(on: boolean): void {
   state.switcher = on;
   writeStore(KEY.switcher, on ? 'on' : 'off');
-  if (on) changed();
+  // setPolicy skips a policy that is already on screen, but the chrome still has to redraw.
+  if (on || state.policy === state.defaultPolicy) changed();
   else setPolicy(state.defaultPolicy);
 }
 
