@@ -154,7 +154,7 @@ check('no totals in simulate', !(await ev(`document.getElementById('view-simulat
 // Analyze holds the final numbers.
 await view('analyze');
 check('only analyze visible', (await ev(`document.querySelector('[id^="view-"]:not([hidden])').id`)) === 'view-analyze');
-check('analyze scope label', (await text('#analyzeScope')) === 'final, after all 12 requests', await text('#analyzeScope'));
+check('analyze scope label', (await text('#analyzeScope')) === 'FIFO · final, after all 12 requests', await text('#analyzeScope'));
 const totals = [await text('#kHits'), await text('#kMiss')];
 check('analyze final totals', totals.join() === '2,10', totals.join());
 
@@ -383,14 +383,14 @@ const shownText = await ev('document.body.innerText');
 check('no made-up app name anywhere', !shownText.includes('app-16') && !shownText.includes('page 16 (page 16)') && !shownText.includes('16:page'));
 check('the note stays after the editor closes', (await editorHidden()) === true && (await noteShown()));
 
-// The status bar times the whole call: with a clock that ticks 10 ms per reading, only an outer
-// pair of readings around the engine's own pair gives 30 ms.
+// The status bar times the whole solve from JavaScript: with a clock that ticks 10 ms per reading,
+// one pair of readings around it gives exactly 10 ms, and any extra reading inside would show.
 await ev(`window.__now = performance.now; let t = 0; performance.now = () => (t += 10)`);
 await click('[data-action="frames-inc"]');
 const timed = await text('#solveTime');
 await ev(`performance.now = window.__now`);
 await click('[data-action="frames-dec"]');
-check('solve time covers handing the results back', timed.endsWith('solve 30.00 ms'));
+check('solve time covers handing the results back', timed.endsWith('solve 10.00 ms'));
 
 
 // Every view in both themes: screenshots and no borders.

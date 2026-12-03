@@ -58,6 +58,9 @@ export const isPolicy = (s: string | null): s is PolicyId => !!s && (POLICIES as
 // Display name of a policy.
 export const upper = (p: PolicyId) => p.toUpperCase();
 
+// Analyze heading: the algorithm the totals below belong to, and how far the run went.
+export const scopeLabel = (p: PolicyId, n: number) => `${upper(p)} · final, after all ${n} request${n === 1 ? '' : 's'}`;
+
 // Whether a page is shown with an app: Apps+ID mode and the page has one.
 const named = (id: number, labels: Labels) => labels === 'apps' && appOf(id) >= 0;
 

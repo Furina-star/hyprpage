@@ -2,7 +2,7 @@
 
 import { eat_demand, eat_tlb } from '../pkg/hyprpage_engine.js';
 import { pct } from '../core/export';
-import { POLICIES, orderedPolicies, upper } from '../core/presets';
+import { POLICIES, orderedPolicies, scopeLabel, upper } from '../core/presets';
 import { currentSim, state } from '../core/state';
 import { $, bar, keepFocus, pressed, setText } from './dom';
 
@@ -89,7 +89,7 @@ export function renderAnalyze(): void {
   shownKey = key;
   const sim = currentSim();
   const n = sim.reference.length;
-  $('analyzeScope').textContent = `final, after all ${n} requests`;
+  $('analyzeScope').textContent = scopeLabel(sim.policy, n);
   $('kHits').textContent = String(sim.hits);
   $('kMiss').textContent = String(sim.misses);
   $('kHitBar').textContent = bar(sim.hit_ratio);
