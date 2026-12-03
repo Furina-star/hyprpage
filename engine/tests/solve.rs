@@ -10,7 +10,11 @@ fn assert_matches_runs(frames: usize, refs: &[u32]) {
     for (c, policy) in out.counts.iter().zip(Policy::ALL) {
         let sim = run(policy, frames, refs);
         assert_eq!(c.policy, policy, "{refs:?} @{frames}");
-        assert_eq!((c.hits, c.misses, c.thrashing), (sim.hits, sim.misses, sim.thrashing), "{policy:?} {refs:?} @{frames}");
+        assert_eq!(
+            (c.hits, c.misses, c.thrashing),
+            (sim.hits, sim.misses, sim.thrashing),
+            "{policy:?} {refs:?} @{frames}"
+        );
         let prefix: Vec<u16> = std::iter::once(0)
             .chain(sim.steps.iter().scan(0u16, |h, s| {
                 *h += s.is_hit as u16;
@@ -34,7 +38,9 @@ fn counts_match_full_runs_on_random_lists() {
     // Small deterministic generator, so this test does not depend on the Lab's.
     let mut seed = 11u64;
     let mut next = move || {
-        seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        seed = seed
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
         (seed >> 33) as u32
     };
     for _ in 0..200 {
