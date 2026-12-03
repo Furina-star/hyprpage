@@ -259,7 +259,6 @@ pub struct PolicyCounts {
 pub struct SolveCounts {
     pub counts: Vec<PolicyCounts>,
     pub optimal_misses: u32,
-    pub solve_ms: f64,
 }
 
 // Counts for all four policies plus OPT, the cheap half of `compare_all`.
@@ -278,7 +277,11 @@ pub fn count_all(frame_count: usize, refs: &[u32]) -> SolveCounts {
             });
             let misses = n as u32 - hits as u32;
             // Same rule as `run`.
-            let miss_ratio = if n == 0 { 0.0 } else { misses as f64 / n as f64 };
+            let miss_ratio = if n == 0 {
+                0.0
+            } else {
+                misses as f64 / n as f64
+            };
             PolicyCounts {
                 policy,
                 hits: hits as u32,
@@ -291,6 +294,5 @@ pub fn count_all(frame_count: usize, refs: &[u32]) -> SolveCounts {
     SolveCounts {
         counts,
         optimal_misses: optimal_faults(fc, refs),
-        solve_ms: 0.0,
     }
 }

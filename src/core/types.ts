@@ -62,7 +62,6 @@ export interface PolicyCounts {
 export interface SolveCounts {
   counts: PolicyCounts[];
   optimal_misses: number;
-  solve_ms: number;
 }
 
 export interface BeladyReport {

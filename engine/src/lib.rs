@@ -64,10 +64,7 @@ pub fn compare_all(frames: usize, refs: &[u32]) -> Result<JsValue, JsValue> {
 // Counts for all four policies plus OPT, with no step snapshots.
 #[wasm_bindgen]
 pub fn solve_counts(frames: usize, refs: &[u32]) -> Result<JsValue, JsValue> {
-    let t0 = perf_now();
-    let mut out = count_all(frames, refs);
-    out.solve_ms = perf_now() - t0;
-    to_js(&out)
+    to_js(&count_all(frames, refs))
 }
 
 // Demand paging effective access time.
