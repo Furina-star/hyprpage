@@ -9,6 +9,12 @@
   1 to 4 keys back.
 - The Lab opens with a worked example (six requests, three frames) played by the Rust engine, and shows
   the main algorithm's average faults after a run.
+- First-visit doors: "I'm new to this", "I know page replacement, show me the app" and "Just open it".
+  They preset the explanation style and term hints, and "Help level" in Settings picks again.
+- Purpose box, colour legend and dotted terms on Simulate. Hover, focus or tap a term for a one-line
+  meaning. "Term hints" in Settings turns the box and the terms off.
+- A "where things are" strip for visitors who know the algorithm.
+- Tour tips point at the real control (setup row, Next, the step sentence, edit).
 
 ### Changed
 
@@ -21,6 +27,10 @@
   number mean, and what OPT is.
 - Solving is 3.8× faster (1.10 ms to 0.29 ms at 64 references): the engine returns counts for every
   policy and the full run for the one on screen only.
+
+- The plain-English step sentence and Simulate labels use one vocabulary: memory slot, kicked out,
+  requests. Analyze, Table, Lab and About write each pair once, such as "memory slot (frame)".
+- The tour replaces the old three-tip guide. Visitors who finished it before see nothing new.
 
 ### Fixed
 

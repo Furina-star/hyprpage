@@ -20,6 +20,8 @@ Verified 2026-12-03 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | E2E: `Cannot read properties of null`                   | Preview is serving an old `dist/`; run `npm run build` again.                                         |
 | Next / Play / dock missing                              | Predict mode is on: answer with Hit or Miss, or switch `Predict` off.                                 |
 | Predict: no Next or Hit/Miss at the last step          | The quiz is finished: press Reset to try again.                                                       |
+| First-visit doors never return after a choice | Expected. Reset preferences brings them back. With blocked storage they show on every visit. |
+| Doors or tour wrong for you                            | Settings > Simulation > Help level, or press `?`. Keys: `hyprpage.help` is `new`, `algo` or `skip`; `hyprpage.hints` is `on` or `off`. |
 | Guide never shows again                                 | Press `?`, or delete the `hyprpage.guideSeen` key from localStorage.                                  |
 | Scoreboard shows `NaN over OPT`                         | The wasm package is stale (`src/pkg` is not committed): `npm run wasm`, then `npm run build`.         |
 | `Space` does not play                                   | A button or summary has keyboard focus, so `Space` presses it.                                        |

@@ -43,7 +43,7 @@ function hitReasons(policy, p, slot, before) {
       : counted
         ? `freq ${before.freq} -> ${before.freq + 1}`
         : `last_used t${before.last_used_at} -> now`;
-  return [`Page ${p} is already in VRAM (frame ${slot}): hit, no swap needed. ${plainTail}`, `HIT p=${p} @f${slot} | ${techTail}`];
+  return [`Page ${p} is already in memory (slot ${slot}), so that is a hit. ${plainTail}`, `HIT p=${p} @f${slot} | ${techTail}`];
 }
 
 // Plain and technical explanation for an eviction.
@@ -51,14 +51,14 @@ function evictReasons(policy, p, slot, v, frames) {
   let plain;
   let tech;
   if (policy === 'fifo') {
-    plain = `page ${v.page_id} has been in VRAM the longest (since t${v.loaded_at})`;
+    plain = `it has been in memory the longest (since t${v.loaded_at})`;
     tech = `oldest arrival in=t${v.loaded_at}`;
   } else if (policy === 'lru') {
-    plain = `page ${v.page_id} was used least recently (t${v.last_used_at})`;
+    plain = `it was used least recently (t${v.last_used_at})`;
     tech = `least recently used=t${v.last_used_at}`;
   } else {
     const [word, key] = policy === 'lfu' ? ['fewest', 'min'] : ['most', 'max'];
-    plain = `page ${v.page_id} has the ${word} uses (${v.freq})`;
+    plain = `it has the ${word} uses (${v.freq})`;
     tech = `${key} freq=${v.freq}`;
     const ties = frames.filter((s) => s !== null && s.page_id !== v.page_id && s.freq === v.freq).map((s) => s.page_id);
     if (ties.length) {
@@ -67,7 +67,7 @@ function evictReasons(policy, p, slot, v, frames) {
     }
   }
   return [
-    `Page ${p} is not in VRAM and all frames are full. Since ${plain}, it is swapped out and page ${p} loads into frame ${slot}.`,
+    `You asked for page ${p}. It is not in memory, so that is a miss. Memory is full, so ${policy.toUpperCase()} kicks out page ${v.page_id}: ${plain}. Page ${p} loads into slot ${slot}.`,
     `MISS p=${p} | EVICT p=${v.page_id} @f${slot} (${tech}) | LOAD -> f${slot}`,
   ];
 }
@@ -101,7 +101,7 @@ function run(policy, frameCount, refs) {
       swap = swap.filter((x) => x !== p);
       slot = frames.indexOf(null);
       if (slot !== -1) {
-        plain = `Page ${p} is not in VRAM. Frame ${slot} is free, so it loads there.`;
+        plain = `You asked for page ${p}. It is not in memory, so that is a miss. Slot ${slot} is free, so it loads there.`;
         tech = `MISS p=${p} | LOAD -> f${slot} (free frame)`;
       } else {
         slot = victim(policy, frames);

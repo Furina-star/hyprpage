@@ -13,7 +13,7 @@ const ABOUT: Record<ListKind, string> = {
   equal: 'Equally likely: every request picks any of the 8 pages, so what happened before says nothing about what comes next.',
 };
 const INTRO =
-  'Press Run to try every algorithm on 100,000 lists of each type. A list is 32 requests for pages 0 to 7. Each row of the results is a number of frames, each column is an algorithm, and each number is the average page faults per list: lower is better. OPT is a yardstick that knows the future, so no real algorithm can beat it. Your own references are not used.';
+  'Press Run to try every algorithm on 100,000 lists of each type. A list is 32 requests for pages 0 to 7. Each row of the results is a number of memory slots, each column is an algorithm, and each number is the average page faults per list: lower is better. OPT is a yardstick that knows the future, so no real algorithm can beat it. Your own references are not used.';
 // What each algorithm throws out when memory is full, in one line.
 const RULE: Record<PolicyId, string> = {
   fifo: 'FIFO throws out the oldest page loaded.',
@@ -34,7 +34,7 @@ function put(id: string, html: string): void {
   keepFocus($(id), () => ($(id).innerHTML = html));
 }
 
-// Memoised worked example per algorithm: the engine plays 7 0 1 2 0 3 in 3 frames once.
+// Memoised worked example per algorithm: the engine plays 7 0 1 2 0 3 in 3 slots once.
 const demos = new Map<PolicyId, Simulation>();
 function demo(policy: PolicyId): Simulation {
   let sim = demos.get(policy);
@@ -55,10 +55,10 @@ function demoTable(sim: Simulation): string {
       const filled = !s.is_hit && s.hit_or_loaded_slot === f;
       return `<td class="slot${filled ? ' new' : ''}">${page ?? '–'}</td>`;
     });
-    return `<tr><th scope="row">frame ${f + 1}</th>${slots}</tr>`;
+    return `<tr><th scope="row">slot ${f + 1}</th>${slots}</tr>`;
   }).join('');
   const result = `<tr><th scope="row">result</th>${cells((s) => `<td class="res ${s.is_hit ? 'hit' : 'miss'}">${s.is_hit ? 'hit' : 'fault'}</td>`)}</tr>`;
-  return `<table class="lab-demo" aria-label="Worked example: six requests, three frames"><tbody>${req}${frames}${result}</tbody></table>`;
+  return `<table class="lab-demo" aria-label="Worked example: six requests, three memory slots"><tbody>${req}${frames}${result}</tbody></table>`;
 }
 
 // The card: the example for the main algorithm, and what its rule did here.
@@ -67,7 +67,7 @@ function renderDemo(): void {
   const sim = demo(main);
   put('labDemo', demoTable(sim));
   const hits = sim.hits;
-  setText($('labDemoCaption'), `${RULE[main]} Here that gives ${sim.misses} faults and ${hits} ${hits === 1 ? 'hit' : 'hits'} (a filled frame is where a fault loaded its page).`);
+  setText($('labDemoCaption'), `${RULE[main]} Here that gives ${sim.misses} faults and ${hits} ${hits === 1 ? 'hit' : 'hits'} (a filled slot is where a fault loaded its page).`);
 }
 
 // The main algorithm's number at the current frame count, the others in one dim line.
@@ -78,7 +78,7 @@ function headline(avg: number[][]): string {
   const h = labHeadline(main, rec);
   const others = h.others.map((o) => `${o.policy.toUpperCase()} ${o.value.toFixed(2)}`).join(' · ');
   return (
-    `<p class="lab-big"><b>${upper(main)} (main)</b>: <b>${h.main.toFixed(2)}</b> page faults per list of 32 requests with ${state.frames} frames</p>` +
+    `<p class="lab-big"><b>${upper(main)} (main)</b>: <b>${h.main.toFixed(2)}</b> page faults per list of 32 requests with ${state.frames} memory slots</p>` +
     `<p class="lab-hint muted">${others} (OPT knows the future)</p>`
   );
 }
@@ -96,7 +96,7 @@ function table(avg: number[][]): string {
     .join('');
   return (
     `<h3>average page faults per list of 32 requests</h3>` +
-    `<table class="lab-table"><thead><tr><th scope="col">frames</th>${head}</tr></thead><tbody>${body}</tbody></table>` +
+    `<table class="lab-table"><thead><tr><th scope="col">slots</th>${head}</tr></thead><tbody>${body}</tbody></table>` +
     `<p class="lab-hint muted">Filled: the best of the four, and any within 0.2% of it. OPT knows the future, so no real algorithm can beat it.</p>`
   );
 }
@@ -113,7 +113,7 @@ function bars(avg: number[][]): string {
         `<span>${row[i].toFixed(2)}</span></div>`,
     )
     .join('');
-  return `<h3>average page faults per list with ${state.frames} frames</h3>${lines}`;
+  return `<h3>average page faults per list with ${state.frames} memory slots</h3>${lines}`;
 }
 
 // Faults against frame count, one line per policy.
@@ -137,8 +137,8 @@ function lines(avg: number[][]): string {
     .join('');
   return (
     `<h3>average page faults per list of 32 requests</h3>` +
-    `<svg class="lab-chart" viewBox="0 0 360 202" role="img" aria-label="Average faults against frame count; the table shows the numbers">` +
-    `${grid}${ticks}<text x="186" y="199" text-anchor="middle">frames</text>${series}</svg>` +
+    `<svg class="lab-chart" viewBox="0 0 360 202" role="img" aria-label="Average faults against memory slot count; the table shows the numbers">` +
+    `${grid}${ticks}<text x="186" y="199" text-anchor="middle">memory slots</text>${series}</svg>` +
     `<div class="lab-legend">${legend}</div>` +
     `<p class="lab-hint muted">Where lines overlap, the algorithms tie.</p>`
   );
@@ -146,13 +146,13 @@ function lines(avg: number[][]): string {
 
 // Share of lists with the anomaly and the clearest one found.
 function belady(t: LabTotals | null): [string, string] {
-  if (!t) return ['<p class="muted">With FIFO, adding a frame can strangely make things worse. Run shows how often that happens.</p>', ''];
-  const share = `<p>With FIFO, one more frame gave more faults on <b>${((t.belady / t.lists) * 100).toFixed(2)}%</b> of lists (${count(t.belady)} of ${count(t.lists)}). More memory should never hurt, which is why this is odd.</p>`;
+  if (!t) return ['<p class="muted">With FIFO, adding a memory slot can strangely make things worse. Run shows how often that happens.</p>', ''];
+  const share = `<p>With FIFO, one more slot gave more faults on <b>${((t.belady / t.lists) * 100).toFixed(2)}%</b> of lists (${count(t.belady)} of ${count(t.lists)}). More memory should never hurt, which is why this is odd.</p>`;
   const ex = t.example;
   if (!ex) return [share, '<p class="muted">No list has shown it yet.</p>'];
   return [
     share,
-    `<p>Largest rise: ${ex.faults_from} faults with ${ex.from} frames, ${ex.faults_to} with ${ex.to}.</p>` +
+    `<p>Largest rise: ${ex.faults_from} faults with ${ex.from} slots, ${ex.faults_to} with ${ex.to}.</p>` +
       `<p class="lab-list">${ex.refs.join(' ')}</p>` +
       `<button class="btn" data-action="lab-load" data-v="${lab.kind}">load into simulator</button>`,
   ];

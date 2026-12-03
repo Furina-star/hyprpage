@@ -249,6 +249,23 @@ await send('Emulation.clearDeviceMetricsOverride');
 await ev(`localStorage.removeItem('hyprpage.hints')`);
 await reload();
 
+// Vocabulary: the static tabs write the plain word with the technical term beside it.
+const vocab = async (v, pairs) => {
+  await view(v);
+  const t = await ev(`document.getElementById('view-${v}').innerText.replace(/\\s+/g, ' ')`);
+  const missing = pairs.filter((p) => !t.includes(p));
+  check(`${v} writes the pairs ${pairs.join(' / ')}`, missing.length === 0, `missing ${missing.join()} in ${t.slice(0, 300)}`);
+};
+await vocab('analyze', ['memory slot (frame)']);
+await vocab('table', ['memory slot (frame)']);
+await vocab('lab', ['miss (page fault)', 'memory slot (frame)']);
+const aboutWords = await ev(`document.getElementById('tab-app').textContent.replace(/\\s+/g, ' ')`);
+const aboutGaps = ['miss (page fault)', 'memory slot (frame)', 'kicked out (victim)', 'requests (reference string)', 'Help level', 'Term hints'].filter((p) => !aboutWords.includes(p));
+check('About states the vocabulary and the help settings', aboutGaps.length === 0, `missing ${aboutGaps.join()}`);
+await view('simulate');
+const plainSim = await ev(`document.getElementById('view-simulate').innerText`);
+check('plain Simulate shows no evict, victim or VRAM', !/evict|victim|VRAM/i.test(plainSim), plainSim.match(/.{0,20}(evict|victim|VRAM).{0,20}/is)?.[0]);
+
 // Settings: Help level and Term hints preset the same switches the layers read.
 await click('[data-action="settings"]');
 await click('[data-action="settings-tab"][data-v="sim"]');
@@ -1691,11 +1708,11 @@ await press('[data-action="lab-kind"][data-v="equal"]');
 rows = await cells();
 check('equally likely pages: the four policies tie', rows[1] === '20.83* 20.83* 20.85* 20.83* 15.13', rows.join(' | '));
 await press('[data-action="lab-kind"][data-v="reused"]');
-check('lab headline is the main algorithm at this frame count', !(await ev(`document.getElementById('labHeadline').hidden`)) && (await text('#labHeadline')).startsWith('FIFO (main)') && (await text('#labHeadline')).includes('12.53') && (await text('#labHeadline')).includes('3 frames'), await text('#labHeadline'));
+check('lab headline is the main algorithm at this slot count', !(await ev(`document.getElementById('labHeadline').hidden`)) && (await text('#labHeadline')).startsWith('FIFO (main)') && (await text('#labHeadline')).includes('12.53') && (await text('#labHeadline')).includes('3 memory slots'), await text('#labHeadline'));
 const headText = await text('#labHeadline');
 check('lab headline lists the others and OPT', ['LRU 11.73', 'LFU 12.11', 'MFU 13.64', 'OPT 8.93'].every((w) => headText.includes(w)), headText);
 const heads = () => ev(`[...document.querySelectorAll('#labResult thead th')].map((t) => t.textContent + (t.classList.contains('main') ? '#' : '')).join()`);
-check('first lab column is the main algorithm, marked', (await heads()) === 'frames,FIFO#,LRU,LFU,MFU,OPT', await heads());
+check('first lab column is the main algorithm, marked', (await heads()) === 'slots,FIFO#,LRU,LFU,MFU,OPT', await heads());
 await openDialog();
 await choose('defaultSel', 'lru');
 await escape();
@@ -1739,7 +1756,7 @@ await press('[data-action="lab-show"][data-v="bars"]');
 const widths = await ev(`[...document.querySelectorAll('#labResult .lab-fill')].map(f => f.getBoundingClientRect().width)`);
 check('bars are drawn from zero', widths.length === 5 && Math.abs(widths[4] / widths[3] - 8.93 / 13.64) < 0.02, widths.join(' '));
 await click('[data-action="frames-inc"]');
-check('bars follow the frame count', (await text('#labResult h3')).includes('4 frames'), await text('#labResult h3'));
+check('bars follow the frame count', (await text('#labResult h3')).includes('4 memory slots'), await text('#labResult h3'));
 await press('[data-action="lab-show"][data-v="lines"]');
 // Chart text scales with the drawing, so measure it as painted.
 const labelPx = () => ev(`const s = document.querySelector('#labResult .lab-chart'); parseFloat(getComputedStyle(s.querySelector('text')).fontSize) * s.getBoundingClientRect().width / s.viewBox.baseVal.width`);

@@ -56,8 +56,13 @@ The math runs in a pure **Rust → WebAssembly** engine; the UI is plain **TypeS
 - An opening animation that types your own title, and short motion that respects reduce motion.
 - Works on phones, upright or sideways: the same layout packed tighter, with larger controls on
   touch screens.
-- A settings dialog with a side menu, pages about the app and its author, and a three-step guide on
-  first visit.
+- A settings dialog with a side menu, pages about the app and its author.
+- A first-visit question with three doors ("I'm new to this", "I know page replacement, show me the
+  app", "Just open it") that only preset settings, then a short tour whose tips point at the real
+  controls. Simulate has a purpose box, a colour legend and dotted terms that show a one-line meaning
+  on hover, focus or tap.
+- One vocabulary on every tab: request (reference string), miss (page fault), memory slot (frame),
+  kicked out (victim) and hit. Plain English uses the first word, Technical the second.
 
 ## Quick start
 
@@ -152,11 +157,13 @@ are kept there as well, and resetting preferences keeps them.
 | Appearance | Opening text      | Up to 24 characters; blank means `hyprpage`. "Replay" plays the opening      |
 | Simulation | Labels            | Apps+ID, Raw ID                                                              |
 | Simulation | Explanation style | Plain English, Technical                                                     |
+| Simulation | Help level        | New to this, Know the algorithm, Just open it (presets style and hints)     |
+| Simulation | Term hints        | On (default for New to this), Off: no purpose box or dotted terms, app map shown |
 | Simulation | Playback speed    | 0.5×, 1×, 2×, 4×                                                             |
 | Simulation | Main algorithm    | FIFO (default), LRU, LFU, MFU                                                |
 | Simulation | Algorithm switcher | Off (default), On: policy tabs, pin and keys 1 to 4                          |
 | System     | Distro            | Arch (default), Debian, Ubuntu, Fedora, Mint, NixOS, Random, Match my system |
-| System     | Guide             | Show again                                                                   |
+| System     | Guide             | Show again (the doors come back only after Reset)                            |
 | System     | Saved preferences | Reset (forgets every `hyprpage.*` key)                                       |
 
 **Colours** apply to the window, the text, the controls, the dark theme's halo and the drawn

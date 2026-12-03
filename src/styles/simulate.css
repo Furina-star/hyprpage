@@ -377,6 +377,13 @@
   background: var(--tint-next);
 }
 
+/* One plain line on the static tabs that pairs each plain word with its technical term. */
+.note {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 /* A dotted underline, not a border, marks a term with a hint. */
 .term {
   text-decoration: underline dotted;

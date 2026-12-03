@@ -231,6 +231,7 @@
               <!-- Analyze: results of the whole run. -->
               <section id="view-analyze" class="view" aria-label="Analyze" hidden>
                 <h2 id="analyzeScope" class="scope"></h2>
+                <p class="muted note">A memory slot (frame) holds one page. A miss (page fault) loads a page into a slot.</p>
                 <div class="kpis">
                   <div class="panel hit">
                     <h3>Hits</h3>
@@ -293,6 +294,7 @@
                   <button class="btn" data-action="copy-md">Copy Markdown Table</button>
                   <button class="btn" data-action="csv">Export CSV</button>
                 </div>
+                <p class="muted note">Each row is a memory slot (frame). Evict shows the page kicked out (victim) on a miss.</p>
                 <div id="trace" class="trace"></div>
               </section>
 
@@ -300,7 +302,7 @@
               <section id="view-lab" class="view" aria-label="Lab" hidden>
                 <div class="panel lab-intro">
                   <h3>What is a page fault?</h3>
-                  <p>A computer keeps only a few pages in memory at once, in slots called frames. When a program asks for a page that is not in a frame, that is a page fault: the page has to be loaded from the slow disk, so fewer faults means a faster program.</p>
+                  <p>A computer keeps only a few pages in memory at once. Each sits in a memory slot (frame). When a program asks for a page that is not in a slot, that is a miss (page fault). The page must be loaded from the slow disk, so fewer faults means a faster program.</p>
                   <div id="labDemo" class="lab-demo-box"></div>
                   <p id="labDemoCaption" class="muted"></p>
                   <p class="muted">Rust does this same bookkeeping in the Lab, about 160 million requests in all, in a background worker so the page stays smooth, and sends back only the totals.</p>
@@ -480,11 +482,11 @@
           </div>
           <div id="tab-app" role="tabpanel" aria-labelledby="tabbtn-app" hidden>
             <h3>What it is</h3>
-            <p>hyprpage is an Operating Systems page replacement simulator, themed as the VRAM workspace cache of the Hyprland compositor. Each page is an app window and each frame is a slot in video memory.</p>
+            <p>hyprpage is an Operating Systems page replacement simulator, themed as the VRAM workspace cache of the Hyprland compositor. Each page is an app window and each memory slot (frame) is a place for one in video memory.</p>
             <h3>What it does</h3>
             <ul>
-              <li>Steps through a reference string under FIFO, the main algorithm, and explains each decision. LRU, LFU and MFU are there to compare.</li>
-              <li>Lets you predict each hit, miss and evicted frame before it is shown.</li>
+              <li>Steps through the requests under FIFO, the main algorithm, and explains each decision. LRU, LFU and MFU are there to compare.</li>
+              <li>Lets you predict each hit, miss and kicked-out slot before it is shown.</li>
               <li>Compares the four algorithms with the theoretical optimum, OPT, which knows the future.</li>
               <li>Works out effective access time, diagnoses thrashing and scans for Belady’s anomaly.</li>
               <li>Shows the whole run as a table, with Markdown copy and CSV export.</li>
@@ -492,40 +494,42 @@
             </ul>
             <h3>How to use it</h3>
             <ul>
-              <li>Pick a workload and the number of frames, or set your own references and apps with <b>edit</b>.</li>
-              <li>To keep your own workload, type a name in <b>edit</b> and press <b>save</b>. It keeps the references, frames and apps, and appears in the workload menu under “my workloads”.</li>
+              <li>Pick a workload and the number of memory slots, or set your own requests and apps with <b>edit</b>.</li>
+              <li>To keep your own workload, type a name in <b>edit</b> and press <b>save</b>. It keeps the requests, memory slots and apps, and appears in the workload menu under “my workloads”.</li>
               <li>Pages up to 15 that a workload uses get an app on their own.</li>
-              <li><b>Simulate</b> shows one step at a time: press Next and read the sentence above the frames.</li>
+              <li><b>Simulate</b> shows one step at a time: press Next and read the sentence above the slots.</li>
               <li><b>Analyze</b> holds the results after all requests.</li>
               <li><b>Table</b> shows the whole run; click a column or line to jump to it.</li>
               <li><b>Lab</b> explains a page fault with a small example, then averages the algorithms over generated lists: press Run. It does not use your references.</li>
               <li>To switch algorithm on Simulate and Table, turn on <b>Algorithm switcher</b> in Settings. Otherwise they follow the <b>Main algorithm</b> setting.</li>
               <li><b>Predict</b> asks for your answer before each step is shown.</li>
+              <li><b>Help level</b> and <b>Term hints</b> in Settings choose how much help you see. Dotted words show a short meaning when you hover, focus or tap them.</li>
+              <li>Words used: <b>requests (reference string)</b> are the pages asked for. A hit finds the page in memory. A <b>miss (page fault)</b> does not. A <b>memory slot (frame)</b> holds one page. A page <b>kicked out (victim)</b> makes room.</li>
             </ul>
             <h3>The Lab</h3>
-            <p>A page fault happens when a program asks for a page that is not in one of the few memory frames, so it has to be loaded from the slow disk. Fewer faults means a faster program. The example at the top shows six requests in three frames. The other views follow one reference string, and one list can favour an algorithm by luck, so the Lab shows how the algorithms do on average.</p>
+            <p>A page fault happens when a program asks for a page that is not in one of the few memory slots, so it has to be loaded from the slow disk. Fewer faults means a faster program. The example at the top shows six requests in three slots. The other views follow one list of requests, and one list can favour an algorithm by luck, so the Lab shows how the algorithms do on average.</p>
             <ul>
-              <li><b>Run</b> generates 100,000 lists of each type, 32 requests each (pages 0 to 7), and counts the faults of FIFO, LRU, LFU, MFU and OPT with 2 to 6 frames. Each row of the results is a number of frames, each column is an algorithm and each number is the average page faults per list. Fewer is better. OPT knows the future, so no real algorithm can beat it.</li>
+              <li><b>Run</b> generates 100,000 lists of each type, 32 requests each (pages 0 to 7), and counts the faults of FIFO, LRU, LFU, MFU and OPT with 2 to 6 slots. Each row of the results is a number of slots, each column is an algorithm and each number is the average page faults per list. Fewer is better. OPT knows the future, so no real algorithm can beat it.</li>
               <li>Rust does the counting, about 160 million requests in all, in a background worker so the page stays smooth. Only the totals come back.</li>
-              <li>The main algorithm comes first and is marked, with its average at the Simulate frame count in a line above the table.</li>
+              <li>The main algorithm comes first and is marked, with its average at the Simulate slot count in a line above the table.</li>
               <li>The lists are made in your browser by a random number generator with a fixed seed, so every visit gives the same numbers. They are not real program data.</li>
               <li><b>Reused pages</b>: 3 pages are current. 80% of requests pick one of them and 20% pick any page. Before each request there is an 8% chance that one current page is swapped for another.</li>
               <li><b>Equally likely</b>: every request picks any of the 8 pages.</li>
               <li>The numbers 100,000, 80% and 8% are choices made for this app, not textbook values.</li>
-              <li>Below the results: how often FIFO gets more faults with one more frame (Belady’s anomaly), and one such list to load.</li>
+              <li>Below the results: how often FIFO gets more faults with one more slot (Belady’s anomaly), and one such list to load.</li>
             </ul>
             <h3>Policy rules</h3>
             <dl>
               <dt>FIFO</dt>
-              <dd>Evicts the oldest arrival.</dd>
+              <dd>Kicks out the oldest arrival.</dd>
               <dt>LRU</dt>
-              <dd>Evicts the page with the oldest last use.</dd>
+              <dd>Kicks out the page with the oldest last use.</dd>
               <dt>LFU</dt>
-              <dd>Evicts the lowest frequency; ties go to the oldest arrival. The counter resets on eviction.</dd>
+              <dd>Kicks out the lowest frequency; ties go to the oldest arrival. The counter resets when a page is kicked out.</dd>
               <dt>MFU</dt>
-              <dd>Evicts the highest frequency; ties go to the oldest arrival. The counter resets on eviction.</dd>
+              <dd>Kicks out the highest frequency; ties go to the oldest arrival. The counter resets when a page is kicked out.</dd>
               <dt>OPT</dt>
-              <dd>Evicts the page used again farthest in the future. It needs the future, so it is only a baseline.</dd>
+              <dd>Kicks out the page used again farthest in the future. It needs the future, so it is only a baseline.</dd>
             </dl>
             <h3>Formulas</h3>
             <dl>

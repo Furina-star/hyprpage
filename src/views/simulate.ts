@@ -214,7 +214,7 @@ function renderFrames(sim: Simulation, st: Step | null, changed: boolean): void 
 function renderTransfer(st: Step | null, changed: boolean): void {
   const label = (p: number) => `<b>${esc(pageLabel(p, state.labels))}</b>`;
   let html: string;
-  if (!st) html = 'VRAM is empty';
+  if (!st) html = state.explain === 'plain' ? 'memory is empty' : 'VRAM is empty';
   else if (st.is_hit) html = `${label(st.page_ref)} served from ${head(st.hit_or_loaded_slot)} · no swap transfer`;
   else if (st.evicted_page === null)
     html = `swap ──▶ ${label(st.page_ref)} ──▶ ${head(st.hit_or_loaded_slot)} (free ${word('slot', state.explain)})`;
