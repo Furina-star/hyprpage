@@ -1548,6 +1548,13 @@ await sleep(500);
 await view('lab');
 check('lab run finishes after a view switch', await until(`document.getElementById('labCount').textContent.startsWith('100,000 of 100,000')`), await text('#labCount'));
 check('finished run reports its time', /· \d+\.\d s$/.test(await text('#labCount')), await text('#labCount'));
+// Run, Stop, Run in one tick restarts cleanly: nothing from the first run is added. Frame gaps are timed on the way.
+await ev(`window.__gap = 0; let last = performance.now(); const tick = (t) => { window.__gap = Math.max(window.__gap, t - last); last = t; window.__ticking = requestAnimationFrame(tick); }; window.__ticking = requestAnimationFrame(tick); const b = document.getElementById('labRun'); b.click(); b.click(); b.click();`);
+check('run, stop, run in one tick runs once', (await text('#labRun')) === 'Stop');
+check('the restarted run finishes at exactly the target', await until(`document.getElementById('labCount').textContent.startsWith('100,000 of 100,000')`), await text('#labCount'));
+const worstGap = await ev(`cancelAnimationFrame(window.__ticking); Math.round(window.__gap)`);
+console.log(`lab run: worst main-thread frame gap ${worstGap} ms`);
+check('the page keeps drawing during a lab run', worstGap < 150, `${worstGap} ms`);
 let rows = await cells();
 check('reused pages: same numbers every visit, best filled', rows[1] === '12.53 11.73* 12.11 13.64 8.93', rows.join(' | '));
 check('table fits without scrolling', await ev(`const t = document.querySelector('#labResult table'); t.scrollWidth <= t.parentElement.clientWidth`));
@@ -1652,6 +1659,13 @@ await ev(`window.Worker = class { constructor() { throw new Error('blocked'); } 
 await view('lab');
 await press('#labRun');
 check('blocked worker is reported', await until(`document.getElementById('labResult').textContent.includes('could not start')`, 5000), await text('#labResult'));
+// A worker that starts and then fails gives a message and a Run button again, not a stuck Stop.
+await fresh();
+await ev(`window.Worker = class { constructor() { setTimeout(() => this.onerror?.({}), 50); } terminate() {} }`);
+await view('lab');
+await press('#labRun');
+check('a worker that fails later is reported', await until(`document.getElementById('labResult').textContent.includes('could not start')`, 5000), await text('#labResult'));
+check('Run comes back after a worker failure', (await text('#labRun')) === 'Run', await text('#labRun'));
 await view('simulate');
 await click('[data-action="next"]');
 check('other views keep working', (await text('#stepLbl')).startsWith('step 1'));
