@@ -10,6 +10,7 @@ import { renderEditor } from './editor';
 import { renderLab } from './lab';
 import { renderPane } from './pane';
 import { syncSettings } from './settings';
+import { renderLayers } from './layers';
 import { renderSimulate } from './simulate';
 import { renderTable } from './table';
 
@@ -100,6 +101,7 @@ export function render(): void {
   renderSetup();
   renderEditor();
   renderPane();
+  renderLayers();
   syncSettings();
   for (const id of Object.keys(VIEWS)) $(`view-${id}`).hidden = id !== state.view;
   VIEWS[state.view]();

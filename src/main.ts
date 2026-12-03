@@ -18,6 +18,7 @@ import { EAT_INPUTS, renderAnalyze } from './views/analyze';
 import { render } from './views/app';
 import { forgetName, renderEditor } from './views/editor';
 import { $ } from './views/dom';
+import { initHints } from './views/hints';
 import { closeGuide, initGuide, nextGuide, openGuide } from './views/guide';
 import { openingIntro, playIntro } from './views/intro';
 import { renderLab, toggleLab } from './views/lab';
@@ -420,6 +421,7 @@ async function main(): Promise<void> {
   $('appVersion').textContent = version;
   onChange(render);
   bind();
+  initHints();
   loadPreset('class');
   focusContent();
   initGuide();

@@ -3,10 +3,12 @@
 import { CATALOG, appName, appOf } from '../core/apps';
 import { scoreText } from '../core/predict';
 import { appIcon } from '../core/icons';
+import { termHtml, word } from '../core/help';
 import { orderedPolicies, pageLabel, spokenName, upper } from '../core/presets';
 import { currentSim, currentStep, state } from '../core/state';
 import { pct } from '../core/export';
 import type { PolicyId, Simulation, Step } from '../core/types';
+import { hideTip } from './hints';
 import { $, esc, keepVisible, markOn, plainWithApps, setText } from './dom';
 
 const QUEUE_HINT: Record<PolicyId, string> = {
@@ -85,20 +87,23 @@ function renderExplain(sim: Simulation, st: Step | null, changed: boolean): void
   let html: string;
   if (!st) {
     html = plain
-      ? `<p>${sim.reference.length} requests, ${sim.frame_count} frames, ${upper(state.policy)}. ${state.predict && state.cursor === state.revealed ? 'Decide what the first request does.' : 'Press Next ▶ to see the first decision.'}</p>`
+      ? `<p>${sim.reference.length} requests, ${sim.frame_count} memory slots, ${upper(state.policy)}. ${state.predict && state.cursor === state.revealed ? 'Decide what the first request does.' : 'Press Next ▶ to see the first decision.'}</p>`
       : `<pre>READY policy=${state.policy} frames=${sim.frame_count} refs=[${sim.reference.join(',')}]</pre>`;
   } else if (plain) {
-    html = `<p><b class="verdict">${st.is_hit ? 'HIT.' : 'MISS.'}</b> ${esc(plainWithApps(st.plain_reason, state.labels))}</p>`;
+    html = `<p><b class="verdict">${st.is_hit ? 'HIT.' : 'MISS.'}</b> ${termHtml(plainWithApps(st.plain_reason, state.labels), state.hints)}</p>`;
   } else {
     // The queue line names the next victim, so Predict mode leaves it out.
     const next = st.next_evict_slot === null ? '-' : `f${st.next_evict_slot}`;
     const queue = state.predict ? '' : `\nqueue=[${st.order_queue.join(',')}] next_evict=${next}`;
-    html = `<pre>[t${String(st.step).padStart(2, '0')}] ${esc(st.tech_reason)}${queue}</pre>`;
+    html = `<pre>[t${String(st.step).padStart(2, '0')}] ${termHtml(st.tech_reason, state.hints)}${queue}</pre>`;
   }
   const right = st && state.predict ? state.score.get(st.step) : undefined;
   const feedback = right === undefined ? '' : `<span class="judge ${right ? 'ok' : 'no'}">${right ? 'Right.' : 'Wrong.'}</span> `;
   // A redraw of the same step is not written again, so it is not announced twice; a new step always is.
-  if (changed || feedback + html !== shownExplain) $('explain').innerHTML = shownExplain = feedback + html;
+  if (changed || feedback + html !== shownExplain) {
+    hideTip();
+    $('explain').innerHTML = shownExplain = feedback + html;
+  }
   $('say').className = `say ${st ? (st.is_hit ? 'hit' : 'miss') : 'idle'}${changed ? ' fx' : ''}`;
   markOn('explain', state.explain);
 }
@@ -134,7 +139,9 @@ function renderPredict(sim: Simulation): void {
     const name = spokenName(page, state.labels);
     setText(
       prompt,
-      state.pendingMiss ? `Which frame will be evicted for ${name}? Pick its card.` : `Request ${state.cursor + 1}: ${name}. Hit or miss?`,
+      state.pendingMiss
+        ? `Which ${word('slot', state.explain)} will be ${state.explain === 'plain' ? 'kicked out' : 'evicted'} for ${name}? Pick its card.`
+        : `Request ${state.cursor + 1}: ${name}. Hit or miss?`,
     );
   }
   // The guess buttons vanish at the end; keyboard focus moves to what comes next.
@@ -164,7 +171,11 @@ function followPick(was: Element | null): void {
   }
 }
 
-// VRAM cards for the current step.
+// A card's name: "slot 2" in plain English, "F2" in technical style.
+const head = (i: number | null): string =>
+  state.explain === 'plain' ? `${word('slot', 'plain')} ${i}` : `${word('slot', 'tech')}${i}`;
+
+// Memory cards for the current step.
 function renderFrames(sim: Simulation, st: Step | null, changed: boolean): void {
   const frames = st ? st.frames : Array(sim.frame_count).fill(null);
   $('queue').textContent = `queue [${st ? st.order_queue.join(' ') : ''}] ${QUEUE_HINT[state.policy]}`;
@@ -172,7 +183,7 @@ function renderFrames(sim: Simulation, st: Step | null, changed: boolean): void 
   $('frames').innerHTML = (frames as Step['frames'])
     .map((f, i) => {
       if (!f)
-        return `<div class="card empty" data-slot="${i}"><div class="card-head">F${i}</div><div class="card-id">—</div><div class="card-app">free</div></div>`;
+        return `<div class="card empty" data-slot="${i}"><div class="card-head">${head(i)}</div><div class="card-id">—</div><div class="card-app">free</div></div>`;
       const cls: string[] = [];
       const tags: string[] = [];
       if (st && i === st.hit_or_loaded_slot) {
@@ -183,13 +194,14 @@ function renderFrames(sim: Simulation, st: Step | null, changed: boolean): void 
       }
       if (!state.predict && st && i === st.next_evict_slot) {
         cls.push('victim');
-        tags.push('<span class="tag victim">first in line to evict</span>');
+        tags.push(`<span class="tag victim">${word('kicked', state.explain)}</span>`);
       }
-      const pick = state.pendingMiss ? `<button class="btn pick" data-action="victim" data-v="${i}">evict F${i}</button>` : '';
+      const verb = state.explain === 'plain' ? 'kick out' : 'evict';
+      const pick = state.pendingMiss ? `<button class="btn pick" data-action="victim" data-v="${i}">${verb} ${head(i)}</button>` : '';
       // The icon is trusted markup; only the label text is escaped.
       const app = state.labels === 'apps' ? `${appIcon(appOf(f.page_id))} ${esc(appName(f.page_id))}` : `page ${f.page_id}`;
       return (
-        `<div class="card ${cls.join(' ')}" data-slot="${i}"><div class="card-head">F${i}<span class="tags">${tags.join('')}</span></div>` +
+        `<div class="card ${cls.join(' ')}" data-slot="${i}"><div class="card-head">${head(i)}<span class="tags">${tags.join('')}</span></div>` +
         `<div class="card-id">${f.page_id}</div><div class="card-app">${app}</div>` +
         `<div class="card-meta">in: t${f.loaded_at} · used: t${f.last_used_at} · freq: ${f.freq}</div>${pick}</div>`
       );
@@ -203,13 +215,13 @@ function renderTransfer(st: Step | null, changed: boolean): void {
   const label = (p: number) => `<b>${esc(pageLabel(p, state.labels))}</b>`;
   let html: string;
   if (!st) html = 'VRAM is empty';
-  else if (st.is_hit) html = `${label(st.page_ref)} served from F${st.hit_or_loaded_slot} · no swap transfer`;
+  else if (st.is_hit) html = `${label(st.page_ref)} served from ${head(st.hit_or_loaded_slot)} · no swap transfer`;
   else if (st.evicted_page === null)
-    html = `swap ──▶ ${label(st.page_ref)} ──▶ F${st.hit_or_loaded_slot} (free frame)`;
+    html = `swap ──▶ ${label(st.page_ref)} ──▶ ${head(st.hit_or_loaded_slot)} (free ${word('slot', state.explain)})`;
   else
     html =
-      `F${st.evicted_from_slot} ${label(st.evicted_page)} ──▶ swap · ` +
-      `swap ──▶ ${label(st.page_ref)} ──▶ F${st.hit_or_loaded_slot}`;
+      `${head(st.evicted_from_slot)} ${label(st.evicted_page)} ──▶ swap · ` +
+      `swap ──▶ ${label(st.page_ref)} ──▶ ${head(st.hit_or_loaded_slot)}`;
   $('transfer').innerHTML = html;
   const disk = st ? st.swap_disk : [];
   // The page evicted on this step is the last one on the swap disk.

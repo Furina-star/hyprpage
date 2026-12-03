@@ -119,7 +119,7 @@
                     <select id="preset"></select>
                   </label>
                   <div class="field" role="group" aria-label="Frame count">
-                    <span class="muted">frames</span>
+                    <span id="framesLbl" class="muted">memory slots</span>
                     <button class="btn sq" data-action="frames-dec" aria-label="Fewer frames">−</button>
                     <output id="framesVal">3</output>
                     <button class="btn sq" data-action="frames-inc" aria-label="More frames">+</button>
@@ -164,6 +164,8 @@
             <main>
               <!-- Simulate: the current step only. -->
               <section id="view-simulate" class="view" aria-label="Simulate">
+                <div id="purpose" class="purpose" hidden></div>
+                <div id="termTip" class="term-tip" role="tooltip" hidden></div>
                 <div class="timeline-row">
                   <div id="timeline" class="timeline" aria-label="Reference string timeline"></div>
                   <span id="stepLbl" class="muted">step 0 / 0</span>
@@ -181,6 +183,7 @@
                   </div>
                 </div>
                 <div id="frames" class="frames"></div>
+                <div id="legend" class="legend" aria-label="What the card colours mean"></div>
                 <div id="queue" class="muted"></div>
                 <div class="playback" role="group" aria-label="Playback">
                   <button class="btn" data-action="reset" title="Reset (r)">Reset</button>
@@ -212,6 +215,7 @@
                   <span id="swap" class="swap muted"></span>
                 </div>
                 <div id="transfer" class="muted"></div>
+                <p id="where" class="where" hidden><b>Where things are:</b> edit = list, frames, apps · Analyze = totals vs OPT, Belady scan · Table = every step · Lab = 100,000 random lists · keys: Space play, ← → step, ? tour</p>
                 <details class="live">
                   <summary class="muted">compare with the other algorithms so far</summary>
                   <div id="liveAll"></div>

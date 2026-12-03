@@ -145,10 +145,53 @@ await open(URL_);
 await ev(`localStorage.setItem('hyprpage.guideSeen', '1')`);
 await reload();
 
+// First-screen layers: purpose box, legend, term hints, plain vocabulary, app map.
+const onScreen = (sel) => ev(`!!document.querySelector(${JSON.stringify(sel)})?.offsetParent`);
+const fs_purpose = await text('#purpose');
+check('purpose box explains a page fault', (await onScreen('#purpose')) && fs_purpose.includes('page fault') && fs_purpose.includes('kick out'), fs_purpose);
+check('app map hidden while hints are on', !(await onScreen('#where')));
+check('setup row says slots, with memory slots on hover', (await text('#framesLbl')) === 'slots' && (await ev(`document.getElementById('framesLbl').title`)) === 'memory slots', await text('#framesLbl'));
+const fs_legend = await text('#legend');
+check('legend uses plain labels', fs_legend.includes('just loaded') && fs_legend.includes('about to be kicked out') && fs_legend.includes('stays'), fs_legend);
+check('plain card head says slot 0', (await text('.card .card-head')).startsWith('slot 0'), await text('.card .card-head'));
+await click('#timeline [data-step="4"]');
+check('plain step sentence has a hint term', (await ev(`document.querySelectorAll('#explain .term').length`)) > 0);
+await ev(`document.querySelector('#explain .term').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))`);
+const fs_tip = await text('#termTip');
+check('hovering a term shows its definition', (await onScreen('#termTip')) && fs_tip.length > 10, fs_tip);
+await key('Escape');
+check('Escape hides the hint', !(await onScreen('#termTip')));
+// Headless pages have no window focus, so send the event focus would send.
+await ev(`document.querySelector('#explain .term').dispatchEvent(new FocusEvent('focusin', { bubbles: true }))`);
+check('focusing a term shows its definition', (await onScreen('#termTip')) && (await text('#termTip')).length > 10);
+await ev(`document.querySelector('#explain .term').dispatchEvent(new FocusEvent('focusout', { bubbles: true }))`);
+check('blur hides the hint', !(await onScreen('#termTip')));
+await click('[data-action="explain"][data-v="tech"]');
+check('technical row label says frames', (await text('#framesLbl')) === 'frames', await text('#framesLbl'));
+check('technical card head says F0', (await text('.card .card-head')).startsWith('F0'), await text('.card .card-head'));
+check('technical legend says victim', (await text('#legend')).includes('victim') && !(await text('#legend')).includes('kicked'), await text('#legend'));
+await click('[data-action="explain"][data-v="plain"]');
+await click('[data-action="predict"]');
+check('predict legend leaves out the victim', !(await text('#legend')).includes('kicked'), await text('#legend'));
+await click('[data-action="predict"]');
+check('layers add no borders', (await borders()).length === 0, (await borders()).join(' '));
+await send('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: false });
+check('layers fit 320 px', await noOverflow());
+await send('Emulation.clearDeviceMetricsOverride');
+await ev(`localStorage.setItem('hyprpage.hints', 'off')`);
+await reload();
+check('hints off: no purpose box, no terms', !(await onScreen('#purpose')) && (await ev(`document.querySelectorAll('.term').length`)) === 0);
+check('hints off: app map shows', (await onScreen('#where')) && (await text('#where')).includes('Where things are'));
+await send('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: false });
+check('app map fits 320 px', await noOverflow());
+await send('Emulation.clearDeviceMetricsOverride');
+await ev(`localStorage.removeItem('hyprpage.hints')`);
+await reload();
+
 // Step 0: one view, an instruction, no totals.
 check('only one view visible', (await ev(`document.querySelectorAll('[id^="view-"]:not([hidden])').length`)) === 1);
 const intro = await text('#explain');
-check('step 0 says what to do', intro === '12 requests, 3 frames, FIFO. Press Next ▶ to see the first decision.', intro);
+check('step 0 says what to do', intro === '12 requests, 3 memory slots, FIFO. Press Next ▶ to see the first decision.', intro);
 check('no totals in simulate', !(await ev(`document.getElementById('view-simulate').textContent`)).includes('final'));
 
 // Analyze holds the final numbers.
@@ -197,7 +240,7 @@ check('next-up at step 0', (await next()) === 'Next: thunar (7), not loaded.', a
 await click('#timeline [data-step="4"]');
 check('next-up names a loaded page', (await next()) === 'Next: kitty (0), already loaded.', await next());
 const victims = await ev(`[...document.querySelectorAll('.card.victim')].map(c => c.dataset.slot + ':' + c.querySelector('.tag.victim')?.textContent).join()`);
-check('next eviction candidate marked', victims === '1:first in line to evict', victims);
+check('next eviction candidate marked', victims === '1:next to be kicked out', victims);
 await click('[data-action="labels"][data-v="raw"]');
 check('next-up in raw mode', (await next()) === 'Next: page 0, already loaded.', await next());
 await click('[data-action="labels"][data-v="apps"]');
@@ -506,7 +549,7 @@ await reload();
 await click('#predictBtn');
 for (let k = 0; k < 4; k++) await click('[data-action="guess"][data-v="miss"]');
 const ask = await text('#predictPrompt');
-check('victim question names the page', ask === 'Which frame will be evicted for firefox (2)? Pick its card.', ask);
+check('victim question names the page', ask === 'Which slot will be kicked out for firefox (2)? Pick its card.', ask);
 
 // When every policy ties, none is singled out as lowest.
 await reload();
