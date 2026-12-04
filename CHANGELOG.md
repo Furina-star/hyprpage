@@ -5,8 +5,9 @@
 ### Added
 
 - Page flights in Simulate. A new page flies from its request into the slot it loads into; when
-  memory is full the old page shakes and shrinks onto the swap disk first. A hit drops a green line
-  from the request to the card. They play for one step forward only, finish within 700 ms (160 ms at
+  memory is full the old slot flashes and its page lifts out onto the swap disk while the new page is
+  already on its way in. A hit sends a green chip from the request to the card. The parts overlap on one
+  easing curve and the copy lands exactly on the real card. They play for one step forward only, finish within 700 ms (160 ms at
   4× speed), and are off under reduced motion. `npm run e2e:flight` checks them.
 - About Us replaces About Me: the five people behind hyprpage, with GitHub profiles for three of
   them and a lettered placeholder for the two without an account. The avatars ship with the app.

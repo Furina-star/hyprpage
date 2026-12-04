@@ -150,11 +150,13 @@ when the step changes; redraws do not replay it.
 
 Page flights are the one effect that is not CSS. `core/flight.ts` (no DOM) holds `shouldFly`, which is
 true only for one step forward on the same version, policy and frame count, and `flightTimes`, which
-turns the step time into a total of 0.75 × the step clamped to 160–700 ms, split into shake, leave and
-arrive. `views/flight.ts` copies the old card before `renderFrames` rebuilds the cards, then after the
-rebuild plays clones in the fixed `#flightLayer` with the Web Animations API: the old page to the
-newest chip on the swap disk, the new page from the current request chip into its slot, or a green
-line for a hit. The real new card and the newest swap chip stay `visibility: hidden` until their
+turns the step time into a total of 0.75 × the step clamped to 160–700 ms. With a victim the old page
+lifts for 60% of it and the new page sets off at 30%, so the two overlap; without one only the arrival
+plays. `views/flight.ts` copies the old card before `renderFrames` rebuilds the cards, then after the
+rebuild plays clones in the fixed `#flightLayer` with the Web Animations API, all on one easing
+curve: the old card flashes and fades while a chip with its page number arcs to the newest chip on
+the swap disk, the new card's clone grows from the current request chip and lands exactly on the real
+card, or, for a hit, a green chip glides onto the card. The real new card and the newest swap chip stay `visibility: hidden` until their
 page lands. A new step calls `settle()`, which cancels everything; a redraw of the same step calls
 `keepHidden()` so the hidden card stays hidden. No flight plays under reduced motion or while Simulate
 is not on screen.

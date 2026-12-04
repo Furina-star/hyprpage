@@ -86,11 +86,13 @@ System → Guide shows it again.
 says what happened and why. The timeline, playback, the app dock and the running counts are here.
 Numbers in this view only count the steps taken so far.
 
-Pages move as you step. On a miss the new page flies from the request in the timeline into its slot;
-when memory is full, the old page first shakes, then shrinks down onto the swap disk. On a hit a green
-line drops from the request to the card that already holds the page. Flights play for one step
-forward only, never after a jump, and not at all when your system asks for reduced motion. In Predict
-mode they play after you answer.
+Pages move as you step. On a miss the new page flies from the request in the timeline into its slot.
+When memory is full, the old slot flashes red, its page number lifts out and arcs onto the swap disk,
+and the new page is already on its way in. On a hit a small green chip glides from the request to the
+card that holds the page, and the card turns green as it arrives. The parts overlap and share one
+easing curve, so a step reads as one motion. Flights play for one step forward only, never after a
+jump, and not at all when your system asks for reduced motion. In Predict mode they play after you
+answer.
 
 Each page on the dock stands for an app. "edit" opens one panel for the references and the apps:
 
