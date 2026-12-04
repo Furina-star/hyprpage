@@ -148,6 +148,17 @@ or at once on a click or key. Showing a view or a settings page slides it in. La
 `render()` rebuilds the frame cards, so `views/simulate.ts` adds `fx` to the hit or loaded card only
 when the step changes; redraws do not replay it.
 
+Page flights are the one effect that is not CSS. `core/flight.ts` (no DOM) holds `shouldFly`, which is
+true only for one step forward on the same version, policy and frame count, and `flightTimes`, which
+turns the step time into a total of 0.75 × the step clamped to 160–700 ms, split into shake, leave and
+arrive. `views/flight.ts` copies the old card before `renderFrames` rebuilds the cards, then after the
+rebuild plays clones in the fixed `#flightLayer` with the Web Animations API: the old page to the
+newest chip on the swap disk, the new page from the current request chip into its slot, or a green
+line for a hit. The real new card and the newest swap chip stay `visibility: hidden` until their
+page lands. A new step calls `settle()`, which cancels everything; a redraw of the same step calls
+`keepHidden()` so the hidden card stays hidden. No flight plays under reduced motion or while Simulate
+is not on screen.
+
 The edit panel, the guide, the editor's error and note, and the Belady scan fold both ways: a
 transition collapses their height, padding and margin while `display` is held back by
 `allow-discrete`, and `@starting-style` unfolds them. Three things keep a fold from ending in a jump:
@@ -215,8 +226,9 @@ after checking that both give identical output. Measured on 2026-11-30 with Node
 ## Browser tests and screenshots
 
 `tests/e2e/harness.mjs` starts headless Brave on a fresh profile and exposes `send`, `ev` and `shot`
-over the Chrome DevTools Protocol. `app.mjs` is the check suite and `shots.mjs` redraws `docs/images`
-for the README; both need `npm run preview` on port 4173. Neither sends input to the desktop.
+over the Chrome DevTools Protocol. `app.mjs` is the check suite, `flight.mjs` checks the page flights
+with motion turned on (`app.mjs` runs with reduced motion), and `shots.mjs` redraws `docs/images` for
+the README; all need `npm run preview` on port 4173. None sends input to the desktop.
 
 ## Performance rules
 

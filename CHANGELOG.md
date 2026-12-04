@@ -4,6 +4,10 @@
 
 ### Added
 
+- Page flights in Simulate. A new page flies from its request into the slot it loads into; when
+  memory is full the old page shakes and shrinks onto the swap disk first. A hit drops a green line
+  from the request to the card. They play for one step forward only, finish within 700 ms (160 ms at
+  4× speed), and are off under reduced motion. `npm run e2e:flight` checks them.
 - About Us replaces About Me: the five people behind hyprpage, with GitHub profiles for three of
   them and a lettered placeholder for the two without an account. The avatars ship with the app.
 - Main algorithm: FIFO unless you choose another in Settings. Simulate and Table follow it.
