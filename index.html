@@ -193,7 +193,12 @@
                     <button class="btn" data-action="explain" data-v="tech">Technical</button>
                   </div>
                 </div>
-                <div id="frames" class="frames"></div>
+                <!-- The frame cards between the IN and OUT trays; a page moves along this row. -->
+                <div id="lane" class="lane">
+                  <div id="trayIn" class="tray" aria-hidden="true"><span class="tray-label">IN · next request</span><div id="trayInBody" class="tray-body"></div></div>
+                  <div id="frames" class="frames"></div>
+                  <div id="trayOut" class="tray" aria-hidden="true"><span class="tray-label">OUT · swap disk</span><div id="trayOutBody" class="tray-body"></div></div>
+                </div>
                 <!-- One status line: queue, swap disk and the running counts. -->
                 <div id="runStatus" class="status muted">
                   <span id="queue"></span>

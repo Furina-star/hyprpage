@@ -6,6 +6,7 @@
 @import './base.css';
 @import './shell.css';
 @import './simulate.css';
+@import './lanes.css';
 @import './analyze.css';
 @import './table.css';
 @import './lab.css';

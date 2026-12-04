@@ -9,6 +9,7 @@ import { currentSim, currentStep, state } from '../core/state';
 import { pct } from '../core/export';
 import type { PolicyId, Simulation, Step } from '../core/types';
 import { hideTip } from './hints';
+import { renderLanes } from './lanes';
 import { $, esc, keepVisible, markOn, plainWithApps, setText } from './dom';
 
 const QUEUE_HINT: Record<PolicyId, string> = {
@@ -262,6 +263,7 @@ export function renderSimulate(): void {
   renderPredict(sim);
   renderFrames(sim, st, changed);
   renderTransfer(st, changed);
+  renderLanes(st, sim.reference[state.cursor], st ? st.swap_disk : [], key, changed);
   renderCounts();
   setText($('playBtn'), state.playing ? '❚❚ Pause' : '▶ Play');
 }
