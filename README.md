@@ -96,13 +96,9 @@ says how a page moved between the swap disk and a slot on a miss. The drawers, c
 the app dock, the comparison with the other algorithms so far and the legend. The purpose box shows
 until the first Next. Numbers in this view only count the steps taken so far.
 
-Pages move as you step. On a miss the new page flies from the request in the timeline into its slot.
-When memory is full, the old slot flashes red, its page number lifts out and arcs onto the swap disk,
-and the new page is already on its way in. On a hit a small green chip glides from the request to the
-card that holds the page, and the card turns green as it arrives. The parts overlap and share one
-easing curve, so a step reads as one motion. Flights play for one step forward only, never after a
-jump, and not at all when your system asks for reduced motion. In Predict mode they play after you
-answer.
+Motion stays quiet, like a terminal redraw. As you step, the new slot, the newest swap entry and the
+sentence fade in where they are, and a slot that just loaded or hit starts a little brighter and
+settles. Nothing flies or slides, and it all stops when your system asks for reduced motion.
 
 Each page on the dock (the "open an app" drawer) stands for an app. "edit" opens one panel for the references and the apps:
 
@@ -188,7 +184,7 @@ are kept there as well, and resetting preferences keeps them.
 | Appearance | Theme             | Dark, Light (follows the system until you choose)                            |
 | Appearance | Colours           | Tokyo Night (default), Catppuccin, Gruvbox, Nord, Rosé Pine, Dracula, Everforest, Kanagawa, Solarized, One, Flexoki |
 | Appearance | Wallpaper         | Drawn: Flat ridges (default), Page frames, Tiled windows, Night sky, Contours. Pictures: The Great Wave off Kanagawa, Night Rain at Karasaki, Red Fuji, Evening Snow at Kanbara, Wheat Field with Cypresses, Heart of the Andes |
-| Appearance | Opening text      | Up to 24 characters; blank means `hyprpage`. "Replay" plays the opening      |
+| Appearance | Opening text      | Up to 40 characters; blank means `hyprpage`. "Replay" plays the opening      |
 | Simulation | Labels            | Apps+ID, Raw ID                                                              |
 | Simulation | Explanation style | Plain English, Technical                                                     |
 | Simulation | Help level        | New to this, Know the algorithm, Just open it (presets style and hints)     |

@@ -4,11 +4,6 @@
 
 ### Added
 
-- Page flights in Simulate. A new page flies from its request into the slot it loads into; when
-  memory is full the old slot flashes and its page lifts out onto the swap disk while the new page is
-  already on its way in. A hit sends a green chip from the request to the card. The parts overlap on one
-  easing curve and the copy lands exactly on the real card. They play for one step forward only, finish within 700 ms (160 ms at
-  4× speed), and are off under reduced motion. `npm run e2e:flight` checks them.
 - About Us replaces About Me: the five people behind hyprpage, with GitHub profiles for three of
   them and a lettered placeholder for the two without an account. The avatars ship with the app.
 - Main algorithm: FIFO unless you choose another in Settings. Simulate and Table follow it.
@@ -25,6 +20,9 @@
 
 ### Changed
 
+- Motion is quiet and in place. Page flights are gone; what changes now fades in where it is, and a
+  loaded or hit slot starts a little brighter and settles. Views, panels and the dock no longer slide
+  or scale in; they fade. Still off under reduced motion.
 - A calmer layout on every tab, with every feature kept. The title, workload, slots and "edit" share
   one bar with Predict and `?`; Analyze, Table and Lab show a read-only "FIFO · 3 slots · Custom" line
   instead of the setup row. Simulate has one status line (queue, swap disk, counts) in place of three
@@ -54,6 +52,10 @@
 
 ### Fixed
 
+- Opening a drawer under Simulate no longer makes the other drawer titles jump down and back; the
+  titles stay on one row and the content opens below them.
+- The Table views spread over the window instead of sitting in the top left corner.
+- The opening text takes up to 40 characters (was 24), and its field is wider.
 - The "where things are" strip no longer shows at *Just open it*; it belongs to *Know the algorithm*.
 - Cards that share a row in Analyze now end on the same edge, also when the Belady scan opens one.
 - The cumulative-hit counters in `solve_counts` were 16-bit and overflowed on a list longer than

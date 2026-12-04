@@ -98,7 +98,7 @@ A drawn one needs its id in both places too, then:
 - the `[data-wallpaper='<id>'] .wp-<id>` selector in `shell.css`, which makes it visible;
 - the `wp-*` fill classes, so it follows the palette.
 
-`title.ts` limits the opening text to 24 code points, cut between whole characters; it is only ever
+`title.ts` limits the opening text to 40 code points, cut between whole characters; it is only ever
 written with `textContent`.
 
 Predict mode is state, not a separate screen: `revealed` is the last step shown, and stepping cannot
@@ -147,22 +147,9 @@ read only while the distro setting is "Match my system". The version in About th
 All motion is CSS in `src/styles/motion.css`, inside `prefers-reduced-motion: no-preference`.
 `<html data-intro>` starts as `wait`, which holds the window back for at most 3 s so a slow or broken
 script cannot leave the page blank. `views/intro.ts` switches it to `play` and removes it after 1 s,
-or at once on a click or key. Showing a view or a settings page slides it in. Later effects stay shorter than 200 ms, one step of 4× playback.
+or at once on a click or key. Showing a view or a settings page fades it in; nothing slides or scales. Later effects stay shorter than 200 ms, one step of 4× playback.
 `render()` rebuilds the frame cards, so `views/simulate.ts` adds `fx` to the hit or loaded card only
 when the step changes; redraws do not replay it.
-
-Page flights are the one effect that is not CSS. `core/flight.ts` (no DOM) holds `shouldFly`, which is
-true only for one step forward on the same version, policy and frame count, and `flightTimes`, which
-turns the step time into a total of 0.75 × the step clamped to 160–700 ms. With a victim the old page
-lifts for 60% of it and the new page sets off at 30%, so the two overlap; without one only the arrival
-plays. `views/flight.ts` copies the old card before `renderFrames` rebuilds the cards, then after the
-rebuild plays clones in the fixed `#flightLayer` with the Web Animations API, all on one easing
-curve: the old card flashes and fades while a chip with its page number arcs to the newest chip on
-the swap disk, the new card's clone grows from the current request chip and lands exactly on the real
-card, or, for a hit, a green chip glides onto the card. The real new card and the newest swap chip stay `visibility: hidden` until their
-page lands. A new step calls `settle()`, which cancels everything; a redraw of the same step calls
-`keepHidden()` so the hidden card stays hidden. No flight plays under reduced motion or while Simulate
-is not on screen.
 
 The edit panel, the guide, the editor's error and note, and the Belady scan fold both ways: a
 transition collapses their height, padding and margin while `display` is held back by
@@ -231,8 +218,8 @@ after checking that both give identical output. Measured on 2026-11-30 with Node
 ## Browser tests and screenshots
 
 `tests/e2e/harness.mjs` starts headless Brave on a fresh profile and exposes `send`, `ev` and `shot`
-over the Chrome DevTools Protocol. `app.mjs` is the check suite, `flight.mjs` checks the page flights
-with motion turned on (`app.mjs` runs with reduced motion), and `shots.mjs` redraws `docs/images` for
+over the Chrome DevTools Protocol. `app.mjs` is the check suite (it runs with reduced motion, so
+the motion checks turn it on where needed), `calm.mjs` checks the calm layout, and `shots.mjs` redraws `docs/images` for
 the README; all need `npm run preview` on port 4173. None sends input to the desktop.
 
 ## Performance rules
