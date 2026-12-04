@@ -31,9 +31,16 @@
 - The plain-English step sentence and Simulate labels use one vocabulary: memory slot, kicked out,
   requests. Analyze, Table, Lab and About write each pair once, such as "memory slot (frame)".
 - The tour replaces the old three-tip guide. Visitors who finished it before see nothing new.
+- The README shows every view with fresh screenshots (first visit, edit panel, Predict, Lab, phone).
+- The e2e browser setup moved to `tests/e2e/harness.mjs`, shared by the suite and the screenshot script.
+
+- `npm run shots` redraws the README screenshots from the running preview.
 
 ### Fixed
 
+- The cumulative-hit counters in `solve_counts` were 16-bit and overflowed on a list longer than
+  65,535 requests. They are 32-bit now. The app caps lists at 64, so only direct callers of the
+  engine could meet it.
 - Turning the algorithm switcher off while the main algorithm was already on screen left the old
   tabs drawn until the next change.
 

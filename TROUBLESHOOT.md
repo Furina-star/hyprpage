@@ -16,7 +16,8 @@ Verified 2026-12-03 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | Keys 1 to 4 do nothing                                  | The algorithm switcher is off (Settings → Simulation). They only work while it is on.                 |
 | Lab lists FIFO first (or another algorithm)             | Expected: the main algorithm comes first and says `main`. Change it in Settings → Main algorithm.    |
 | Lab example card shows different cells after a setting  | Expected: it replays the main algorithm on 7 0 1 2 0 3 with 3 frames.                                 |
-| E2E                                                     | `npm run build && npm run preview -- --port 4173 --strictPort`, then `npm run e2e` (`tests/e2e/app.mjs`, headless Brave, CDP port 9333). |
+| E2E                                                     | `npm run build && npm run preview -- --port 4173 --strictPort`, then `npm run e2e` (`tests/e2e/app.mjs`; browser setup in `tests/e2e/harness.mjs`, headless Brave, CDP port 9333). |
+| README screenshots look stale or wrong                 | `npm run build && npm run preview -- --port 4173 --strictPort`, then `npm run shots` (`tests/e2e/shots.mjs`, writes `docs/images/`). A tour tip left open tints a row brown: the script closes it with `guide-close`. Phone shots grow the viewport to the page height so the fixed tab bar sits at the bottom. |
 | E2E: `Cannot read properties of null`                   | Preview is serving an old `dist/`; run `npm run build` again.                                         |
 | Next / Play / dock missing                              | Predict mode is on: answer with Hit or Miss, or switch `Predict` off.                                 |
 | Predict: no Next or Hit/Miss at the last step          | The quiz is finished: press Reset to try again.                                                       |

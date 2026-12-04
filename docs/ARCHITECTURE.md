@@ -20,7 +20,7 @@ decisions and explanation strings are made there.
 
 | Export          | Returns                                                         |
 | --------------- | --------------------------------------------------------------- |
-| `solve_counts`  | per policy: hits, misses, thrashing flag and a cumulative-hit prefix, plus OPT misses (what the app solves with) |
+| `solve_counts`  | per policy: hits, misses, thrashing flag and a cumulative-hit prefix (32-bit), plus OPT misses (what the app solves with) |
 | `compare_all`   | all four runs with a snapshot per step, OPT misses, solve time (kept for the benchmark and tests) |
 | `simulate`      | one policy's full run with a snapshot per step                  |
 | `belady_scan`   | FIFO faults for 1 to 8 frames and any anomaly                   |
@@ -211,6 +211,12 @@ after checking that both give identical output. Measured on 2026-11-30 with Node
   0.29 ms (counts plus one full run), 3.8× faster, measured by `npm run bench` on 2026-12-03.
 - `bench/engine.js` must follow the Rust engine; the benchmark fails if their output differs. It is
   not part of the app build.
+
+## Browser tests and screenshots
+
+`tests/e2e/harness.mjs` starts headless Brave on a fresh profile and exposes `send`, `ev` and `shot`
+over the Chrome DevTools Protocol. `app.mjs` is the check suite and `shots.mjs` redraws `docs/images`
+for the README; both need `npm run preview` on port 4173. Neither sends input to the desktop.
 
 ## Performance rules
 
