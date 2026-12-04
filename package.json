@@ -12,6 +12,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "e2e": "node tests/e2e/app.mjs /tmp",
+    "shots": "node tests/e2e/shots.mjs",
     "bench": "node bench/run.mjs"
   },
   "devDependencies": {
