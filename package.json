@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "e2e": "node tests/e2e/app.mjs /tmp",
     "e2e:flight": "node tests/e2e/flight.mjs /tmp",
+    "e2e:calm": "node tests/e2e/calm.mjs /tmp",
     "shots": "node tests/e2e/shots.mjs",
     "bench": "node bench/run.mjs"
   },

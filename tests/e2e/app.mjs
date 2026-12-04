@@ -150,12 +150,15 @@ check('setup row says slots, with memory slots on hover', (await text('#framesLb
 const fs_legend = await text('#legend');
 check('legend uses plain labels', fs_legend.includes('just loaded') && fs_legend.includes('about to be kicked out') && fs_legend.includes('stays'), fs_legend);
 // The legend dots sit inline beside their words and are small squares, not Settings' palette swatches.
+await ev(`document.querySelector('.drawers > details:nth-child(3)').open = true`);
+await sleep(300);
 const fs_dots = await ev(`[...document.querySelectorAll('#legend span')].map((s) => {
   const dot = s.firstElementChild.getBoundingClientRect();
   const row = s.getBoundingClientRect();
   return dot.width <= 12 && row.height < 24 && dot.top >= row.top - 2 && dot.bottom <= row.bottom + 2;
 }).join()`);
 check('legend dots are small and level with their words', fs_dots === 'true,true,true', fs_dots);
+await ev(`document.querySelector('.drawers > details:nth-child(3)').open = false`);
 check('plain card head says slot 0', (await text('.card .card-head')).startsWith('slot 0'), await text('.card .card-head'));
 await click('#timeline [data-step="4"]');
 check('plain step sentence has a hint term', (await ev(`document.querySelectorAll('#explain .term').length`)) > 0);
@@ -191,7 +194,8 @@ await reload();
 // Vocabulary: the static tabs write the plain word with the technical term beside it.
 const vocab = async (v, pairs) => {
   await view(v);
-  const t = await ev(`document.getElementById('view-${v}').innerText.replace(/\\s+/g, ' ')`);
+  // Text in a closed drawer or a tooltip still counts as written.
+  const t = await ev(`(() => { const r = document.getElementById('view-${v}'); return (r.textContent + ' ' + [...r.querySelectorAll('[title], [aria-label]')].map((e) => e.title + ' ' + (e.getAttribute('aria-label') ?? '')).join(' ')).replace(/\\s+/g, ' '); })()`);
   const missing = pairs.filter((p) => !t.includes(p));
   check(`${v} writes the pairs ${pairs.join(' / ')}`, missing.length === 0, `missing ${missing.join()} in ${t.slice(0, 300)}`);
 };
@@ -638,8 +642,11 @@ await screen(1280, 800);
 for (const v of ['simulate', 'analyze']) {
   await view(v);
   await sleep(200);
-  const mids = await ev(`['#tabs', '#pinBtn', '#preset', '[data-action="edit"]'].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return Math.round(r.top + r.height / 2); })`);
-  check(`setup row is one line (${v})`, Math.max(...mids) - Math.min(...mids) <= 2, mids.join());
+  const mid = (qs) => ev(`${JSON.stringify(qs)}.map(q => { const r = document.querySelector(q).getBoundingClientRect(); return Math.round(r.top + r.height / 2); })`);
+  const bar = await mid(['.top .title', v === 'simulate' ? '#preset' : '#setupSummary', v === 'simulate' ? '[data-action="edit"]' : '[data-action="guide-open"]', v === 'simulate' ? '#predictBtn' : '[data-action="guide-open"]']);
+  check(`top bar is one line (${v})`, Math.max(...bar) - Math.min(...bar) <= 2, bar.join());
+  const tabs = await mid(['#tabs', '#pinBtn']);
+  check(`policy tabs and pin are one line (${v})`, Math.max(...tabs) - Math.min(...tabs) <= 2, tabs.join());
 }
 await screen(1366, 600);
 await view('analyze');
@@ -702,9 +709,10 @@ await screen(1000, 900);
 await sleep(200);
 check('pane hides at 1000', (await paneWidth()) === 0, String(await paneWidth()));
 await send('Emulation.clearDeviceMetricsOverride');
-check('pane starts at Arch with no counts', ...(await paneHas('fastfetch', 'guest@hyprpage', 'Arch Linux', 'Step0 / 12', 'Faults0')));
+check('pane starts at Arch with no counts', ...(await paneHas('fastfetch', 'guest@hyprpage', 'Arch Linux', 'Step0 / 12')));
+check('pane has no Hits or Faults rows', !(await ev(`document.getElementById('pane').textContent`)).match(/Hits|Faults/));
 for (let k = 0; k < 4; k++) await click('[data-action="next"]');
-check('pane follows the steps', ...(await paneHas('Step4 / 12', 'Faults4')));
+check('pane follows the steps', ...(await paneHas('Step4 / 12')));
 await shot('pane');
 await reload();
 await click('#predictBtn');
@@ -936,12 +944,12 @@ await press('.tabbar [data-action="settings"]');
 await press('[data-action="guide-again"]');
 check('keyboard "Show again" focuses the guide', (await focusedId()) === 'guideNext', await focusedId());
 
-// The setup controls sit at the right of their line, or at the left once they wrap.
+// The setup sits beside the title, and Predict and the tour stay flush right at every width.
 for (const width of [701, 1100, 1200, 1280]) {
   await screen(width, 800);
   await fresh();
-  const [same, right, left] = await ev(`const setup = document.querySelector('.setup'); const s = setup.getBoundingClientRect(); const row = setup.parentElement.getBoundingClientRect(); [s.top < document.getElementById('tabs').getBoundingClientRect().bottom, Math.round(row.right - s.right), Math.round(s.left - row.left)]`);
-  check(`setup controls are placed on their line (${width})`, same ? right <= 2 : left <= 2, `${same} ${right} ${left}`);
+  const [beside, right] = await ev(`const bar = document.querySelector('.top .bar').getBoundingClientRect(); const end = document.querySelector('.bar-end').getBoundingClientRect(); [document.querySelector('.top .setup').getBoundingClientRect().left >= document.querySelector('.top .title').getBoundingClientRect().left, Math.round(bar.right - end.right)]`);
+  check(`setup follows the title and the tour is flush right (${width})`, beside && right <= 2, `${beside} ${right}`);
 }
 
 // Key hints are shown whole or not at all, even with a long solve time.
@@ -1214,12 +1222,15 @@ await clickIf('edit');
 await typeRefs('5 5');
 await clickIf('edit');
 check('pressing edit again closes without applying', (await editorHidden()) === true && (await text('#stepLbl')) === 'step 0 / 2', await text('#stepLbl'));
-await view('table');
 await clickIf('edit');
+await view('table');
+const offSim = await hidden('#editor');
+await view('simulate');
+check('the editor hides off Simulate and returns with it', offSim && !(await hidden('#editor')), `${offSim}`);
 const fieldsBefore = await ev(`document.querySelectorAll('#appsEditor select').length`);
 await clickIf('add-page');
 const fieldsAfter = await ev(`document.querySelectorAll('#appsEditor select').length`);
-check('pages added from Table update the drop-downs', !(await hidden('#app-0')) && fieldsAfter === fieldsBefore + 1, `${fieldsBefore} to ${fieldsAfter}`);
+check('pages added in the editor update the drop-downs', !(await hidden('#app-0')) && fieldsAfter === fieldsBefore + 1, `${fieldsBefore} to ${fieldsAfter}`);
 await view('simulate');
 
 // Random list: a fresh run from pages 0 to 7, frame count kept.
@@ -1435,7 +1446,8 @@ check('the note folds open', (await folding('#refsNote')).includes('height'), aw
 await apply('x');
 check('the error folds open', (await folding('#refsError')).includes('height'), await folding('#refsError'));
 await click('[data-action="edit"]');
-await sleep(250);
+await ev(`document.getElementById('dockRow').open = true`);
+await sleep(400);
 await expectMove('dock apps start still', '#dock .dock-app:last-child', '');
 await click('[data-action="add-page"]');
 await expectMove('a new page pops into the dock', '#dock .dock-app:last-child', 'fx-pop');
@@ -1619,11 +1631,11 @@ check('lab says what Run will do', (await text('#labResult')).includes('100,000'
 const demoReq = () => ev(`[...document.querySelectorAll('#labDemo .req')].map((c) => c.textContent).join(' ')`);
 const demoRes = () => ev(`[...document.querySelectorAll('#labDemo .res')].map((c) => (c.classList.contains('hit') ? 'hit' : 'fault')).join(' ')`);
 const demoFrames = () => ev(`[...document.querySelectorAll('#labDemo .slot')].map((c) => c.textContent).join(' ')`);
-check('lab card asks what a page fault is', (await text('.lab-intro h3')) === 'What is a page fault?', await text('.lab-intro h3'));
+check('lab card asks what a page fault is', (await text('.lab-how > h3')) === 'What is a page fault?', await text('.lab-how > h3'));
 check('lab card lists the six requests', (await demoReq()) === '7 0 1 2 0 3', await demoReq());
 check('lab card shows the engine result for FIFO', (await demoRes()) === 'fault fault fault fault hit fault', await demoRes());
 check('lab card names the FIFO rule', (await text('#labDemoCaption')).includes('oldest page loaded'), await text('#labDemoCaption'));
-check('lab card says what Rust does', (await text('.lab-intro')).includes('Rust') && (await text('.lab-intro')).includes('160 million'), await text('.lab-intro'));
+check('lab card says what Rust does', (await text('.lab-how')).includes('Rust') && (await text('.lab-how')).includes('160 million'), await text('.lab-how'));
 const fifoFrames = await demoFrames();
 await openDialog();
 await choose('defaultSel', 'lru');
@@ -1735,6 +1747,7 @@ check('phone: table fits', await ev(`const t = document.querySelector('#labResul
 check('phone: four tabs and settings fit', await ev(`[...document.querySelectorAll('#status [data-action="view"], #status [data-action="settings"]')].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })`));
 // The smallest phone: the explanation card and the headline fit with no sideways scroll.
 await phone(320, 640);
+await ev(`document.querySelector('.lab-how').open = true`);
 await sleep(200);
 check('320px: lab card, headline and results fit', (await noOverflow()) && (await ev(`const t = document.querySelector('#labDemo table'); t.scrollWidth <= t.parentElement.clientWidth && t.getBoundingClientRect().right <= innerWidth`)), String(await ev(`document.documentElement.scrollWidth`)));
 await shot('lab-phone-320');
@@ -2117,10 +2130,10 @@ for (const [w, h] of [[320, 700], [390, 780], [844, 390]]) {
     const room = await ev(`document.querySelector('.app').clientHeight`);
     check(`${at}: the window takes the whole screen`, room >= 330, `${room}`);
   }
-  // The pin shares the frame count's row, also on the narrowest phone.
+  // The policy tabs take a full row; the pin sits under them.
   if (w <= 700) {
-    const rows = await ev(`[document.getElementById('pinBtn'), document.querySelector('.top .setup [role="group"]')].map((e) => { const r = e.getBoundingClientRect(); return Math.round(r.top + r.height / 2); })`);
-    check(`${at}: the pin shares the frame count row`, Math.abs(rows[0] - rows[1]) <= 2, rows.join());
+    const rows = await ev(`[document.getElementById('pinBtn'), document.getElementById('tabs')].map((e) => { const r = e.getBoundingClientRect(); return Math.round(r.top + r.height / 2); })`);
+    check(`${at}: the pin sits under the policy tabs`, rows[0] > rows[1], rows.join());
   }
   for (const v of ['simulate', 'analyze', 'table', 'lab']) {
     await view(v);
@@ -2168,7 +2181,8 @@ for (const [w, h] of [[667, 375], [568, 320]]) {
 await touch(390, 780);
 await fresh();
 const viewTop = await ev(`Math.round(document.querySelector('.view:not([hidden])').getBoundingClientRect().top)`);
-check('a phone shows content within 200px', viewTop <= 200, `${viewTop}`);
+// Title, workload, slots, policy tabs and pin are five touch-sized rows (40px each); the rest is content.
+check('a phone shows content within 240px', viewTop <= 240, `${viewTop}`);
 check('taps are not delayed by double-tap zoom', await ev(`getComputedStyle(document.querySelector('.btn')).touchAction === 'manipulation'`));
 // A tapped button must not stay highlighted, so hover fills only apply where there is a hover.
 const loose = await ev(`const bad = []; const walk = (rules, hover) => { for (const r of rules) { if (r.selectorText?.includes(':hover') && !hover && !r.selectorText.includes('::-webkit')) bad.push(r.selectorText); if (r.cssRules) walk(r.cssRules, hover || !!r.conditionText?.includes('hover: hover')); } }; for (const sheet of document.styleSheets) walk(sheet.cssRules, false); bad`);
