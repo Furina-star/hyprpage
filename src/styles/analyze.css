@@ -16,7 +16,6 @@
 
 .duo {
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  align-items: start;
 }
 
 .panel {

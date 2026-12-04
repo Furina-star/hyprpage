@@ -184,10 +184,7 @@ await send('Emulation.clearDeviceMetricsOverride');
 await ev(`localStorage.setItem('hyprpage.hints', 'off')`);
 await reload();
 check('hints off: no purpose box, no terms', !(await onScreen('#purpose')) && (await ev(`document.querySelectorAll('.term').length`)) === 0);
-check('hints off: app map shows', (await onScreen('#where')) && (await text('#where')).includes('Where things are'));
-await send('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: false });
-check('app map fits 320 px', await noOverflow());
-await send('Emulation.clearDeviceMetricsOverride');
+check('Just open it with hints off: no app map', !(await onScreen('#where')));
 await ev(`localStorage.removeItem('hyprpage.hints')`);
 await reload();
 
@@ -218,10 +215,14 @@ check('a returning visitor starts at Just open it', (await marked('help-set')) =
 await click('[data-action="help-set"][data-v="algo"]');
 check('Know the algorithm: technical, no hints, no purpose box', (await text('#explain')).includes('READY') && !(await onScreen('#purpose')) && (await terms()) === 0 && (await marked('explain')) === 'tech' && (await marked('hints')) === 'off');
 check('Know the algorithm is marked', (await marked('help-set')) === 'algo');
+check('Know the algorithm: app map shows', (await onScreen('#where')) && (await text('#where')).includes('Where things are'));
+await send('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: false });
+check('app map fits 320 px', await noOverflow());
+await send('Emulation.clearDeviceMetricsOverride');
 await click('[data-action="help-set"][data-v="new"]');
 check('New to this: plain, hints, purpose box', (await onScreen('#purpose')) && (await marked('explain')) === 'plain' && (await marked('hints')) === 'on' && (await terms()) > 0);
 await click('[data-action="hints"][data-v="off"]');
-check('Term hints off removes every term and the purpose box', (await terms()) === 0 && !(await onScreen('#purpose')) && (await onScreen('#where')));
+check('Term hints off removes every term and the purpose box', (await terms()) === 0 && !(await onScreen('#purpose')) && !(await onScreen('#where')));
 await click('[data-action="help-set"][data-v="skip"]');
 check('Just open it keeps the current switches', (await marked('hints')) === 'off' && (await marked('explain')) === 'plain' && (await marked('help-set')) === 'skip');
 await reload();
@@ -413,6 +414,14 @@ await view('analyze');
 await click('[data-action="belady"]');
 const bel = await text('#belady');
 check('belady scanner 3->4', bel.includes('3→4 (9→10)'), bel.slice(0, 80));
+// Cards that share a row share their top and bottom edge, also after a drawer grows one of them.
+const unevenRows = () =>
+  ev(`[...document.querySelectorAll('.duo, .kpis, .frames')].filter((g) => g.offsetParent).flatMap((g) => {
+    const rows = new Map();
+    for (const c of g.children) { const r = c.getBoundingClientRect(); if (r.width) { const k = Math.round(r.top); rows.set(k, [...(rows.get(k) ?? []), r]); } }
+    return [...rows.values()].filter((r) => r.length > 1 && r.some((x) => Math.abs(x.bottom - r[0].bottom) > 1)).map(() => g.className);
+  }).join()`);
+check('cards in a row end on the same edge with the scan open', (await unevenRows()) === '', await unevenRows());
 await click('[data-action="frames-inc"]');
 check('belady fifo 4 frames = 10', (await text('.srow .scount')) === '10M/2H');
 await ev(`const i = document.getElementById('tpf'); i.value = '0'; i.dispatchEvent(new Event('input'))`);
