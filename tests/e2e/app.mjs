@@ -1318,7 +1318,7 @@ await typeTitle('furina ');
 check('typing is not rewritten', (await titleNow()) === 'furina|0|furina ', await titleNow());
 await typeTitle('   ');
 check('blank text gives the default title', (await titleNow()).startsWith('hyprpage|0|'), await titleNow());
-await typeTitle('W'.repeat(24));
+await typeTitle('W'.repeat(40));
 await phone(360, 800);
 const cut = await ev(`const t = document.getElementById('titleText'); !!t && t.scrollWidth > t.clientWidth && getComputedStyle(t).textOverflow === 'ellipsis'`);
 check('a long title is cut on a phone', cut && (await noOverflow()), await titleNow());
@@ -1404,17 +1404,17 @@ check('redraws do not replay it', (await popping()) === 0, `${await popping()}`)
 const longest = await ev(`Math.max(0, ...[...document.querySelectorAll('.btn, .chip, .say, .card, .view')].flatMap((e) => { const s = getComputedStyle(e); return (s.transitionDuration + ',' + s.animationDuration).split(',').map(parseFloat); }))`);
 check('effects are shorter than a 4x step', longest > 0 && longest < 0.2, String(longest));
 await key('l');
-check('a new step pops again', (await popping()) === 1, `${await popping()}`);
+check('a new step fades in again', (await popping()) === 1, `${await popping()}`);
 await click('[data-action="settings"]');
 check('the dialog eases in', await ev(`getComputedStyle(document.querySelector('#settings')).animationName !== 'none'`));
 // Switching views and settings pages slides the new one in.
 const entrance = (id) => ev(`getComputedStyle(document.getElementById('${id}')).animationName`);
 await click('[data-action="settings-tab"][data-v="sim"]');
-check('a settings page slides in', (await entrance('tab-sim')) === 'fx-rise', await entrance('tab-sim'));
+check('a settings page fades in', (await entrance('tab-sim')) === 'fx-fade', await entrance('tab-sim'));
 await click('[data-action="settings-tab"][data-v="look"]');
 await click('[data-action="settings-close"]');
 await view('table');
-check('a view slides in', (await entrance('view-table')) === 'fx-rise', await entrance('view-table'));
+check('a view fades in', (await entrance('view-table')) === 'fx-fade', await entrance('view-table'));
 
 // Names of the CSS animations running on the first match, '' when there are none.
 const moving = (sel) => ev(`(document.querySelector(${JSON.stringify(sel)})?.getAnimations() ?? []).map((a) => a.animationName).filter(Boolean).join()`);
@@ -1422,7 +1422,7 @@ const expectMove = async (name, sel, anim) => check(name, (await moving(sel)) ==
 for (const style of ['exam', 'audit', 'matrix']) {
   await sleep(250);
   await click(`[data-action="trace"][data-v="${style}"]`);
-  await expectMove(`the ${style} trace slides in`, '.trace > *', 'fx-rise');
+  await expectMove(`the ${style} trace fades in`, '.trace > *', 'fx-fade');
 }
 await sleep(250);
 await key('l');
@@ -1430,15 +1430,15 @@ await expectMove('stepping the table does not replay it', '.trace > *', '');
 await view('simulate');
 await fresh();
 for (let i = 0; i < 4; i++) await key('l');
-await expectMove('the current timeline step pops', '.chip.now', 'fx-pop');
-await expectMove('the step sentence rises', '#explain > p', 'fx-rise');
-await expectMove('the evicted page pops into swap', '#swap .swapped:last-child', 'fx-pop');
+await expectMove('the current timeline step fades in', '.chip.now', 'fx-fade');
+await expectMove('the step sentence fades in', '#explain > p', 'fx-fade');
+await expectMove('the evicted page fades into swap', '#swap .swapped:last-child', 'fx-fade');
 await key('t');
 await expectMove('a redraw leaves the sentence still', '#explain > p', '');
 await expectMove('a redraw leaves swap still', '#swap .swapped:last-child', '');
 await key('t');
 await click('[data-action="edit"]');
-await expectMove('the editor slides in', '#editor', 'fx-rise');
+await expectMove('the editor fades in', '#editor', 'fx-fade');
 // The note and the error fold open like the panel, so nothing below them jumps.
 const folding = (sel) => ev(`(document.querySelector(${JSON.stringify(sel)})?.getAnimations() ?? []).map((a) => a.transitionProperty).filter(Boolean).join()`);
 await apply('0 1 9');
@@ -1450,13 +1450,13 @@ await ev(`document.getElementById('dockRow').open = true`);
 await sleep(400);
 await expectMove('dock apps start still', '#dock .dock-app:last-child', '');
 await click('[data-action="add-page"]');
-await expectMove('a new page pops into the dock', '#dock .dock-app:last-child', 'fx-pop');
-await expectMove('and into the editor', '#appsEditor .field:nth-of-type(11)', 'fx-pop');
+await expectMove('a new page fades into the dock', '#dock .dock-app:last-child', 'fx-fade');
+await expectMove('and into the editor', '#appsEditor .field:nth-of-type(11)', 'fx-fade');
 await click('.live summary');
-await expectMove('opened details slide in', '#liveAll', 'fx-rise');
+await expectMove('opened details fade in', '#liveAll', 'fx-fade');
 await click('#predictBtn');
-await expectMove('the question slides in', '#predictPrompt', 'fx-rise');
-await expectMove('the guess buttons slide in', '#guessBtns', 'fx-rise');
+await expectMove('the question fades in', '#predictPrompt', 'fx-fade');
+await expectMove('the guess buttons fade in', '#guessBtns', 'fx-fade');
 await click('#predictBtn');
 await view('analyze');
 await click('[data-action="belady"]');
@@ -1560,8 +1560,9 @@ await screen(1280, 1100);
 await fresh();
 await key('t');
 const clickIn = (sel) => `document.querySelector('${sel}').click()`;
-eased('the live comparison opens without a jump', await heights('.live', clickIn('.live summary')));
-eased('the live comparison closes without a jump', await heights('.live', clickIn('.live summary')));
+// The drawers are one grid, so its height is what the opening content grows.
+eased('the live comparison opens without a jump', await heights('.drawers', clickIn('.live summary')));
+eased('the live comparison closes without a jump', await heights('.drawers', clickIn('.live summary')));
 await view('analyze');
 await sleep(250);
 smooth('the scan opens without a jump', await heights('#belady', act('belady')), true);
@@ -1597,12 +1598,12 @@ check('colour changes blend everywhere', snapping === '', snapping);
 // Typed as a visitor types it: the limit counts characters, and a full field keeps the caret in place.
 const field = () => ev(`const i = document.getElementById('titleInput'); [Array.from(i.value).length, i.value.slice(0, 2), i.selectionStart]`);
 await ev(`const i = document.getElementById('titleInput'); i.value = ''; i.focus()`);
-await send('Input.insertText', { text: '\u{1F600}'.repeat(30) });
-check('opening text takes 24 emoji', (await field())[0] === 24 && (await ev(`Array.from(document.getElementById('titleText').textContent).length`)) === 24, JSON.stringify(await field()));
+await send('Input.insertText', { text: '\u{1F600}'.repeat(50) });
+check('opening text takes 40 emoji', (await field())[0] === 40 && (await ev(`Array.from(document.getElementById('titleText').textContent).length`)) === 40, JSON.stringify(await field()));
 await ev(`document.getElementById('titleInput').setSelectionRange(0, 0)`);
 await send('Input.insertText', { text: 'X' });
 const atLimit = await field();
-check('typing into a full field keeps the caret', atLimit[0] === 24 && atLimit[1].startsWith('X') && atLimit[2] === 1, JSON.stringify(atLimit));
+check('typing into a full field keeps the caret', atLimit[0] === 40 && atLimit[1].startsWith('X') && atLimit[2] === 1, JSON.stringify(atLimit));
 
 // A screen reader is not told the picture credit again on every keystroke.
 const repeats = await ev(`const seen = new MutationObserver(() => {}); seen.observe(document.getElementById('wallCredit'), { childList: true, characterData: true, subtree: true }); const i = document.getElementById('titleInput'); i.value = 'abc'; i.dispatchEvent(new Event('input')); const n = seen.takeRecords().length; seen.disconnect(); n`);
@@ -1694,10 +1695,10 @@ check('belady share', (await text('#labShare')).includes('0.12%'), await text('#
 const rising = async () => (await Promise.all(['#labResult', '#labNote', '#labShare'].map((id) => ev(`document.querySelector('${id}').getAnimations().map((a) => a.animationName).join()`)))).join('|');
 await sleep(250);
 await press('[data-action="lab-show"][data-v="bars"]');
-check('switching the display rises', (await rising()) === 'fx-rise||', await rising());
+check('switching the display fades', (await rising()) === 'fx-fade||', await rising());
 await sleep(250);
 await press('[data-action="lab-kind"][data-v="equal"]');
-check('switching the lists rises', (await rising()) === 'fx-rise|fx-rise|fx-rise', await rising());
+check('switching the lists fades', (await rising()) === 'fx-fade|fx-fade|fx-fade', await rising());
 await sleep(250);
 await key('t');
 check('a redraw leaves the Lab still', (await rising()) === '||', await rising());

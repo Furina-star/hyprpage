@@ -58,7 +58,7 @@
 
   /* After the opening, effects stay shorter than one step of 4x playback (200 ms). */
   .prefs-dialog[open] {
-    animation: fx-rise 160ms ease-out;
+    animation: fx-fade 160ms ease-out;
   }
 
   .prefs-dialog[open]::backdrop {
@@ -164,10 +164,10 @@
   /* Showing a view or a settings page restarts this, so each switch slides in. */
   .view,
   [role='tabpanel'] {
-    animation: fx-rise 180ms ease-out;
+    animation: fx-fade 180ms ease-out;
   }
 
-  /* A rebuilt trace and whatever opens rises into place. */
+  /* A rebuilt trace and whatever opens fades into place. */
   .trace > *,
   #editor,
   #predictPrompt,
@@ -175,19 +175,19 @@
   #labProgress,
   :is(#labResult, #labNote, #labShare, #labExample).fx,
   details[open] > :not(summary) {
-    animation: fx-rise 160ms ease-out;
+    animation: fx-fade 160ms ease-out;
   }
 
-  /* The newest thing pops: the current step, an added page, the page just swapped out. */
+  /* The newest thing fades in: the current step, an added page, the page just swapped out. */
   .chip.now,
   .dock-app.fx,
   .app-fields .field.fx,
   #swap.fx .swapped:last-child {
-    animation: fx-pop 160ms ease-out;
+    animation: fx-fade 160ms ease-out;
   }
 
   .say.fx #explain > :is(p, pre) {
-    animation: fx-rise 160ms ease-out;
+    animation: fx-fade 160ms ease-out;
   }
 
   .btn,
@@ -245,64 +245,21 @@
     transition: fill 180ms;
   }
 
-  .card.fx.loaded {
-    animation: fx-pop 180ms ease-out;
+  .card.fx:is(.loaded, .hit) {
+    animation: fx-wash 180ms ease-out;
   }
 
-  .card.fx.hit {
-    animation: fx-pulse 180ms ease-out;
-  }
-
-  /* Page flights: clones in one fixed layer that never takes the pointer. */
-  #flightLayer {
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-    overflow: hidden;
-    pointer-events: none;
-  }
-
-  .flight {
-    position: absolute;
-    margin: 0;
-    will-change: transform, opacity;
-  }
-
-  .flight-out {
-    background: var(--panel);
-  }
-
-  .flight-chip {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 8px;
-    color: var(--fg);
-    font-weight: 600;
-  }
-
+  /* Things appear by fading in, as a terminal redraw would; nothing slides or scales. */
   @keyframes fx-fade {
     from {
       opacity: 0;
     }
   }
 
-  @keyframes fx-rise {
+  /* A slot that just changed starts a little brighter and settles. */
+  @keyframes fx-wash {
     from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-  }
-
-  @keyframes fx-pop {
-    from {
-      transform: scale(0.92);
-    }
-  }
-
-  @keyframes fx-pulse {
-    50% {
-      transform: scale(1.04);
+      filter: brightness(1.45);
     }
   }
 

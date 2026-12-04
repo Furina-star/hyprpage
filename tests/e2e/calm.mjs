@@ -59,6 +59,24 @@ await ev(`document.querySelector('.drawers > details:nth-child(3) summary').clic
 check('opening the legend drawer shows the colours', (await onScreen('#legend')) && (await text('#legend')).includes('just loaded'), await text('#legend'));
 await ev(`document.querySelector('.drawers > details:nth-child(1) summary').click()`);
 check('opening the apps drawer shows the dock', await onScreen('#dock'));
+// Opening a drawer never moves the titles of the others.
+const titles = () => ev(`[...document.querySelectorAll('.drawers > details > summary')].map((s) => { const r = s.getBoundingClientRect(); return Math.round(r.left) + ',' + Math.round(r.top); }).join('|')`);
+await ev(`document.querySelectorAll('.drawers > details').forEach((d) => (d.open = false))`);
+await sleep(300);
+const still = await titles();
+let moved = '';
+for (const n of [1, 2, 3]) {
+  await ev(`document.querySelector('.drawers > details:nth-child(${n}) summary').click()`);
+  for (let k = 0; k < 5; k++) {
+    const now = await titles();
+    if (now !== still) moved += `${n}:${now} `;
+    await sleep(40);
+  }
+  check(`drawer ${n} opens below its title`, await ev(`(() => { const d = document.querySelector('.drawers > details:nth-child(${n})'); return d.open && d.querySelector(':scope > :not(summary)').getBoundingClientRect().top >= d.querySelector('summary').getBoundingClientRect().bottom - 1; })()`));
+  await ev(`document.querySelector('.drawers > details:nth-child(${n}) summary').click()`);
+  await sleep(300);
+}
+check('drawer titles never move while another opens', moved === '', moved);
 await ev(`document.querySelectorAll('.drawers > details').forEach((d) => (d.open = false))`);
 
 // Cards: label, status, page, app; the in / used / freq line only in Technical mode.
@@ -108,6 +126,7 @@ await click('[data-action="belady"]');
 await view('table');
 check('Table has no helper line', !(await onScreen('#view-table .note')));
 check('Table explains rows in a tooltip', await ev(`document.querySelector('#view-table .info').title.includes('memory slot')`));
+check('the matrix spreads over the window', await ev(`(() => { const t = document.querySelector('#view-table .matrix').getBoundingClientRect(); const v = document.querySelector('#view-table').getBoundingClientRect(); return t.width >= v.width - 20; })()`));
 check('Table tooltip is reachable by keyboard', await ev(`document.querySelector('#view-table .info').tabIndex === 0`));
 
 // Lab: the intro folds into "How it works"; the page opens on the controls.
