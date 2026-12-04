@@ -12,29 +12,13 @@
 
 [**Open the live app**](https://furina-star.github.io/hyprpage/)
 
-![Simulate view](docs/images/simulate.png)
+![Simulate: a miss with a full memory, explained in plain English](docs/images/simulate.png)
 
 </div>
 
 An Operating Systems **page replacement simulator** (FIFO, LRU, LFU, MFU) themed as a Hyprland
 compositor **VRAM workspace cache**: each page is an app window, each frame a slot in video memory.
 The math runs in a pure **Rust → WebAssembly** engine; the UI is plain **TypeScript + CSS**.
-
-## Screenshots
-
-| Analyze                                    | Table                                  |
-| ------------------------------------------ | -------------------------------------- |
-| ![Analyze view](docs/images/analyze.png)   | ![Table view](docs/images/table.png)   |
-
-| Settings                                      | Light theme                                |
-| --------------------------------------------- | ------------------------------------------ |
-| ![Settings dialog](docs/images/settings.png)  | ![Light theme](docs/images/light.png)      |
-
-### On a phone
-
-| Simulate                                           | Analyze                                                   | Table                                                 |
-| -------------------------------------------------- | --------------------------------------------------------- | ----------------------------------------------------- |
-| ![Simulate view on a phone](docs/images/phone.png) | ![Analyze view on a phone](docs/images/phone-analyze.png) | ![Table view on a phone](docs/images/phone-table.png) |
 
 ## Features
 
@@ -91,6 +75,13 @@ The window's bottom bar switches between the four views and opens
 `⚙ settings`. At 1100 px and wider, a Fastfetch pane beside the app shows the policy, frames and
 the steps, hits and faults taken so far.
 
+**First visit.** A question asks how much you know and only presets settings: *I'm new to this*
+turns on plain-English explanations and term hints, *I know page replacement* keeps the technical
+text, and *Just open it* changes nothing. A short tour then points at the real controls. Settings →
+System → Guide shows it again.
+
+![First visit: three doors](docs/images/doors.png)
+
 **Simulate** shows one step at a time. Press **Next** and read the sentence above the frames: it
 says what happened and why. The timeline, playback, the app dock and the running counts are here.
 Numbers in this view only count the steps taken so far.
@@ -111,11 +102,17 @@ The menu shows "Custom" once the screen no longer matches the chosen workload; t
 the name, so **save** updates it. App changes made on a saved workload stay with it and do not
 replace your own app choice, which presets use.
 
+![The edit panel: references, apps and saved workloads](docs/images/edit.png)
+
 **Analyze** holds the final results, after all requests: totals, the policy scoreboard with the OPT
 baseline, access times, thrashing and the Belady scanner.
 
+![Analyze: totals, scoreboard against OPT, thrashing and access time](docs/images/analyze.png)
+
 **Table** shows the whole run as a matrix, an exam table or an audit log. The current step stays
 highlighted, and clicking a column or line jumps to it.
+
+![Table: the horizontal matrix, with later steps dimmed](docs/images/table.png)
 
 **Lab** shows how the policies do on average, not on one list. A card at the top explains a page fault
 with six requests and three frames, played by the Rust engine for the main algorithm. Press **Run**: a background worker
@@ -134,12 +131,25 @@ frame count set in the top rows, and lines against the frame count. The seed is 
 visit gives the same numbers. Below, the Lab reports the share of lists where FIFO gets more faults
 with one more frame, and "load into simulator" opens the clearest one in Analyze.
 
+![Lab: 100,000 lists per type, averaged, with Belady's anomaly count](docs/images/lab.png)
+
 ### Predict mode
 
 Turn on **Predict** and answer **Hit** or **Miss** for each request. When the frames are full, a
 miss also asks which frame leaves. A miss counts as right only if that frame is right too. Play, the
 app dock and every hint that would give the answer away are hidden. The score restarts on Reset and
 when the policy, frames or references change. Analyze and Table stay open.
+
+![Predict mode: guess before each step is shown](docs/images/predict.png)
+
+### On a phone
+
+The same four views pack into one column, with larger controls on touch screens. The tab bar sits
+at the bottom of the window.
+
+| Simulate | Analyze | Table | Lab |
+| -------- | ------- | ----- | --- |
+| ![Simulate on a phone](docs/images/phone.png) | ![Analyze on a phone](docs/images/phone-analyze.png) | ![Table on a phone](docs/images/phone-table.png) | ![Lab on a phone](docs/images/phone-lab.png) |
 
 ## Settings
 
@@ -148,6 +158,8 @@ A side menu (a row on narrow screens) holds Appearance, Simulation, System, Abou
 Me. Every choice applies at once and is remembered in `localStorage`. The app chosen for each page
 is remembered there too. Saved workloads
 are kept there as well, and resetting preferences keeps them.
+
+![Settings: the colour palette picker and wallpapers](docs/images/settings.png)
 
 | Page       | Setting           | Choices                                                                      |
 | ---------- | ----------------- | ---------------------------------------------------------------------------- |
@@ -170,6 +182,8 @@ are kept there as well, and resetting preferences keeps them.
 wallpapers; the pictures and the light theme's black halo stay as they are. Under the palettes,
 primary, secondary, hit and miss each take one of eight accents. That fine-tuning is kept for each
 palette, in both themes. "reset colours" returns to Tokyo Night and forgets it.
+
+![The light theme with the Nord palette](docs/images/light.png)
 
 **Opening text** is what types after `❯` when the app opens, and stays as the window's title. It is
 shown as plain text and saved only in this browser. The opening takes about a second; a click or key
@@ -246,8 +260,10 @@ device. The system name is read only when you choose Match my system, and is nev
 | `src/main.ts`        | Startup, click and keyboard handling                          |
 | `bench/`             | The engine timed against a plain JavaScript copy              |
 | `tests/unit/`        | Node tests for the DOM-free TypeScript                        |
-| `tests/e2e/app.mjs`  | Browser checks through the Chrome DevTools Protocol           |
-| `docs/`              | [Architecture](docs/ARCHITECTURE.md) and screenshots          |
+| `tests/e2e/`         | Browser checks over the Chrome DevTools Protocol: `app.mjs` (suite), `harness.mjs` (Brave setup), `shots.mjs` (README images) |
+| `docs/`              | [Architecture](docs/ARCHITECTURE.md) and the README screenshots |
+| `.github/workflows/` | `pages.yml`: test, build and deploy the live site on push to `main` |
+| `CHANGELOG.md`, `TROUBLESHOOT.md`, `THIRD-PARTY.md` | Release notes, known problems and fixes, licence notices |
 
 ## Testing
 
@@ -257,7 +273,11 @@ npm run build               # type check and bundle
 npm run bench               # engine against JavaScript; run `npm run wasm` first
 npm run preview -- --port 4173 --strictPort   # keep running in one terminal
 npm run e2e                 # in another; needs `brave` on PATH, screenshots go to /tmp
+npm run shots               # redraws docs/images from the running preview
 ```
+
+`npm run shots` drives headless Brave through each view on a fresh profile, so the README images
+always show the current UI. Run it after a visual change and commit the new files.
 
 ## Troubleshooting
 
