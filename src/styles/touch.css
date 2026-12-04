@@ -77,6 +77,17 @@ summary {
     flex: 1 0 100%;
   }
 
+  /* The drawers stack, each title followed by its own content. */
+  .drawers {
+    grid-template-columns: 1fr;
+  }
+
+  .drawers > .drawer > summary,
+  .drawers > .drawer::details-content {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+  }
+
   /* The parts of the status line wrap onto lines of their own, so no dot is left at a line end. */
   #runStatus > ::after {
     content: none !important;

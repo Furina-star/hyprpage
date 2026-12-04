@@ -20,6 +20,12 @@ table {
   border-spacing: 2px;
 }
 
+/* The tables spread over the window, so a short run is not stuck in the corner. */
+.matrix,
+.exam {
+  width: 100%;
+}
+
 .matrix th,
 .matrix td {
   min-width: 38px;

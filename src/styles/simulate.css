@@ -299,16 +299,37 @@
   padding-top: 6px;
 }
 
-/* Three drawers share one row, closed; an open one takes the full width so its content has room. */
+/* Three drawers share one row of titles; whichever opens shows its content on a second row, so the titles never move. */
 .drawers {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 4px 20px;
+  display: grid;
+  grid-template-columns: repeat(3, max-content) 1fr;
+  align-items: start;
+  column-gap: 20px;
 }
 
-.drawers > .drawer[open] {
-  flex: 1 1 100%;
+.drawers > .drawer {
+  display: contents;
+}
+
+.drawers > .drawer:nth-child(1) > summary {
+  grid-column: 1;
+}
+
+.drawers > .drawer:nth-child(2) > summary {
+  grid-column: 2;
+}
+
+.drawers > .drawer:nth-child(3) > summary {
+  grid-column: 3;
+}
+
+.drawers > .drawer > summary {
+  grid-row: 1;
+}
+
+.drawers > .drawer::details-content {
+  grid-column: 1 / -1;
+  grid-row: 2;
 }
 
 .drawers summary {
