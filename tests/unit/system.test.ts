@@ -32,14 +32,16 @@ test('the system is read only for match', () => {
   assert.throws(() => resolveLogo('match', 0, read));
 });
 
-test('rows count only the steps taken', () => {
-  const rows = Object.fromEntries(fetchRows({ os: 'Arch Linux', wm: 'Hyprland', policy: 'FIFO', frames: 3, cursor: 4, total: 12, hits: 1 }));
-  assert.deepEqual([rows.Step, rows.Hits, rows.Faults, rows.Engine], ['4 / 12', '1', '3', 'Rust/WASM']);
+test('rows show the step and leave the counts to the status line', () => {
+  const rows = Object.fromEntries(fetchRows({ os: 'Arch Linux', wm: 'Hyprland', policy: 'FIFO', frames: 3, cursor: 4, total: 12 }));
+  assert.deepEqual([rows.Step, rows.Engine], ['4 / 12', 'Rust/WASM']);
+  assert.equal(rows.Hits, undefined);
+  assert.equal(rows.Faults, undefined);
 });
 
 test('no WM row without a window manager', () => {
-  const rows = fetchRows({ os: 'Windows', wm: null, policy: 'LRU', frames: 3, cursor: 0, total: 12, hits: 0 });
-  assert.deepEqual(rows.map((r) => r[0]), ['OS', 'Engine', 'Policy', 'Frames', 'Step', 'Hits', 'Faults']);
+  const rows = fetchRows({ os: 'Windows', wm: null, policy: 'LRU', frames: 3, cursor: 0, total: 12 });
+  assert.deepEqual(rows.map((r) => r[0]), ['OS', 'Engine', 'Policy', 'Frames', 'Step']);
 });
 
 test('every logo has art', () => {

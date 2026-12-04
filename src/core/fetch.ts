@@ -5,13 +5,12 @@ export interface FetchInfo {
   wm: string | null;
   policy: string;
   frames: number;
-  // Steps taken so far, and the hits among them.
+  // Steps taken so far; the counts live in the status line.
   cursor: number;
   total: number;
-  hits: number;
 }
 
-// Counts cover only the steps taken, so Predict mode is not spoiled.
+// Identity and run setup only: hits and misses sit in Simulate's status line, so they are not repeated.
 export function fetchRows(i: FetchInfo): [string, string][] {
   const rows: [string, string][] = [['OS', i.os]];
   if (i.wm) rows.push(['WM', i.wm]);
@@ -20,8 +19,6 @@ export function fetchRows(i: FetchInfo): [string, string][] {
     ['Policy', i.policy],
     ['Frames', String(i.frames)],
     ['Step', `${i.cursor} / ${i.total}`],
-    ['Hits', String(i.hits)],
-    ['Faults', String(i.cursor - i.hits)],
   );
   return rows;
 }
