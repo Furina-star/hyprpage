@@ -273,7 +273,7 @@ export function loadExample(refs: number[], frames: number): void {
 }
 
 // Show a page-to-app choice; names are labels only, so nothing is solved again.
-export function showApps(apps: number[]): void {
+function showApps(apps: number[]): void {
   state.apps = apps;
   state.added = [];
   useApps(apps);
