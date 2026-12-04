@@ -8,10 +8,11 @@ export interface Mark {
   cursor: number;
 }
 
-// Milliseconds for each part of one flight; they add up to `total`.
+// Milliseconds for one flight: the old page lifts for `lift`, the new page starts at `arriveAt` and
+// takes `arrive`, so the two overlap; everything ends at `total`.
 export interface FlightTimes {
-  shake: number;
-  leave: number;
+  lift: number;
+  arriveAt: number;
   arrive: number;
   total: number;
 }
@@ -28,10 +29,10 @@ export function shouldFly(prev: Mark | null, next: Mark): boolean {
 }
 
 // Three quarters of a step, kept between 160 and 700 ms so 4x playback still finishes before the next step.
+// With a victim the new page sets off at 30% while the old one is still lifting out.
 export function flightTimes(stepMs: number, victim: boolean): FlightTimes {
   const total = Math.round(Math.min(700, Math.max(160, stepMs * 0.75)));
-  if (!victim) return { shake: 0, leave: 0, arrive: total, total };
-  const shake = Math.round(total * 0.2);
-  const leave = Math.round(total * 0.35);
-  return { shake, leave, arrive: total - shake - leave, total };
+  if (!victim) return { lift: 0, arriveAt: 0, arrive: total, total };
+  const arriveAt = Math.round(total * 0.3);
+  return { lift: Math.round(total * 0.6), arriveAt, arrive: total - arriveAt, total };
 }
