@@ -248,7 +248,7 @@ pub struct PolicyCounts {
     pub misses: u32,
     pub thrashing: bool,
     // Hits within the first i requests, for i in 0..=refs.len().
-    pub hit_prefix: Vec<u16>,
+    pub hit_prefix: Vec<u32>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -265,13 +265,13 @@ pub fn count_all(frame_count: usize, refs: &[u32]) -> SolveCounts {
         .iter()
         .map(|&policy| {
             let mut hit_prefix = Vec::with_capacity(n + 1);
-            hit_prefix.push(0u16);
-            let mut hits = 0u16;
+            hit_prefix.push(0u32);
+            let mut hits = 0u32;
             replay(policy, fc, refs, |hit| {
-                hits += hit as u16;
+                hits += hit as u32;
                 hit_prefix.push(hits);
             });
-            let misses = n as u32 - hits as u32;
+            let misses = n as u32 - hits;
             // Same rule as `run`.
             let miss_ratio = if n == 0 {
                 0.0
@@ -280,7 +280,7 @@ pub fn count_all(frame_count: usize, refs: &[u32]) -> SolveCounts {
             };
             PolicyCounts {
                 policy,
-                hits: hits as u32,
+                hits,
                 misses,
                 thrashing: n >= fc + 2 && miss_ratio >= 0.75,
                 hit_prefix,

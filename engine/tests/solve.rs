@@ -15,9 +15,9 @@ fn assert_matches_runs(frames: usize, refs: &[u32]) {
             (sim.hits, sim.misses, sim.thrashing),
             "{policy:?} {refs:?} @{frames}"
         );
-        let prefix: Vec<u16> = std::iter::once(0)
-            .chain(sim.steps.iter().scan(0u16, |h, s| {
-                *h += s.is_hit as u16;
+        let prefix: Vec<u32> = std::iter::once(0)
+            .chain(sim.steps.iter().scan(0u32, |h, s| {
+                *h += s.is_hit as u32;
                 Some(*h)
             }))
             .collect();
@@ -58,5 +58,17 @@ fn counts_handle_empty_and_single_lists() {
         assert_matches_runs(frames, &[]);
         assert_matches_runs(frames, &[4]);
         assert_matches_runs(frames, &[4, 4, 4, 4]);
+    }
+}
+
+// The app caps lists at 64, but the exported function takes any length.
+#[test]
+fn counts_survive_lists_longer_than_u16() {
+    let refs = vec![4u32; 70_000];
+    let out = count_all(3, &refs);
+    for c in &out.counts {
+        assert_eq!((c.hits, c.misses), (69_999, 1), "{:?}", c.policy);
+        assert_eq!(c.hit_prefix.len(), 70_001);
+        assert_eq!(c.hit_prefix[70_000], 69_999);
     }
 }
