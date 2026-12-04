@@ -253,6 +253,32 @@
     animation: fx-pulse 180ms ease-out;
   }
 
+  /* Page flights: clones in one fixed layer that never takes the pointer. */
+  #flightLayer {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .flight {
+    position: absolute;
+    margin: 0;
+    will-change: transform, opacity;
+  }
+
+  .flight-out {
+    background: var(--tint-miss);
+  }
+
+  .flight-line {
+    width: 3px;
+    margin-left: -1.5px;
+    background: var(--green);
+    transform-origin: 0 0;
+  }
+
   @keyframes fx-fade {
     from {
       opacity: 0;

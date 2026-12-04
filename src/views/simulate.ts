@@ -5,9 +5,11 @@ import { scoreText } from '../core/predict';
 import { appIcon } from '../core/icons';
 import { termHtml, word } from '../core/help';
 import { orderedPolicies, pageLabel, spokenName, upper } from '../core/presets';
+import { shouldFly, type Mark } from '../core/flight';
 import { currentSim, currentStep, state } from '../core/state';
 import { pct } from '../core/export';
 import type { PolicyId, Simulation, Step } from '../core/types';
+import { canFly, grabVictim, keepHidden, play, settle } from './flight';
 import { hideTip } from './hints';
 import { $, esc, keepVisible, markOn, plainWithApps, setText } from './dom';
 
@@ -22,6 +24,8 @@ let timelineKey = '';
 let shownCursor = -1;
 // The step last drawn, so step effects play only when it changes.
 let drawnStep = '';
+// The inputs of the last draw, so a flight plays only for one step forward on the same inputs.
+let drawnMark: Mark | null = null;
 let shownExplain = '';
 
 let dockApps: number[] | null = null;
@@ -247,6 +251,13 @@ export function renderSimulate(): void {
   const key = `${state.version}|${state.policy}|${state.frames}|${state.cursor}`;
   const changed = key !== drawnStep;
   drawnStep = key;
+  const mark: Mark = { version: state.version, policy: state.policy, frames: state.frames, cursor: state.cursor };
+  const fly = changed && st !== null && canFly() && shouldFly(drawnMark, mark);
+  drawnMark = mark;
+  // A new step ends any flight still in the air.
+  if (changed) settle();
+  // The old page is copied before the cards are rebuilt.
+  const grab = fly && st && !st.is_hit ? grabVictim(st.evicted_from_slot) : null;
   renderDock();
   renderTimeline(sim);
   $('stepLbl').textContent = `step ${state.cursor} / ${sim.reference.length}`;
@@ -255,6 +266,8 @@ export function renderSimulate(): void {
   renderPredict(sim);
   renderFrames(sim, st, changed);
   renderTransfer(st, changed);
+  keepHidden();
+  if (fly && st) play(grab, st, state.speedMs);
   renderCounts();
   setText($('playBtn'), state.playing ? '❚❚ Pause' : '▶ Play');
 }
