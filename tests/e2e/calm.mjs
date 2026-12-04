@@ -59,6 +59,8 @@ await ev(`document.querySelector('.drawers > details:nth-child(3) summary').clic
 check('opening the legend drawer shows the colours', (await onScreen('#legend')) && (await text('#legend')).includes('just loaded'), await text('#legend'));
 await ev(`document.querySelector('.drawers > details:nth-child(1) summary').click()`);
 check('opening the apps drawer shows the dock', await onScreen('#dock'));
+// Two drawers open together stack; their contents never overlap.
+check('open drawers do not overlap', await ev(`(() => { const r = [...document.querySelectorAll('.drawers > details[open] > :not(summary)')].map((e) => e.getBoundingClientRect()).filter((b) => b.height > 0).sort((x, y) => x.top - y.top); return r.length >= 2 && r.every((b, i) => i === 0 || b.top >= r[i - 1].bottom - 1); })()`));
 // Opening a drawer never moves the titles of the others.
 const titles = () => ev(`[...document.querySelectorAll('.drawers > details > summary')].map((s) => { const r = s.getBoundingClientRect(); return Math.round(r.left) + ',' + Math.round(r.top); }).join('|')`);
 await ev(`document.querySelectorAll('.drawers > details').forEach((d) => (d.open = false))`);

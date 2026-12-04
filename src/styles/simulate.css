@@ -329,7 +329,19 @@
 
 .drawers > .drawer::details-content {
   grid-column: 1 / -1;
+}
+
+/* Each drawer has its own content row, so two open at once stack instead of overlapping. */
+.drawers > .drawer:nth-child(1)::details-content {
   grid-row: 2;
+}
+
+.drawers > .drawer:nth-child(2)::details-content {
+  grid-row: 3;
+}
+
+.drawers > .drawer:nth-child(3)::details-content {
+  grid-row: 4;
 }
 
 .drawers summary {

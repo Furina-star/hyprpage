@@ -54,6 +54,7 @@
 
 - Opening a drawer under Simulate no longer makes the other drawer titles jump down and back; the
   titles stay on one row and the content opens below them.
+- Two Simulate drawers open at once no longer draw over each other; each has its own row.
 - The Table views spread over the window instead of sitting in the top left corner.
 - The opening text takes up to 40 characters (was 24), and its field is wider.
 - The "where things are" strip no longer shows at *Just open it*; it belongs to *Know the algorithm*.
