@@ -4,6 +4,8 @@
 
 ### Added
 
+- About Us replaces About Me: the five people behind hyprpage, with GitHub profiles for three of
+  them and a lettered placeholder for the two without an account. The avatars ship with the app.
 - Main algorithm: FIFO unless you choose another in Settings. Simulate and Table follow it.
 - Algorithm switcher in Settings (off by default). Turn it on to get the policy tabs, the pin and the
   1 to 4 keys back.

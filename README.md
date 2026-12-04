@@ -40,7 +40,7 @@ The math runs in a pure **Rust → WebAssembly** engine; the UI is plain **TypeS
 - An opening animation that types your own title, and short motion that respects reduce motion.
 - Works on phones, upright or sideways: the same layout packed tighter, with larger controls on
   touch screens.
-- A settings dialog with a side menu, pages about the app and its author.
+- A settings dialog with a side menu, pages about the app and the team.
 - A first-visit question with three doors ("I'm new to this", "I know page replacement, show me the
   app", "Just open it") that only preset settings, then a short tour whose tips point at the real
   controls. Simulate has a purpose box, a colour legend and dotted terms that show a one-line meaning
@@ -155,7 +155,7 @@ at the bottom of the window.
 
 Open `⚙ settings` in the bottom bar; close it with its button or `Esc`. Opening it pauses playback.
 A side menu (a row on narrow screens) holds Appearance, Simulation, System, About the app and About
-Me. Every choice applies at once and is remembered in `localStorage`. The app chosen for each page
+Us. Every choice applies at once and is remembered in `localStorage`. The app chosen for each page
 is remembered there too. Saved workloads
 are kept there as well, and resetting preferences keeps them.
 

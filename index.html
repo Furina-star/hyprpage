@@ -367,7 +367,7 @@
           <button class="btn" role="tab" id="tabbtn-sim" aria-controls="tab-sim" data-action="settings-tab" data-v="sim">Simulation</button>
           <button class="btn" role="tab" id="tabbtn-system" aria-controls="tab-system" data-action="settings-tab" data-v="system">System</button>
           <button class="btn" role="tab" id="tabbtn-app" aria-controls="tab-app" data-action="settings-tab" data-v="app">About the app</button>
-          <button class="btn" role="tab" id="tabbtn-me" aria-controls="tab-me" data-action="settings-tab" data-v="me">About Me</button>
+          <button class="btn" role="tab" id="tabbtn-us" aria-controls="tab-us" data-action="settings-tab" data-v="us">About Us</button>
         </div>
         <div class="dlg-body">
           <div id="tab-look" role="tabpanel" aria-labelledby="tabbtn-look">
@@ -576,16 +576,32 @@
             <p>Distribution names and logos are trademarks of their owners. hyprpage is not affiliated with them.</p>
             <p>Version <span id="appVersion"></span> · MIT licence · <a href="https://github.com/Furina-star/hyprpage" target="_blank" rel="noopener">github.com/Furina-star/hyprpage</a></p>
           </div>
-          <div id="tab-me" role="tabpanel" aria-labelledby="tabbtn-me" hidden>
-            <div class="monogram" aria-hidden="true">MB</div>
-            <h3>Michael Bello</h3>
-            <p class="muted">@Furina-star</p>
-            <p>I like Furina very much.</p>
-            <p>I built hyprpage to make page replacement something you can watch and test yourself.</p>
-            <p class="me-links">
-              <a href="https://github.com/Furina-star" target="_blank" rel="noopener">GitHub profile</a>
-              <a href="https://github.com/Furina-star/hyprpage" target="_blank" rel="noopener">hyprpage repository</a>
-            </p>
+          <div id="tab-us" role="tabpanel" aria-labelledby="tabbtn-us" hidden>
+            <h3>About Us</h3>
+            <p>hyprpage is built by a team of five, made to turn page replacement into something you can watch and test yourself.</p>
+            <ul class="team">
+              <li>
+                <img class="avatar" src="/src/assets/team/furina.jpg" alt="" width="56" height="56" loading="lazy" />
+                <span class="who"><b>Furina-star</b><a href="https://github.com/Furina-star" target="_blank" rel="noopener">github.com/Furina-star</a></span>
+              </li>
+              <li>
+                <img class="avatar" src="/src/assets/team/rok.jpg" alt="" width="56" height="56" loading="lazy" />
+                <span class="who"><b>RoK-Kyu</b><a href="https://github.com/RoK-Kyu" target="_blank" rel="noopener">github.com/RoK-Kyu</a></span>
+              </li>
+              <li>
+                <img class="avatar" src="/src/assets/team/hannndesu.png" alt="" width="56" height="56" loading="lazy" />
+                <span class="who"><b>hannndesu-bot</b><a href="https://github.com/hannndesu-bot" target="_blank" rel="noopener">github.com/hannndesu-bot</a></span>
+              </li>
+              <li>
+                <span class="avatar blank" style="--tone: var(--green)" aria-hidden="true">G</span>
+                <span class="who"><b>gorg_ciela</b><span class="muted">No GitHub account</span></span>
+              </li>
+              <li>
+                <span class="avatar blank" style="--tone: var(--orange)" aria-hidden="true">D</span>
+                <span class="who"><b>deyapei</b><span class="muted">No GitHub account</span></span>
+              </li>
+            </ul>
+            <p class="us-repo"><a href="https://github.com/Furina-star/hyprpage" target="_blank" rel="noopener">hyprpage repository</a></p>
           </div>
         </div>
       </div>

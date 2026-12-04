@@ -131,7 +131,7 @@ reads the main algorithm's average at the Simulate frame count (`labHeadline()` 
 │   │   └── .app      header and the four views; scrolls inside the window above 700 px
 │   └── .tabbar       view tabs, key hints, solve time, settings
 └── a.repo
-dialog#settings   Settings, About the app, About Me (views/settings.ts)
+dialog#settings   Settings, About the app, About Us (views/settings.ts)
 ```
 
 Preferences are read once at startup through `loadPrefs()`, and again after Reset. The Fastfetch

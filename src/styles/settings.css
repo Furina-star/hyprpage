@@ -235,6 +235,7 @@
 
 /* About pages: headed sections of plain text, no tables, so they wrap on phones. */
 #tab-app h3,
+#tab-us h3,
 .group h3 {
   color: var(--blue);
 }
@@ -243,8 +244,13 @@
   margin: 14px 0 4px;
 }
 
-#tab-app h3:first-child {
+#tab-app h3:first-child,
+#tab-us h3:first-child {
   margin-top: 0;
+}
+
+#tab-us h3 {
+  margin-bottom: 6px;
 }
 
 .dlg-body ul {
@@ -282,30 +288,51 @@
   margin-top: 14px;
 }
 
-#tab-me {
-  text-align: center;
+/* About Us: one filled row per person; avatars are bundled, never fetched. */
+.dlg-body .team {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 12px;
+  padding: 0;
+  list-style: none;
 }
 
-#tab-me p {
-  margin-top: 8px;
+.team li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  background: var(--panel);
 }
 
-.monogram {
+.avatar {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+}
+
+.avatar.blank {
   display: grid;
   place-items: center;
-  width: 72px;
-  height: 72px;
-  margin: 12px auto;
-  border-radius: 50%;
-  background: var(--blue);
-  color: var(--on-accent);
-  font-size: 24px;
+  background: color-mix(in srgb, var(--tone) 22%, var(--bg));
+  color: var(--tone);
+  font-size: 22px;
   font-weight: 700;
 }
 
-.me-links {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 16px;
+.who {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.who a,
+.who .muted {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.us-repo {
+  margin-top: 4px;
 }

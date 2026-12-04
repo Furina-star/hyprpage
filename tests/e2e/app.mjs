@@ -824,11 +824,16 @@ const credited = ['van Gogh', 'Kanagawa', 'Copyright (c) 2023 Steph Ango', 'folk
 check('about app credits palettes and pictures', credited.length === 0, `missing ${credited.join()}`);
 const creditCounts = await ev(`[document.querySelectorAll('#creditPalettes a').length, document.querySelectorAll('#creditArt a').length].join()`);
 check('every credit is a link', creditCounts === '12,6', creditCounts);
-await click('[data-action="settings-tab"][data-v="me"]');
-const [meText, meLinks] = await panel('tab-me');
-const meMissing = ['MB', 'Michael Bello', '@Furina-star', 'I like Furina very much.', 'I built hyprpage to make page replacement something you can watch and test yourself.'].filter((w) => !meText.includes(w));
-check('about me', meMissing.length === 0 && meLinks.includes('https://github.com/Furina-star') && meLinks.includes(REPO), `missing ${meMissing.join()} ${meLinks.join()}`);
-await shot('about-me');
+await click('[data-action="settings-tab"][data-v="us"]');
+const [usText, usLinks] = await panel('tab-us');
+const team = ['Furina-star', 'RoK-Kyu', 'hannndesu-bot', 'gorg_ciela', 'deyapei'];
+const usMissing = ['About Us', 'team of five', 'No GitHub account', ...team].filter((w) => !usText.includes(w));
+const usProfiles = ['Furina-star', 'RoK-Kyu', 'hannndesu-bot'].map((u) => `https://github.com/${u}`);
+check('about us', usMissing.length === 0 && usProfiles.every((l) => usLinks.includes(l)) && usLinks.includes(REPO), `missing ${usMissing.join()} ${usLinks.join()}`);
+check('about us lists five people, two without a link', (await ev(`document.querySelectorAll('#tab-us .team li').length + ',' + document.querySelectorAll('#tab-us .team li a').length`)) === '5,3');
+await sleep(600);
+check('about us avatars are bundled and loaded', (await ev(`[...document.querySelectorAll('#tab-us img')].every((i) => i.naturalWidth > 0 && new URL(i.src).origin === location.origin)`)) === true);
+await shot('about-us');
 const unsafe = await ev(`const all = [...document.querySelectorAll('dialog a[href^="http"]')]; all.length ? all.filter(a => a.target !== '_blank' || !a.rel.includes('noopener')).map(a => a.href) : ['no links']`);
 check('external links are safe', unsafe.length === 0, unsafe.join(' '));
 await phone(420, 700);
@@ -913,8 +918,8 @@ for (const [name, code] of [down, down, down, down, down, up, home, end]) {
   await tap(name, code);
   walk.push((await focusedId()).replace('tabbtn-', ''));
 }
-check('arrow keys move through the settings menu', walk.join() === 'sim,system,app,me,look,me,look,me', walk.join());
-check('the focused tab is shown', await ev(`!document.getElementById('tab-me').hidden && document.getElementById('tabbtn-me').getAttribute('aria-selected') === 'true'`));
+check('arrow keys move through the settings menu', walk.join() === 'sim,system,app,us,look,us,look,us', walk.join());
+check('the focused tab is shown', await ev(`!document.getElementById('tab-us').hidden && document.getElementById('tabbtn-us').getAttribute('aria-selected') === 'true'`));
 const stops = await ev(`[...document.querySelectorAll('[role="tab"]')].map(t => t.tabIndex).join()`);
 check('one tab stop in the tab list', stops === '-1,-1,-1,-1,0', stops);
 await escape();
@@ -2126,7 +2131,7 @@ for (const [w, h] of [[320, 700], [390, 780], [844, 390]]) {
   await shot(`touch-${w}-editor`);
   await click('[data-action="edit"]');
   await click('[data-action="settings"]');
-  for (const tab of ['look', 'sim', 'system', 'app', 'me']) {
+  for (const tab of ['look', 'sim', 'system', 'app', 'us']) {
     await click(`[data-action="settings-tab"][data-v="${tab}"]`);
     const bad = await misfits('#settings');
     check(`${at}: settings ${tab} fits`, bad.length === 0 && (await noOverflow()), bad.slice(0, 8).join('; '));
@@ -2141,7 +2146,7 @@ for (const [w, h] of [[667, 375], [568, 320]]) {
   await fresh();
   await click('[data-action="settings"]');
   const lost = [];
-  for (const tab of ['look', 'sim', 'system', 'app', 'me']) {
+  for (const tab of ['look', 'sim', 'system', 'app', 'us']) {
     await click(`[data-action="settings-tab"][data-v="${tab}"]`);
     const ok = await ev(`const all = [...document.querySelectorAll('#settings [role="tabpanel"] :is(button, select, input, summary, a)')].filter((e) => e.checkVisibility()); const last = all.at(-1); let ok = true;
       if (last) { last.scrollIntoView({ block: 'nearest' }); const r = last.getBoundingClientRect(); ok = r.top >= 0 && r.bottom <= innerHeight; }
