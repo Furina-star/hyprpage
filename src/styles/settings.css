@@ -97,6 +97,11 @@
   max-width: 100%;
 }
 
+/* Room for most of a full-length opening text. */
+#titleInput {
+  width: 30ch;
+}
+
 /* A headed block of choices shown as a grid. */
 .group {
   margin: 12px 0;

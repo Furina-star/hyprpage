@@ -1,6 +1,6 @@
 // The visitor's own title text: how typed or stored text is cleaned; no DOM access.
 
-export const TITLE_MAX = 24;
+export const TITLE_MAX = 40;
 const characters = new Intl.Segmenter();
 
 // The longest start of whole characters within the limit, counted in code points, so emoji

@@ -53,20 +53,20 @@ test('unknown stored values fall back', () => {
   assert.deepEqual([p.speedMs, p.wallpaper, p.distro, p.theme], [800, 'ridges', 'arch', 'light']);
 });
 
-// Markup stays text; only control characters, outer spaces and anything past 24 characters go.
+// Markup stays text; only control characters, outer spaces and anything past 40 characters go.
 test('opening text is trimmed, bounded and plain', () => {
   assert.equal(cleanTitle(null), '');
   assert.equal(cleanTitle('   '), '');
   assert.equal(cleanTitle('  furina os \n'), 'furina os');
   assert.equal(cleanTitle('<b>x</b>'), '<b>x</b>');
-  assert.equal(Array.from(cleanTitle('😀'.repeat(100))).length, 24);
+  assert.equal(Array.from(cleanTitle('😀'.repeat(100))).length, 40);
 });
 
-// The 24 limit cuts between whole characters, never inside an emoji sequence.
+// The 40 limit cuts between whole characters, never inside an emoji sequence.
 test('opening text never splits an emoji sequence', () => {
   const family = '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}\u200D\u{1F466}';
-  assert.equal(cleanTitle(family.repeat(5)), family.repeat(3));
-  assert.equal(cleanTitle('x'.repeat(23) + 'e\u0301'), 'x'.repeat(23));
+  assert.equal(cleanTitle(family.repeat(8)), family.repeat(5));
+  assert.equal(cleanTitle('x'.repeat(39) + 'e\u0301'), 'x'.repeat(39));
 });
 
 // Every catalog id is accepted, and each picture names its artist, licence and file page.
