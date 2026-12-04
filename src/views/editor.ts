@@ -57,9 +57,9 @@ function tell(box: HTMLElement, text: string): void {
   if (text && (returning || box.textContent !== text)) box.textContent = text;
 }
 
-// The panel, its button and the messages under it; drawn on every view.
+// The panel, its button and the messages under it; the panel is drawn on Simulate only.
 export function renderEditor(): void {
-  $('editor').hidden = !state.editing;
+  $('editor').hidden = !state.editing || state.view !== 'simulate';
   const edit = document.querySelector('[data-action="edit"]')!;
   edit.classList.toggle('on', state.editing);
   edit.setAttribute('aria-expanded', String(state.editing));

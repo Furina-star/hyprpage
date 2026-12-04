@@ -24,14 +24,16 @@ let shown = '';
 
 // Redraw the layers from the help settings; unchanged markup is not written again.
 export function renderLayers(): void {
-  const key = `${state.hints}|${state.explain}|${state.predict}|${state.help}`;
+  const key = `${state.hints}|${state.explain}|${state.predict}|${state.help}|${state.cursor === 0}`;
   // The short label keeps the setup row on one line; the full word sits in the tooltip.
   setText($('framesLbl'), state.explain === 'plain' ? 'slots' : word('slots', 'tech'));
   $('framesLbl').title = word('slots', state.explain);
   if (key === shown) return;
   shown = key;
-  $('purpose').hidden = !state.hints;
-  $('purpose').innerHTML = state.hints ? `<b>What is this?</b> ${termHtml(PURPOSE, true)}` : '';
+  // It explains the idea once; after the first Next the tour and the cards say the rest.
+  const intro = state.hints && state.cursor === 0;
+  $('purpose').hidden = !intro;
+  $('purpose').innerHTML = intro ? `<b>What is this?</b> ${termHtml(PURPOSE, true)}` : '';
   // The app map is for "Know the algorithm" only; "Just open it" and "New to this" never show it.
   $('where').hidden = state.hints || state.help !== 'algo';
   // Predict mode shows no next victim on the cards, so the legend leaves it out too.

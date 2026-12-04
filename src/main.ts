@@ -289,6 +289,11 @@ function onClick(e: MouseEvent): void {
       if (v === 'new' || v === 'algo' || v === 'skip') chooseDoor(v);
       break;
     case 'guide-open':
+      // The tips point at Simulate's controls, so the tour starts there.
+      if (state.view !== 'simulate') {
+        state.view = 'simulate';
+        render();
+      }
       openGuide();
       break;
     case 'guide-next':

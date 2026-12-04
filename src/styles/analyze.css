@@ -29,6 +29,23 @@
   margin-bottom: 4px;
 }
 
+/* A drawer's title and its value share the summary line. */
+.panel.drawer > summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.panel.drawer > summary h3 {
+  display: inline;
+  margin: 0;
+}
+
+.panel.drawer[open] > summary {
+  margin-bottom: 6px;
+}
+
 .big {
   font-size: 22px;
   font-weight: 700;

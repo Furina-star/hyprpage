@@ -39,16 +39,26 @@ summary {
 @media (max-width: 700px) {
   .top {
     --top-gap: 4px;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
   }
 
   .top > .row + .row {
     gap: 4px 6px;
   }
 
-  /* Both groups dissolve so their controls can share rows. */
-  .top .policy,
+  /* The title, Predict and the tour stay on the first line; the setup or the summary takes the line below. */
+  .top .setup,
+  #setupSummary {
+    order: 1;
+    flex: 1 1 100%;
+  }
+
   .top .setup {
+    gap: 4px 6px;
+  }
+
+  /* The policy group dissolves so its tabs and pin can share rows. */
+  .top .policy {
     display: contents;
   }
 
@@ -67,12 +77,17 @@ summary {
     flex: 1 0 100%;
   }
 
+  /* The parts of the status line wrap onto lines of their own, so no dot is left at a line end. */
+  #runStatus > ::after {
+    content: none !important;
+  }
+
   #tabs .btn {
     flex: 1;
   }
 
   .top .setup label {
-    flex: 1 1 60%;
+    flex: 1 1 120px;
   }
 
   #preset {
@@ -81,19 +96,12 @@ summary {
     max-width: 100%;
   }
 
-  /* Edit sits beside the workload; the frame count and the pin share the row below. */
-  .top .setup > [role='group'] {
-    order: 1;
-  }
-
   #pinBtn {
-    order: 2;
-    margin-left: auto;
     padding-inline: 8px;
   }
 }
 
-/* The narrowest phones: tighter spacing keeps the tab bar, and the frame count with the pin, on one row. */
+/* The narrowest phones: tighter spacing keeps the tab bar on one row. */
 @media (max-width: 360px) {
   .tabbar {
     gap: 4px 4px;

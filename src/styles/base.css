@@ -165,6 +165,13 @@ input.bad {
   display: none !important;
 }
 
+/* Wins over the display rules above, so the setup row and Predict can leave views that do not use them. */
+.top .setup[hidden],
+#predictBtn[hidden],
+#setupSummary[hidden] {
+  display: none !important;
+}
+
 /* Takes the spare room, so setup sits right of it, or at the left once wrapped. */
 .policy {
   flex: 1 1 auto;
@@ -191,6 +198,33 @@ input.bad {
   font-weight: 700;
   color: var(--blue);
   margin-right: 8px;
+}
+
+/* The bar holds title and setup on the left, Predict and the tour on the right. */
+.bar {
+  gap: 6px 12px;
+}
+
+.setup {
+  column-gap: 12px;
+}
+
+.bar-end {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* A small mark whose tooltip holds a sentence the page no longer spends a line on. */
+.info {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  background: var(--control);
+  color: var(--muted);
+  font-size: 12px;
+  cursor: help;
 }
 
 /* A visitor's own title can be long; it is cut rather than widening the row. */

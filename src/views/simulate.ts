@@ -36,6 +36,7 @@ let shownPages = 0;
 function renderDock(): void {
   if (dockApps === state.apps) return;
   dockApps = state.apps;
+  $('dockCount').textContent = String(state.apps.length);
   const before = shownPages || state.apps.length;
   shownPages = state.apps.length;
   $('dock').innerHTML = state.apps.map((_, page) => {
@@ -182,7 +183,11 @@ const head = (i: number | null): string =>
 // Memory cards for the current step.
 function renderFrames(sim: Simulation, st: Step | null, changed: boolean): void {
   const frames = st ? st.frames : Array(sim.frame_count).fill(null);
-  $('queue').textContent = `queue [${st ? st.order_queue.join(' ') : ''}] ${QUEUE_HINT[state.policy]}`;
+  // The order hint sits in the tooltip, and shows in the line itself only in Technical mode.
+  const queue = $('queue');
+  queue.textContent = `queue [${st ? st.order_queue.join(' ') : ''}]${state.explain === 'tech' ? ' ' + QUEUE_HINT[state.policy] : ''}`;
+  queue.title = QUEUE_HINT[state.policy];
+  $('frames').classList.toggle('tech', state.explain === 'tech');
   const was = document.activeElement;
   $('frames').innerHTML = (frames as Step['frames'])
     .map((f, i) => {
@@ -204,22 +209,24 @@ function renderFrames(sim: Simulation, st: Step | null, changed: boolean): void 
       const pick = state.pendingMiss ? `<button class="btn pick" data-action="victim" data-v="${i}">${verb} ${head(i)}</button>` : '';
       // The icon is trusted markup; only the label text is escaped.
       const app = state.labels === 'apps' ? `${appIcon(appOf(f.page_id))} ${esc(appName(f.page_id))}` : `page ${f.page_id}`;
+      // The in / used / freq line shows in Technical mode; the tooltip carries it otherwise.
+      const meta = `in: t${f.loaded_at} · used: t${f.last_used_at} · freq: ${f.freq}`;
       return (
-        `<div class="card ${cls.join(' ')}" data-slot="${i}"><div class="card-head">${head(i)}<span class="tags">${tags.join('')}</span></div>` +
+        `<div class="card ${cls.join(' ')}" data-slot="${i}" title="${meta}"><div class="card-head">${head(i)}<span class="tags">${tags.join('')}</span></div>` +
         `<div class="card-id">${f.page_id}</div><div class="card-app">${app}</div>` +
-        `<div class="card-meta">in: t${f.loaded_at} · used: t${f.last_used_at} · freq: ${f.freq}</div>${pick}</div>`
+        `<div class="card-meta">${meta}</div>${pick}</div>`
       );
     })
     .join('');
   followPick(was);
 }
 
-// Which page moved between swap and VRAM on this step.
+// Which page moved between swap and VRAM on this step; a hit moves nothing, so its line stays empty.
 function renderTransfer(st: Step | null, changed: boolean): void {
   const label = (p: number) => `<b>${esc(pageLabel(p, state.labels))}</b>`;
   let html: string;
-  if (!st) html = state.explain === 'plain' ? 'memory is empty' : 'VRAM is empty';
-  else if (st.is_hit) html = `${label(st.page_ref)} served from ${head(st.hit_or_loaded_slot)} · no swap transfer`;
+  if (!st) html = '';
+  else if (st.is_hit) html = '';
   else if (st.evicted_page === null)
     html = `swap ──▶ ${label(st.page_ref)} ──▶ ${head(st.hit_or_loaded_slot)} (free ${word('slot', state.explain)})`;
   else

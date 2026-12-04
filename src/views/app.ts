@@ -73,6 +73,17 @@ function renderSetup(): void {
   setText($('framesVal'), String(state.frames));
 }
 
+// The setup row and Predict belong to Simulate; other views show the same run as one read-only line.
+function renderBar(): void {
+  const sim = state.view === 'simulate';
+  document.querySelector<HTMLElement>('.top .setup')!.hidden = !sim;
+  $('predictBtn').hidden = !sim;
+  $('setupSummary').hidden = sim;
+  if (sim) return;
+  const workload = $<HTMLSelectElement>('preset').selectedOptions[0]?.text ?? '';
+  setText($('setupSummary'), `${upper(state.policy)} · ${state.frames} ${$('framesLbl').textContent} · ${workload}`);
+}
+
 // The palette picks the colour set; each role then points at one of its accents.
 function renderColours(): void {
   const root = document.documentElement;
@@ -102,6 +113,7 @@ export function render(): void {
   renderEditor();
   renderPane();
   renderLayers();
+  renderBar();
   syncSettings();
   for (const id of Object.keys(VIEWS)) $(`view-${id}`).hidden = id !== state.view;
   VIEWS[state.view]();

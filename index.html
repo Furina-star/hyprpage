@@ -99,19 +99,10 @@
         <div class="win-body">
           <aside id="pane" class="pane" aria-label="fastfetch" hidden></aside>
           <div class="app" tabindex="-1">
-            <!-- Top row and setup row stay on every view. -->
+            <!-- One bar on every view: title, setup (Simulate only) and the Predict and tour buttons; policy tabs below. -->
             <header class="top">
-              <div class="row">
+              <div class="row bar">
                 <span class="title">❯ <span id="titleText">hyprpage</span></span>
-                <button id="predictBtn" class="btn" data-action="predict" title="Guess each step before it is shown">Predict</button>
-                <button class="btn sq" data-action="guide-open" title="How to use this" aria-label="Show the guide">?</button>
-              </div>
-              <div class="row">
-                <div id="policyField" class="field policy">
-                  <span class="muted">policy</span>
-                  <nav id="tabs" class="seg" aria-label="Replacement policy"></nav>
-                  <button id="pinBtn" class="btn" data-action="pin">pin default</button>
-                </div>
                 <!-- Wraps as one group, so a control never ends up alone on a line. -->
                 <div class="field setup">
                   <label class="field">
@@ -126,8 +117,22 @@
                   </div>
                   <button class="btn" data-action="edit" aria-controls="editor">edit</button>
                 </div>
+                <!-- Other views show the run read-only; the controls above live on Simulate. -->
+                <span id="setupSummary" class="muted" hidden></span>
+                <!-- Stays together and sits at the right, also when the bar wraps. -->
+                <div class="bar-end">
+                  <button id="predictBtn" class="btn" data-action="predict" title="Guess each step before it is shown">Predict</button>
+                  <button class="btn sq" data-action="guide-open" title="How to use this" aria-label="Show the guide">?</button>
+                </div>
               </div>
-              <!-- References and apps, edited together on every view. -->
+              <div class="row">
+                <div id="policyField" class="field policy">
+                  <span class="muted">policy</span>
+                  <nav id="tabs" class="seg" aria-label="Replacement policy"></nav>
+                  <button id="pinBtn" class="btn" data-action="pin">pin default</button>
+                </div>
+              </div>
+              <!-- References and apps, edited together; opened from Simulate. -->
               <div id="editor" class="editor" hidden>
                 <span class="muted">name</span>
                 <div class="editor-line">
@@ -189,8 +194,14 @@
                   </div>
                 </div>
                 <div id="frames" class="frames"></div>
-                <div id="legend" class="legend" aria-label="What the card colours mean"></div>
-                <div id="queue" class="muted"></div>
+                <!-- One status line: queue, swap disk and the running counts. -->
+                <div id="runStatus" class="status muted">
+                  <span id="queue"></span>
+                  <span id="swap" class="swap"></span>
+                  <span id="sofar"></span>
+                  <span id="sofarRatio"></span>
+                </div>
+                <div id="transfer" class="muted"></div>
                 <div class="playback" role="group" aria-label="Playback">
                   <button class="btn" data-action="reset" title="Reset (r)">Reset</button>
                   <button class="btn" data-action="prev" title="Previous (← / h)">◀ Prev</button>
@@ -210,22 +221,22 @@
                     </select>
                   </label>
                 </div>
-                <div id="dockRow" class="dock">
-                  <span class="muted" title="Click an app to add its page to the references">open an app</span>
-                  <div id="dock" class="dock-apps"></div>
+                <!-- Three drawers in one row; all closed until asked for. -->
+                <div class="drawers">
+                  <details id="dockRow" class="drawer dock">
+                    <summary class="muted" title="Click an app to add its page to the references">open an app (<span id="dockCount">0</span>)</summary>
+                    <div id="dock" class="dock-apps"></div>
+                  </details>
+                  <details class="drawer live">
+                    <summary class="muted">compare algorithms</summary>
+                    <div id="liveAll"></div>
+                  </details>
+                  <details class="drawer">
+                    <summary class="muted">legend</summary>
+                    <div id="legend" class="legend" aria-label="What the card colours mean"></div>
+                  </details>
                 </div>
-                <div class="sofar">
-                  <span id="sofar"></span>
-                  <span id="sofarRatio" class="muted"></span>
-                  <span class="spacer"></span>
-                  <span id="swap" class="swap muted"></span>
-                </div>
-                <div id="transfer" class="muted"></div>
                 <p id="where" class="where" hidden><b>Where things are:</b> edit = list, frames, apps · Analyze = totals vs OPT, Belady scan · Table = every step · Lab = 100,000 random lists · keys: Space play, ← → step, ? tour</p>
-                <details class="live">
-                  <summary class="muted">compare with the other algorithms so far</summary>
-                  <div id="liveAll"></div>
-                </details>
               </section>
 
               <!-- Analyze: results of the whole run. -->
@@ -256,9 +267,8 @@
                   <div id="score" class="score"></div>
                 </div>
                 <div class="duo">
-                  <div class="panel">
-                    <h3>Demand paging EAT</h3>
-                    <div id="kEat" class="big">0 ns</div>
+                  <details class="panel drawer eat">
+                    <summary><h3>Demand paging EAT</h3><span id="kEat" class="muted">0 ns</span></summary>
                     <div class="eat-inputs">
                       <label>ma (ns) <input id="ma" type="number" min="0" step="1" value="200" /></label>
                       <label>t_pf (ms) <input id="tpf" type="number" min="0" step="0.1" value="8" /></label>
@@ -273,7 +283,7 @@
                       </div>
                       <div id="kTlb" class="muted"></div>
                     </details>
-                  </div>
+                  </details>
                   <div class="panel">
                     <h3>Belady's anomaly</h3>
                     <button class="btn" data-action="belady">Belady Scanner</button>
@@ -290,23 +300,24 @@
                     <button class="btn" data-action="trace" data-v="exam">Vertical Exam Table</button>
                     <button class="btn" data-action="trace" data-v="audit">Audit Log</button>
                   </div>
+                  <span class="info" role="note" tabindex="0" title="Each row is a memory slot (frame). Evict shows the page kicked out (victim) on a miss." aria-label="Each row is a memory slot (frame). Evict shows the page kicked out (victim) on a miss.">i</span>
                   <span class="spacer"></span>
                   <button class="btn" data-action="copy-md">Copy Markdown Table</button>
                   <button class="btn" data-action="csv">Export CSV</button>
                 </div>
-                <p class="muted note">Each row is a memory slot (frame). Evict shows the page kicked out (victim) on a miss.</p>
                 <div id="trace" class="trace"></div>
               </section>
 
               <!-- Lab: the policies over many generated reference strings. -->
               <section id="view-lab" class="view" aria-label="Lab" hidden>
-                <div class="panel lab-intro">
+                <details class="panel drawer lab-how">
+                  <summary><h3>How it works</h3></summary>
                   <h3>What is a page fault?</h3>
                   <p>A computer keeps only a few pages in memory at once. Each sits in a memory slot (frame). When a program asks for a page that is not in a slot, that is a miss (page fault). The page must be loaded from the slow disk, so fewer faults means a faster program.</p>
                   <div id="labDemo" class="lab-demo-box"></div>
                   <p id="labDemoCaption" class="muted"></p>
                   <p class="muted">Rust does this same bookkeeping in the Lab, about 160 million requests in all, in a background worker so the page stays smooth, and sends back only the totals.</p>
-                </div>
+                </details>
                 <div class="row">
                   <div class="field">
                     <span class="muted">lists</span>
