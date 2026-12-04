@@ -110,15 +110,20 @@ pass it until the next request has been answered.
 with the engine's own victim rules, without step snapshots or allocation. Tests check the counts
 against the step-by-step simulation.
 
-The worker alternates batches of 1,000 lists between the two list types, so both fill together, and
-only totals and one example per type cross back. Stop terminates the worker; Run starts a new one
+The worker alternates batches between the two list types, so both fill together, and only totals and
+one example per type cross back. A batch is as many lists as are already done, up to 1,000
+(`batchFor()` in `core/lab.ts`), so the first reports come after 1, 2, 4 ... lists; `lab.history` keeps
+the running totals after each, and `raceSeries()` turns them into the averages `views/lab.ts` draws
+as the log-scale race chart. Stop terminates the worker; Run starts a new one
 from zero. `views/lab.ts` redraws at most once per animation frame, only while the Lab is on screen,
 and rewrites a block only when its markup changed. A full run of 200,000 lists took 4.8 s in Node 24
 on the machine used for the benchmark below.
 
-The card at the top of the Lab is not a Lab run. `views/lab.ts` calls the wasm `simulate` for the main
-algorithm on six fixed requests (`EXAMPLE_REFS`, 3 frames) and draws the same hit and fault cells as
-Simulate, so a reader sees one real page-fault trace before pressing Run. The headline after a run
+The "How it works" drawer is not a Lab run, but it shows the Lab's own data. `lab_example(kind, frames,
+index)` in the engine rebuilds the `index`th list of a run (same seed, same generator) and replays
+FIFO, LRU, LFU, MFU and OPT on it; `views/labtrace.ts` sweeps the 32 requests across five rows of hit
+and fault cells while the drawer is open and the Lab is on screen, holds the result, then takes the
+next list. A change of list type or main algorithm redraws it; reduced motion shows it whole. The headline after a run
 reads the main algorithm's average at the Simulate frame count (`labHeadline()` in `core/lab.ts`), and
 `labOrder()` puts the main algorithm's column and line first, with OPT last.
 
@@ -171,6 +176,13 @@ list type swap their whole content at once and do not fold.
 
 In the Lab, `views/lab.ts` adds `fx` to a block only when the list type, the drawing or the first
 results change.
+
+The one motion that travels is the lane on Simulate. `core/lanes.ts` plans the moves of a step (a
+hit has none; a miss with a victim is out first, then in) and scales their pace to the playback
+speed, or returns 0 to skip. `views/lanes.ts` draws the IN and OUT trays and, on a plain step
+forward, runs the moves as Web Animations ghosts between tray and slot rectangles while the slot
+card is held empty (`.arriving`). Any redraw or other step cancels and cleans up the ghosts, so a
+rebuilt card is never left hidden. Nothing runs under reduced motion.
 
 ## Phones and touch
 

@@ -23,6 +23,7 @@ import { chooseDoor, doorsOpen, initDoors } from './views/doors';
 import { closeGuide, nextGuide, openGuide } from './views/guide';
 import { openingIntro, playIntro } from './views/intro';
 import { renderLab, toggleLab } from './views/lab';
+import { nextTrace } from './views/labtrace';
 import { bindSettings, buildSettings, closeSettings, openSettings, pickWallpaper, settingsOpen, showTab } from './views/settings';
 
 // Text currently in the references field.
@@ -272,6 +273,9 @@ function onClick(e: MouseEvent): void {
     case 'lab-show':
       lab.show = v === 'bars' || v === 'lines' ? v : 'table';
       renderLab();
+      break;
+    case 'lab-list':
+      nextTrace();
       break;
     case 'lab-run':
       toggleLab();

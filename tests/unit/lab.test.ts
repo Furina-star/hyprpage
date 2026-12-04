@@ -1,7 +1,7 @@
 // Unit test: the Lab's averages, tie marking and the run/stop controller with a fake worker.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { EXAMPLE_FRAMES, EXAMPLE_REFS, averages, bestCells, lab, labHeadline, labOrder, progress, startLab, stopLab } from '../../src/core/lab.ts';
+import { averages, batchFor, faultCounts, fewestFaults, raceSeries, bestCells, lab, labHeadline, labOrder, progress, startLab, stopLab } from '../../src/core/lab.ts';
 import type { LabMessage, LabTotals, LabWorker } from '../../src/core/lab.ts';
 
 // A worker that only records whether it was terminated; the test sends its messages.
@@ -91,7 +91,39 @@ test('the headline is the main algorithm, then the others and OPT', () => {
   assert.deepEqual(lru.others.map((o) => o.policy), ['fifo', 'lfu', 'mfu', 'opt']);
 });
 
-test('the worked example is six requests in three frames', () => {
-  assert.deepEqual(EXAMPLE_REFS, [7, 0, 1, 2, 0, 3]);
-  assert.equal(EXAMPLE_FRAMES, 3);
+test('batches start at one list and double until they reach a thousand', () => {
+  assert.deepEqual([0, 1, 2, 4, 8, 512, 1024, 50_000].map(batchFor), [1, 1, 2, 4, 8, 512, 1000, 1000]);
+});
+
+test('every message adds one point per list type, and a new run clears them', () => {
+  const w = fake();
+  startLab(() => w, () => {});
+  const more = (lists: number): LabTotals => ({ ...totals(lists, 100), faults: [[lists * 2, lists, 0, 0, 0], [lists, 0, 0, 0, 0]] });
+  send(w, { kind: 'reused', totals: more(1) });
+  send(w, { kind: 'reused', totals: more(2) });
+  send(w, { kind: 'equal', totals: more(4) });
+  assert.deepEqual(lab.history.reused.map((p) => p.lists), [1, 2]);
+  assert.deepEqual(lab.history.equal.map((p) => p.lists), [4]);
+  startLab(() => fake(), () => {});
+  assert.deepEqual(lab.history, { reused: [], equal: [] });
+});
+
+test('the race has one line per algorithm: faults per list after each batch', () => {
+  const history = [
+    { lists: 1, faults: [[10, 8, 8, 12, 6], [5, 4, 4, 6, 3]] },
+    { lists: 4, faults: [[36, 32, 32, 44, 20], [16, 12, 12, 24, 8]] },
+  ];
+  const series = raceSeries(history, 1);
+  assert.equal(series.length, 5);
+  assert.deepEqual(series[0], [{ lists: 1, avg: 5 }, { lists: 4, avg: 4 }]);
+  assert.deepEqual(series[4], [{ lists: 1, avg: 3 }, { lists: 4, avg: 2 }]);
+  assert.deepEqual(raceSeries([], 0), [[], [], [], [], []]);
+});
+
+test('faults are the requests that did not hit, and the fewest is every real algorithm tied for it (OPT is only a yardstick)', () => {
+  const hits = [[true, false, false], [true, true, false], [true, true, false], [false, false, false], [true, true, true]];
+  const counts = faultCounts(hits);
+  assert.deepEqual(counts, [2, 1, 1, 3, 0]);
+  assert.deepEqual(fewestFaults(counts), [1, 2]);
+  assert.deepEqual(fewestFaults([2, 1, 3, 1, 0]), [1, 3]);
 });

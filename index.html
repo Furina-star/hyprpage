@@ -315,12 +315,13 @@
 
               <!-- Lab: the policies over many generated reference strings. -->
               <section id="view-lab" class="view" aria-label="Lab" hidden>
-                <details class="panel drawer lab-how">
+                <details id="labHow" class="panel drawer lab-how">
                   <summary><h3>How it works</h3></summary>
                   <h3>What is a page fault?</h3>
                   <p>A computer keeps only a few pages in memory at once. Each sits in a memory slot (frame). When a program asks for a page that is not in a slot, that is a miss (page fault). The page must be loaded from the slow disk, so fewer faults means a faster program.</p>
                   <div id="labDemo" class="lab-demo-box"></div>
                   <p id="labDemoCaption" class="muted"></p>
+                  <button class="btn" data-action="lab-list">Next list</button>
                   <p class="muted">Rust does this same bookkeeping in the Lab, about 160 million requests in all, in a background worker so the page stays smooth, and sends back only the totals.</p>
                 </details>
                 <div class="row">
@@ -346,6 +347,7 @@
                   <div id="labBar" class="lab-track" role="progressbar" aria-label="Lists done" aria-valuemin="0" aria-valuemax="100000"><div id="labFill" class="lab-fill"></div></div>
                   <span id="labCount" class="muted"></span>
                 </div>
+                <div id="labRace" class="panel" hidden></div>
                 <div id="labHeadline" class="panel" hidden></div>
                 <div id="labResult" class="panel"></div>
                 <div class="panel">

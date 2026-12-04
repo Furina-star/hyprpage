@@ -1,11 +1,10 @@
 // Lab view: the worked example, run controls, the main-algorithm headline, three result displays and the Belady box.
 
-import { EXAMPLE_FRAMES, EXAMPLE_REFS, LAB_FRAMES, LAB_NAMES, averages, bestCells, lab, labHeadline, labOrder, progress, startLab, stopLab } from '../core/lab';
+import { LAB_FRAMES, LAB_NAMES, averages, bestCells, lab, labHeadline, labOrder, progress, raceSeries, startLab, stopLab } from '../core/lab';
 import type { LabTotals, LabWorker, ListKind } from '../core/lab';
 import { upper } from '../core/presets';
 import { state } from '../core/state';
-import type { PolicyId, Simulation } from '../core/types';
-import { simulate } from '../pkg/hyprpage_engine.js';
+import { renderTrace } from './labtrace';
 import { $, keepFocus, markOn, setText } from './dom';
 
 const ABOUT: Record<ListKind, string> = {
@@ -14,13 +13,6 @@ const ABOUT: Record<ListKind, string> = {
 };
 const INTRO =
   'Press Run to try every algorithm on 100,000 lists of each type. A list is 32 requests for pages 0 to 7. Each row of the results is a number of memory slots, each column is an algorithm, and each number is the average page faults per list: lower is better. OPT is a yardstick that knows the future, so no real algorithm can beat it. Your own references are not used.';
-// What each algorithm throws out when memory is full, in one line.
-const RULE: Record<PolicyId, string> = {
-  fifo: 'FIFO throws out the oldest page loaded.',
-  lru: 'LRU throws out the page that was used longest ago.',
-  lfu: 'LFU throws out the page used the fewest times.',
-  mfu: 'MFU throws out the page used the most times.',
-};
 const FAILED = 'The Lab could not start its background worker. The other views work as before.';
 
 const count = (n: number) => n.toLocaleString('en-US');
@@ -32,42 +24,6 @@ function put(id: string, html: string): void {
   if (drawn.get(id) === html) return;
   drawn.set(id, html);
   keepFocus($(id), () => ($(id).innerHTML = html));
-}
-
-// Memoised worked example per algorithm: the engine plays 7 0 1 2 0 3 in 3 slots once.
-const demos = new Map<PolicyId, Simulation>();
-function demo(policy: PolicyId): Simulation {
-  let sim = demos.get(policy);
-  if (!sim) {
-    sim = simulate(policy, EXAMPLE_FRAMES, Uint32Array.from(EXAMPLE_REFS)) as Simulation;
-    demos.set(policy, sim);
-  }
-  return sim;
-}
-
-// Requests across, then each frame and the result: what memory holds after every request.
-function demoTable(sim: Simulation): string {
-  const cells = (row: (s: Simulation['steps'][number]) => string) => sim.steps.map(row).join('');
-  const req = `<tr><th scope="row">request</th>${cells((s) => `<td class="req">${s.page_ref}</td>`)}</tr>`;
-  const frames = Array.from({ length: EXAMPLE_FRAMES }, (_, f) => {
-    const slots = cells((s) => {
-      const page = s.frames[f]?.page_id;
-      const filled = !s.is_hit && s.hit_or_loaded_slot === f;
-      return `<td class="slot${filled ? ' new' : ''}">${page ?? '–'}</td>`;
-    });
-    return `<tr><th scope="row">slot ${f + 1}</th>${slots}</tr>`;
-  }).join('');
-  const result = `<tr><th scope="row">result</th>${cells((s) => `<td class="res ${s.is_hit ? 'hit' : 'miss'}">${s.is_hit ? 'hit' : 'fault'}</td>`)}</tr>`;
-  return `<table class="lab-demo" aria-label="Worked example: six requests, three memory slots"><tbody>${req}${frames}${result}</tbody></table>`;
-}
-
-// The card: the example for the main algorithm, and what its rule did here.
-function renderDemo(): void {
-  const main = state.defaultPolicy;
-  const sim = demo(main);
-  put('labDemo', demoTable(sim));
-  const hits = sim.hits;
-  setText($('labDemoCaption'), `${RULE[main]} Here that gives ${sim.misses} faults and ${hits} ${hits === 1 ? 'hit' : 'hits'} (a filled slot is where a fault loaded its page).`);
 }
 
 // The main algorithm's number at the current frame count, the others in one dim line.
@@ -144,6 +100,40 @@ function lines(avg: number[][]): string {
   );
 }
 
+// The averages after every batch of lists, one line per algorithm: rough at first, then settled. The lists axis is logarithmic.
+function race(): string {
+  const history = lab.history[lab.kind];
+  const col = LAB_FRAMES.indexOf(state.frames);
+  const series = raceSeries(history, col);
+  const target = progress().target;
+  const decades = Math.round(Math.log10(target));
+  // The scale follows the settled part, so the first few single lists may run off the top.
+  const settled = series.flatMap((line) => line.filter((p) => p.lists >= 16).map((p) => p.avg));
+  const top = Math.max(10, Math.ceil(Math.max(...(settled.length ? settled : [0])) / 5) * 5);
+  const x = (lists: number) => 34 + (Math.log10(Math.max(1, lists)) / decades) * 296;
+  const y = (v: number) => 170 - (Math.min(v, top) / top) * 160;
+  const grid = [0, top / 2, top]
+    .map((v) => `<path class="lab-grid" d="M28 ${y(v)}H334"/><text x="22" y="${y(v) + 3}" text-anchor="end">${v}</text>`)
+    .join('');
+  const ticks = Array.from({ length: decades + 1 }, (_, d) => `<text x="${x(10 ** d)}" y="186" text-anchor="middle">${count(10 ** d)}</text>`).join('');
+  const lines = series
+    .map((line, p) => `<polyline class="${colour(p)}" points="${line.map((pt) => `${x(pt.lists).toFixed(1)},${y(pt.avg).toFixed(1)}`).join(' ')}"/>`)
+    .join('');
+  const legend = labOrder(state.defaultPolicy)
+    .map(
+      (i, n) =>
+        `<span class="${colour(i)}"><svg viewBox="0 0 18 4" aria-hidden="true"><path d="M0 2H18"/></svg>${LAB_NAMES[i]}${n === 0 ? ' (main)' : ''}</span>`,
+    )
+    .join('');
+  const last = history[history.length - 1];
+  return (
+    `<h3>how the averages settled, ${state.frames} memory slots</h3>` +
+    `<svg class="lab-chart" viewBox="0 0 360 202" role="img" aria-label="Average faults per list as more lists are run; the lines settle, and the table shows the final numbers">` +
+    `${grid}${ticks}<text x="186" y="199" text-anchor="middle">lists run</text>${lines}</svg>` +
+    `<div class="lab-legend">${legend}</div>` +
+    `<p class="lab-hint muted">After ${count(last?.lists ?? 0)} of ${count(target)} lists. A few lists zigzag and cross; after thousands each line is steady, so the order you see is not luck.</p>`
+  );
+}
 // Share of lists with the anomaly and the clearest one found.
 function belady(t: LabTotals | null): [string, string] {
   if (!t) return ['<p class="muted">With FIFO, adding a memory slot can strangely make things worse. Run shows how often that happens.</p>', ''];
@@ -197,6 +187,16 @@ function enter(found: boolean): void {
   }
 }
 
+// The worked list plays only while its drawer is open.
+let watching = false;
+function watchHow(): void {
+  const how = $<HTMLDetailsElement>('labHow');
+  if (!watching) {
+    watching = true;
+    how.addEventListener('toggle', () => renderTrace(how.open));
+  }
+  renderTrace(how.open);
+}
 export function renderLab(): void {
   markOn('lab-kind', lab.kind);
   markOn('lab-show', lab.show);
@@ -209,8 +209,9 @@ export function renderLab(): void {
   $('labBar').setAttribute('aria-valuenow', String(lists));
   $('labCount').textContent = status();
   const empty = lab.status === 'failed' ? FAILED : lab.status === 'running' ? 'Starting…' : INTRO;
-  renderDemo();
   const avg = t ? averages(t) : null;
+  $('labRace').hidden = lab.history[lab.kind].length === 0;
+  if (lab.history[lab.kind].length) put('labRace', race());
   $('labHeadline').hidden = !avg;
   if (avg) put('labHeadline', headline(avg));
   put('labResult', avg ? { table, bars, lines }[lab.show](avg) : `<p>${empty}</p>`);
@@ -218,6 +219,7 @@ export function renderLab(): void {
   put('labShare', share);
   put('labExample', example);
   enter(t !== null && t !== undefined);
+  watchHow();
 }
 
 let pending = 0;

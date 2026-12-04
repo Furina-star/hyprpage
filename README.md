@@ -30,8 +30,9 @@ The math runs in a pure **Rust → WebAssembly** engine; the UI is plain **TypeS
 - Compare all four policies on the same input, against the theoretical optimum (OPT).
 - Effective access time (demand paging and TLB), thrashing diagnosis, Belady's anomaly scanner.
 - Matrix, exam-style table and audit log, with Markdown copy and CSV export.
-- **Lab:** a worked page-fault example, then the policies averaged over 200,000 generated reference
-  strings, and how often Belady's anomaly turns up.
+- **Lab:** one real list played by all five algorithms side by side, then the policies averaged over
+  200,000 generated reference strings, a live chart of the averages settling, and how often Belady's
+  anomaly turns up.
 - Four workload presets, your own reference strings or a random list, 2 to 6 frames.
 - Save your own workloads by name, with their frames and apps.
 - Choose which of sixteen apps stands for each page, add or remove pages, or shuffle the apps.
@@ -92,13 +93,15 @@ says what happened and why. The timeline, the cards, one status line, playback a
 here. Each card shows its slot, a short status, the page number and the app; the loaded-at, last-used
 and use-count line shows in Technical mode, and in a tooltip otherwise. The status line reads
 `queue [1 2 3] · swap disk: empty · so far: 1 hits · 3 misses · miss ratio 75%`, and the line under it
-says how a page moved between the swap disk and a slot on a miss. The drawers, closed at first, hold
+says how a page moved between the swap disk and a slot on a miss. Either side of the slots, an IN
+tray holds the next request and an OUT tray the pages sent to the swap disk. The drawers, closed at first, hold
 the app dock, the comparison with the other algorithms so far and the legend. The purpose box shows
 until the first Next. Numbers in this view only count the steps taken so far.
 
-Motion stays quiet, like a terminal redraw. As you step, the new slot, the newest swap entry and the
-sentence fade in where they are, and a slot that just loaded or hit starts a little brighter and
-settles. Nothing flies or slides, and it all stops when your system asks for reduced motion.
+Motion stays quiet, like a terminal redraw. As you step, the sentence fades in, and a slot that just
+loaded or hit starts a little brighter and settles. On a miss the kicked-out page moves from its slot to the
+OUT tray and the new page moves from IN into the slot, in straight lines. Nothing else slides, and it
+all stops when your system asks for reduced motion.
 
 Each page on the dock (the "open an app" drawer) stands for an app. "edit" opens one panel for the references and the apps:
 
@@ -132,11 +135,11 @@ explains the rows in a tooltip.
 ![Table: the horizontal matrix, with later steps dimmed](docs/images/table.png)
 
 **Lab** shows how the policies do on average, not on one list. The page opens on its controls; the
-"How it works" drawer above them explains a page fault with six requests and three frames, played by
-the Rust engine for the main algorithm. Press **Run**: a background worker
+"How it works" drawer above them explains a page fault and plays one real list of 32 requests through
+all five algorithms at once (**Next list** shows another). Press **Run**: a background worker
 counts faults for FIFO, LRU, LFU, MFU and OPT on 100,000 lists of each type, 32 requests each (pages
 0 to 7), with 2 to 6 frames. It takes about five seconds on a laptop, and **Stop** keeps what was
-counted. After a run, a line gives the main algorithm's average faults per list at the current frame count, and
+counted. While it runs, a chart shows each algorithm's average settling as the lists pile up. After a run, a line gives the main algorithm's average faults per list at the current frame count, and
 the table, bars and lines list the main algorithm first. The Lab generates its own lists and ignores
 your references and apps.
 

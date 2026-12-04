@@ -21,51 +21,72 @@
   --c: var(--muted);
 }
 
-/* The worked example on the explanation card. */
-.lab-demo {
-  width: 100%;
-  max-width: 360px;
-  table-layout: fixed;
-  border-spacing: 2px;
+/* The worked list: one row of requests and one row of hits and misses per algorithm. */
+.lab-trace {
+  display: grid;
+  gap: 3px;
+  max-width: 640px;
+  margin-top: 8px;
   font-variant-numeric: tabular-nums;
 }
 
-.lab-demo th {
-  width: 22%;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 400;
-  text-align: left;
+.lt-row {
+  display: grid;
+  grid-template-columns: 44px 1fr 62px;
+  align-items: center;
+  gap: 6px;
 }
 
-.lab-demo td {
-  padding: 3px 2px;
+.lt-name,
+.lt-n {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.lt-row.main .lt-name {
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.lt-n.best {
+  color: var(--green);
+}
+
+.lt-cells {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+}
+
+.lt-cells i {
+  min-width: 0;
+  padding: 3px 0;
   background: var(--control);
+  font-size: 10px;
+  font-style: normal;
   text-align: center;
 }
 
-/* The slot a miss just filled. */
-.lab-demo td.slot.new {
+.lt-req i.on {
   background: var(--tint-on);
   font-weight: 700;
 }
 
-.lab-demo td.res {
-  font-size: 11px;
-}
-
-.lab-demo td.res.hit {
+.lt-cells i.h {
   background: var(--tint-hit);
   color: var(--green);
 }
 
-.lab-demo td.res.miss {
+.lt-cells i.m {
   background: var(--tint-miss);
   color: var(--red);
 }
 
 .lab-how p + p,
-.lab-how .lab-demo-box + p {
+.lab-how .lab-demo-box + p,
+.lab-how .btn {
   margin-top: 6px;
 }
 
@@ -73,9 +94,24 @@
   margin-top: 6px;
 }
 
-@media (max-width: 400px) {
-  .lab-demo td.res {
-    font-size: 9px;
+/* Narrow screens: colour and position carry the answer, the letters would not fit. */
+@media (max-width: 700px) {
+  .lt-row {
+    grid-template-columns: 30px 1fr auto;
+    gap: 4px;
+  }
+
+  .lt-name,
+  .lt-n {
+    font-size: 10px;
+  }
+
+  .lt-cells i {
+    font-size: 0;
+  }
+
+  .lt-req i {
+    font-size: 8px;
   }
 }
 

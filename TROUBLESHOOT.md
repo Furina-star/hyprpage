@@ -1,6 +1,6 @@
 # hyprpage troubleshooting
 
-Verified 2026-12-03 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
+Verified 2026-12-05 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 
 | Symptom                                                 | Fix                                                                                                   |
 | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -15,7 +15,10 @@ Verified 2026-12-03 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | Where did the LRU, LFU and MFU tabs go?                 | Settings → Simulation → Algorithm switcher: On brings back the tabs, the pin and keys 1 to 4. Main algorithm sets what Simulate and Table show while it is off. |
 | Keys 1 to 4 do nothing                                  | The algorithm switcher is off (Settings → Simulation). They only work while it is on.                 |
 | Lab lists FIFO first (or another algorithm)             | Expected: the main algorithm comes first and says `main`. Change it in Settings → Main algorithm.    |
-| Lab example card shows different cells after a setting  | Expected: it replays the main algorithm on 7 0 1 2 0 3 with 3 frames.                                 |
+| Lab "How it works" shows a different list after a setting | Expected: a new list type or main algorithm redraws it; it plays only while the drawer is open. **Next list** shows another. |
+| Race chart is empty or jagged at first                  | Expected: the first points are 1, 2, 4 ... lists, so early lines zigzag; it settles after thousands. It appears once Run starts. |
+| IN / OUT trays but no chip travels on Simulate          | Expected when stepping back, jumping, playing fast, or with reduced motion; only a plain Next on a miss animates. |
+| A slot card stays blank on Simulate                     | A ghost was interrupted; press Next or Reset (any redraw clears `.arriving`). Report it with the step number. |
 | E2E                                                     | `npm run build && npm run preview -- --port 4173 --strictPort`, then `npm run e2e` (`tests/e2e/app.mjs`; browser setup in `tests/e2e/harness.mjs`, headless Brave, CDP port 9333). |
 | README screenshots look stale or wrong                 | `npm run build && npm run preview -- --port 4173 --strictPort`, then `npm run shots` (`tests/e2e/shots.mjs`, writes `docs/images/`). A tour tip left open tints a row brown: the script closes it with `guide-close`. Phone shots grow the viewport to the page height so the fixed tab bar sits at the bottom. |
 | About Us avatar missing or e2e `photos load only when chosen` fails | Avatars are files in `src/assets/team/`, bundled by Vite and never fetched from GitHub (the app makes no request to another host). Keep `loading="lazy"` on them so a closed dialog fetches nothing. Replace one with `curl -sL "https://avatars.githubusercontent.com/u/<id>?s=160"`. |

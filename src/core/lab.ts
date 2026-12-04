@@ -24,6 +24,16 @@ export interface LabTotals {
   example: LabExample | null;
 }
 
+// One list played by every algorithm: its requests and, per algorithm, which of them hit (see `lab_trace`).
+export interface LabTrace {
+  refs: number[];
+  hits: boolean[][];
+}
+// Running totals after one batch of lists.
+export interface LabPoint {
+  lists: number;
+  faults: number[][];
+}
 export type LabMessage = { kind: ListKind; totals: LabTotals } | { error: string };
 
 // The part of a Worker the Lab uses.
@@ -38,9 +48,12 @@ export const LAB_FRAMES = [2, 3, 4, 5, 6];
 export const LAB_NAMES = ['FIFO', 'LRU', 'LFU', 'MFU', 'OPT'];
 const TARGET = 100_000;
 
-// The worked example on the Lab's explanation card.
-export const EXAMPLE_REFS = [7, 0, 1, 2, 0, 3];
-export const EXAMPLE_FRAMES = 3;
+// Memory slots in the traced list of the Lab's explanation.
+export const TRACE_FRAMES = 3;
+
+// Lists in the first batch, doubling after that up to this size, so the race starts with single lists.
+const BATCH_MAX = 1000;
+export const batchFor = (done: number): number => Math.min(BATCH_MAX, Math.max(1, done));
 
 export const lab = {
   kind: 'reused' as ListKind,
@@ -48,6 +61,8 @@ export const lab = {
   status: 'idle' as LabStatus,
   totals: { reused: null, equal: null } as Record<ListKind, LabTotals | null>,
   ms: 0,
+  // Totals after every batch, for the race of the averages.
+  history: { reused: [], equal: [] } as Record<ListKind, LabPoint[]>,
 };
 
 let worker: LabWorker | null = null;
@@ -55,6 +70,17 @@ let worker: LabWorker | null = null;
 // Average faults per list, by frame count and policy.
 export const averages = (t: LabTotals): number[][] => t.faults.map((row) => row.map((f) => f / t.lists));
 
+// Faults per algorithm for one traced list.
+export const faultCounts = (hits: boolean[][]): number[] => hits.map((row) => row.filter((h) => !h).length);
+// The real algorithms with the fewest faults; OPT is only a yardstick.
+export function fewestFaults(counts: number[]): number[] {
+  const least = Math.min(...counts.slice(0, 4));
+  return [0, 1, 2, 3].filter((i) => counts[i] === least);
+}
+// One line per algorithm: the average faults per list after each batch, at one frame count.
+export function raceSeries(history: LabPoint[], frameIndex: number): { lists: number; avg: number }[][] {
+  return LAB_NAMES.map((_, col) => history.map((p) => ({ lists: p.lists, avg: p.faults[frameIndex][col] / p.lists })));
+}
 // Policies within 0.2% of the best of the four are marked, so ties show; OPT is only a yardstick.
 export function bestCells(row: number[]): boolean[] {
   const best = Math.min(...row.slice(0, 4));
@@ -93,6 +119,7 @@ function finish(status: LabStatus): void {
 export function startLab(make: () => LabWorker, update: () => void, now: () => number = () => performance.now()): void {
   finish('running');
   lab.totals = { reused: null, equal: null };
+  lab.history = { reused: [], equal: [] };
   lab.ms = 0;
   const started = now();
   try {
@@ -104,6 +131,7 @@ export function startLab(make: () => LabWorker, update: () => void, now: () => n
       if ('error' in data) finish('failed');
       else {
         lab.totals[data.kind] = data.totals;
+        lab.history[data.kind].push({ lists: data.totals.lists, faults: data.totals.faults });
         const done = progress();
         if (done.lists === done.target) {
           lab.ms = now() - started;

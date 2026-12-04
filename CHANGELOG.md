@@ -9,8 +9,17 @@
 - Main algorithm: FIFO unless you choose another in Settings. Simulate and Table follow it.
 - Algorithm switcher in Settings (off by default). Turn it on to get the policy tabs, the pin and the
   1 to 4 keys back.
-- The Lab opens with a worked example (six requests, three frames) played by the Rust engine, and shows
-  the main algorithm's average faults after a run.
+- The Lab's "How it works" drawer plays one real list of 32 requests through FIFO, LRU, LFU, MFU and OPT
+  at once, request by request, with a hit or fault cell for each. The lists are the ones the Lab run
+  uses (`lab_example` in the engine), "Next list" shows another, and the totals show who faulted least.
+  After a run the Lab shows the main algorithm's average faults.
+- The Lab's "race": while Run works, a chart shows each algorithm's running average after 1, 2, 4 ... up
+  to 100,000 lists (log scale), rough at first and steady at the end. The first batches are small so
+  the early points are real, then batches grow to 1,000.
+- Simulate has an IN tray (the next request) and an OUT tray (the swap disk) either side of the memory
+  slots. On a miss the victim leaves its slot for OUT, then the new page travels IN to the slot, in
+  straight lines under 0.6 s; a hit only brightens its slot. Stepping back, jumping, fast playback and
+  reduced motion skip the travel. On phones the trays stack above and below the slots.
 - First-visit doors: "I'm new to this", "I know page replacement, show me the app" and "Just open it".
   They preset the explanation style and term hints, and "Help level" in Settings picks again.
 - Purpose box, colour legend and dotted terms on Simulate. Hover, focus or tap a term for a one-line
@@ -20,8 +29,9 @@
 
 ### Changed
 
-- Motion is quiet and in place. Page flights are gone; what changes now fades in where it is, and a
-  loaded or hit slot starts a little brighter and settles. Views, panels and the dock no longer slide
+- Motion is quiet. The old page flights are gone; the one thing that travels is a page between the
+  IN and OUT trays and its slot (see Added), and a loaded or hit slot starts a little brighter and
+  settles. Views, panels and the dock no longer slide
   or scale in; they fade. Still off under reduced motion.
 - A calmer layout on every tab, with every feature kept. The title, workload, slots and "edit" share
   one bar with Predict and `?`; Analyze, Table and Lab show a read-only "FIFO · 3 slots · Custom" line
