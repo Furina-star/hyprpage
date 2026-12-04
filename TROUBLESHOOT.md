@@ -80,3 +80,5 @@ Verified 2026-12-03 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | Live site is old or missing                             | Check the latest `Pages` run (`gh run list`); the repo Pages source must be "GitHub Actions".          |
 | `npm run bench` reports a failed assertion              | The engine and `bench/engine.js` differ: bring the copy up to date with `engine/src/`.                |
 | `npm run bench` cannot find `src/pkg/`                   | Run `npm run wasm` first.                                                                             |
+| The "Where things are" strip shows at Just open it | It is meant for Know the algorithm only: `renderLayers()` in `src/views/layers.ts` hides it unless `state.help === 'algo'` and hints are off. |
+| Two cards in a row end at different heights | Grids in `src/styles/analyze.css` must not set `align-items: start`; the default stretch keeps a row level when a drawer (Belady scan, TLB EAT) grows one card. `app.mjs` checks `.duo`, `.kpis` and `.frames`. |

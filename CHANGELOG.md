@@ -45,6 +45,8 @@
 
 ### Fixed
 
+- The "where things are" strip no longer shows at *Just open it*; it belongs to *Know the algorithm*.
+- Cards that share a row in Analyze now end on the same edge, also when the Belady scan opens one.
 - The cumulative-hit counters in `solve_counts` were 16-bit and overflowed on a list longer than
   65,535 requests. They are 32-bit now. The app caps lists at 64, so only direct callers of the
   engine could meet it.

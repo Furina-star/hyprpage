@@ -59,7 +59,8 @@ precedence: the `?default=` URL parameter, then the saved choice (`hyprpage.defa
 First-screen help is three small pieces. `core/help.ts` holds the shared vocabulary (`VOCAB`, `word()`),
 the term definitions (`DEFINITIONS`, `termHtml()`) and the Help level presets (`helpPreset()`,
 `applyHelp()`, `settleHelp()`). `views/layers.ts` draws the purpose box, the legend and the "where
-things are" strip from `state.hints` and `state.explain`. `views/doors.ts` shows the first-visit
+things are" strip from `state.hints`, `state.explain` and `state.help` (the strip shows only at
+`algo` with hints off). `views/doors.ts` shows the first-visit
 question and `views/guide.ts` the tour tips, each pointing at a real control. `views/hints.ts` owns one
 shared tooltip for every dotted term. Storage keys: `hyprpage.help` (`new`, `algo` or `skip`),
 `hyprpage.hints` (`on` or `off`), `hyprpage.explain` and `hyprpage.guideSeen`. "Just open it" stores no

@@ -178,7 +178,7 @@ are kept there as well, and resetting preferences keeps them.
 | Simulation | Labels            | Apps+ID, Raw ID                                                              |
 | Simulation | Explanation style | Plain English, Technical                                                     |
 | Simulation | Help level        | New to this, Know the algorithm, Just open it (presets style and hints)     |
-| Simulation | Term hints        | On (default for New to this), Off: no purpose box or dotted terms, app map shown |
+| Simulation | Term hints        | On (default for New to this), Off: no purpose box or dotted terms; the app map shows only at Know the algorithm |
 | Simulation | Playback speed    | 0.5×, 1×, 2×, 4×                                                             |
 | Simulation | Main algorithm    | FIFO (default), LRU, LFU, MFU                                                |
 | Simulation | Algorithm switcher | Off (default), On: policy tabs, pin and keys 1 to 4                          |
