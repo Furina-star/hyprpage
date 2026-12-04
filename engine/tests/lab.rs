@@ -84,3 +84,27 @@ fn optimal_never_loses() {
         assert!(row[4] >= 500, "every list faults at least once");
     }
 }
+
+// The trace is the list a run generates at that position, and its hits add up to the Lab's counts.
+#[test]
+fn trace_is_the_nth_list_of_the_run() {
+    for kind in KINDS {
+        let mut rng = Rng::new(match kind {
+            ListKind::Reused => 0x0068_7970_7270_6167,
+            ListKind::Equal => 0x6571_7561_6C70_6167,
+        });
+        let lists: Vec<_> = (0..4).map(|_| lab_list(kind, &mut rng)).collect();
+        for (n, list) in lists.iter().enumerate() {
+            for frames in [2, 3, 6] {
+                let trace = lab_trace(kind, frames, n as u32);
+                assert_eq!(trace.refs, list.to_vec());
+                let misses = |row: &[bool]| row.iter().filter(|h| !**h).count() as u32;
+                for (i, policy) in Policy::ALL.into_iter().enumerate() {
+                    assert_eq!(misses(&trace.hits[i]), count_faults(policy, frames, list));
+                }
+                assert_eq!(misses(&trace.hits[4]), optimal_faults(frames, list));
+                assert!(trace.hits.iter().all(|row| row.len() == list.len()));
+            }
+        }
+    }
+}

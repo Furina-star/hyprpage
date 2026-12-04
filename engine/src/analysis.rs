@@ -47,16 +47,17 @@ pub fn fifo_faults(frame_count: usize, refs: &[u32]) -> u32 {
 
 // Belady's optimal policy (needs the future, so it is only a yardstick): evict the page
 // whose next use is farthest; among pages never used again, the oldest loaded leaves.
-pub fn optimal_faults(frame_count: usize, refs: &[u32]) -> u32 {
+// `seen` gets true for every hit and false for every miss, in request order.
+pub(crate) fn optimal_replay(frame_count: usize, refs: &[u32], mut seen: impl FnMut(bool)) {
     let fc = frame_count.max(1);
     // Resident pages in load order, oldest first.
     let mut resident: Vec<u32> = Vec::with_capacity(fc);
-    let mut faults = 0;
     for (i, &p) in refs.iter().enumerate() {
         if resident.contains(&p) {
+            seen(true);
             continue;
         }
-        faults += 1;
+        seen(false);
         if resident.len() == fc {
             let rest = &refs[i + 1..];
             let next_use = |page: u32| rest.iter().position(|&r| r == page).unwrap_or(usize::MAX);
@@ -69,6 +70,12 @@ pub fn optimal_faults(frame_count: usize, refs: &[u32]) -> u32 {
         }
         resident.push(p);
     }
+}
+
+// Misses of the optimal policy.
+pub fn optimal_faults(frame_count: usize, refs: &[u32]) -> u32 {
+    let mut faults = 0;
+    optimal_replay(frame_count, refs, |hit| faults += !hit as u32);
     faults
 }
 

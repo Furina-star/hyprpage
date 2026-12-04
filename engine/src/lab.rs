@@ -1,6 +1,6 @@
 //! The Lab experiment: many generated reference strings, faults counted without step snapshots.
 
-use crate::analysis::optimal_faults;
+use crate::analysis::{optimal_faults, optimal_replay};
 use crate::policy::{victim, Policy};
 use crate::sim::FrameSlot;
 use serde::Serialize;
@@ -114,6 +114,31 @@ pub fn count_faults(policy: Policy, frame_count: usize, refs: &[u32]) -> u32 {
     let mut misses = 0;
     replay(policy, frame_count, refs, |hit| misses += !hit as u32);
     misses
+}
+
+// One list of the experiment and, per algorithm (FIFO, LRU, LFU, MFU, OPT), which requests hit.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct LabTrace {
+    pub refs: Vec<u32>,
+    pub hits: [Vec<bool>; 5],
+}
+
+// The list a run of this kind generates at position `index` (from 0), played by every algorithm.
+pub fn lab_trace(kind: ListKind, frame_count: usize, index: u32) -> LabTrace {
+    let mut run = LabRun::new(kind);
+    for _ in 0..index {
+        lab_list(kind, &mut run.rng);
+    }
+    let list = lab_list(kind, &mut run.rng);
+    let mut hits: [Vec<bool>; 5] = Default::default();
+    for (row, policy) in hits.iter_mut().zip(Policy::ALL) {
+        replay(policy, frame_count, &list, |hit| row.push(hit));
+    }
+    optimal_replay(frame_count, &list, |hit| hits[4].push(hit));
+    LabTrace {
+        refs: list.to_vec(),
+        hits,
+    }
 }
 
 // A list on which FIFO faults more with one frame more.

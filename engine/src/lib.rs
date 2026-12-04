@@ -85,6 +85,17 @@ pub fn belady_scan(refs: &[u32]) -> Result<JsValue, JsValue> {
     to_js(&belady(refs))
 }
 
+// One list of the Lab experiment, played by every algorithm: its requests and each one's hits.
+#[wasm_bindgen]
+pub fn lab_example(kind: &str, frames: usize, index: u32) -> Result<JsValue, JsValue> {
+    let kind = match kind {
+        "reused" => ListKind::Reused,
+        "equal" => ListKind::Equal,
+        _ => return Err(JsValue::from_str("unknown list type")),
+    };
+    to_js(&lab_trace(kind, frames, index))
+}
+
 // The Lab experiment for one list type ("reused" or "equal"), driven from a Web Worker.
 #[wasm_bindgen]
 pub struct Lab(LabRun);
