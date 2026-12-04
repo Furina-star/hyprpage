@@ -25,6 +25,15 @@
 
 ### Changed
 
+- A calmer layout on every tab, with every feature kept. The title, workload, slots and "edit" share
+  one bar with Predict and `?`; Analyze, Table and Lab show a read-only "FIFO · 3 slots · Custom" line
+  instead of the setup row. Simulate has one status line (queue, swap disk, counts) in place of three
+  lines, and three closed drawers (open an app, compare algorithms, legend) in one row. Cards show the
+  slot, a short status, the page and the app, and the loaded-at, last-used and use-count line only in
+  Technical mode or in the tooltip. The purpose box shows until the first Next. The Fastfetch pane no
+  longer repeats hits and faults. In Analyze the access-time card is a drawer that shows its value
+  closed, the Table's helper sentence is a tooltip, and the Lab's explanation folds into "How it
+  works". `npm run e2e:calm` checks it.
 - The policy tabs, the pin and the `1-4 policy` hint are hidden until the switcher is on.
 - Analyze and the Lab list the main algorithm first and mark it; the scoreboard rows are plain text
   while the switcher is off. Analyze, Simulate's "so far" line and the Lab still show every algorithm.

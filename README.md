@@ -43,8 +43,10 @@ The math runs in a pure **Rust → WebAssembly** engine; the UI is plain **TypeS
 - A settings dialog with a side menu, pages about the app and the team.
 - A first-visit question with three doors ("I'm new to this", "I know page replacement, show me the
   app", "Just open it") that only preset settings, then a short tour whose tips point at the real
-  controls. Simulate has a purpose box, a colour legend and dotted terms that show a one-line meaning
-  on hover, focus or tap.
+  controls. Simulate has a purpose box until the first Next, a colour legend in a drawer and dotted
+  terms that show a one-line meaning on hover, focus or tap.
+- A calm layout: one bar for the setup, one status line, and rarely used parts (the app dock, the
+  comparison, the legend, the access-time inputs, the Lab's explanation) folded into closed drawers.
 - One vocabulary on every tab: request (reference string), miss (page fault), memory slot (frame),
   kicked out (victim) and hit. Plain English uses the first word, Technical the second.
 
@@ -68,12 +70,15 @@ npm run build && npm run preview
 
 ## Usage
 
-The top rows are shared by every view: Predict and the `?` guide, then (with the algorithm switcher on) policy, workload, frames
-and "edit". Typed page numbers can go up to 99. Pages up to 15 that a workload uses get an app;
-a note under the top rows names the new ones and any page without one, which runs as a plain page.
-The window's bottom bar switches between the four views and opens
-`⚙ settings`. At 1100 px and wider, a Fastfetch pane beside the app shows the policy, frames and
-the steps, hits and faults taken so far.
+The top bar holds the title, the workload, the memory slots and "edit" on the left and Predict and the
+`?` guide on the right. With the algorithm switcher on, the policy tabs sit on a row below it. Only
+Simulate shows the workload, slots, "edit" and Predict; Analyze, Table and Lab show the same run as one
+read-only line such as "FIFO · 3 slots · Custom", and `?` takes you back to Simulate for the tour. Typed
+page numbers can go up to 99. Pages up to 15 that a workload uses get an app; a note under the top bar
+names the new ones and any page without one, which runs as a plain page. The window's bottom bar
+switches between the four views and opens `⚙ settings`. At 1100 px and wider, a Fastfetch pane beside
+the app shows the distro art, the policy, the frames and the step; the hits and misses are in
+Simulate's status line.
 
 **First visit.** A question asks how much you know and only presets settings: *I'm new to this*
 turns on plain-English explanations and term hints, *I know page replacement* keeps the technical
@@ -83,8 +88,13 @@ System → Guide shows it again.
 ![First visit: three doors](docs/images/doors.png)
 
 **Simulate** shows one step at a time. Press **Next** and read the sentence above the frames: it
-says what happened and why. The timeline, playback, the app dock and the running counts are here.
-Numbers in this view only count the steps taken so far.
+says what happened and why. The timeline, the cards, one status line, playback and three drawers are
+here. Each card shows its slot, a short status, the page number and the app; the loaded-at, last-used
+and use-count line shows in Technical mode, and in a tooltip otherwise. The status line reads
+`queue [1 2 3] · swap disk: empty · so far: 1 hits · 3 misses · miss ratio 75%`, and the line under it
+says how a page moved between the swap disk and a slot on a miss. The drawers, closed at first, hold
+the app dock, the comparison with the other algorithms so far and the legend. The purpose box shows
+until the first Next. Numbers in this view only count the steps taken so far.
 
 Pages move as you step. On a miss the new page flies from the request in the timeline into its slot.
 When memory is full, the old slot flashes red, its page number lifts out and arcs onto the swap disk,
@@ -94,7 +104,7 @@ easing curve, so a step reads as one motion. Flights play for one step forward o
 jump, and not at all when your system asks for reduced motion. In Predict mode they play after you
 answer.
 
-Each page on the dock stands for an app. "edit" opens one panel for the references and the apps:
+Each page on the dock (the "open an app" drawer) stands for an app. "edit" opens one panel for the references and the apps:
 
 - Type a list and press **Apply** or Enter. The panel closes and the run restarts; an unchanged
   list only closes the panel, and a list with an error keeps it open.
@@ -113,17 +123,21 @@ replace your own app choice, which presets use.
 ![The edit panel: references, apps and saved workloads](docs/images/edit.png)
 
 **Analyze** holds the final results, after all requests: totals, the policy scoreboard with the OPT
-baseline, access times, thrashing and the Belady scanner.
+baseline, thrashing, the Belady scanner and, in a drawer that shows its value, the access times. The
+two cards in the last row, the access times and the scanner, always end on the same edge, whichever
+is open.
 
 ![Analyze: totals, scoreboard against OPT, thrashing and access time](docs/images/analyze.png)
 
 **Table** shows the whole run as a matrix, an exam table or an audit log. The current step stays
-highlighted, and clicking a column or line jumps to it.
+highlighted, and clicking a column or line jumps to it. The small **i** beside the style switch
+explains the rows in a tooltip.
 
 ![Table: the horizontal matrix, with later steps dimmed](docs/images/table.png)
 
-**Lab** shows how the policies do on average, not on one list. A card at the top explains a page fault
-with six requests and three frames, played by the Rust engine for the main algorithm. Press **Run**: a background worker
+**Lab** shows how the policies do on average, not on one list. The page opens on its controls; the
+"How it works" drawer above them explains a page fault with six requests and three frames, played by
+the Rust engine for the main algorithm. Press **Run**: a background worker
 counts faults for FIFO, LRU, LFU, MFU and OPT on 100,000 lists of each type, 32 requests each (pages
 0 to 7), with 2 to 6 frames. It takes about five seconds on a laptop, and **Stop** keeps what was
 counted. After a run, a line gives the main algorithm's average faults per list at the current frame count, and

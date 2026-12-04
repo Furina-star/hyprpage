@@ -60,7 +60,7 @@ First-screen help is three small pieces. `core/help.ts` holds the shared vocabul
 the term definitions (`DEFINITIONS`, `termHtml()`) and the Help level presets (`helpPreset()`,
 `applyHelp()`, `settleHelp()`). `views/layers.ts` draws the purpose box, the legend and the "where
 things are" strip from `state.hints`, `state.explain` and `state.help` (the strip shows only at
-`algo` with hints off). `views/doors.ts` shows the first-visit
+`algo` with hints off). The purpose box shows only while the cursor is at step 0. `views/doors.ts` shows the first-visit
 question and `views/guide.ts` the tour tips, each pointing at a real control. `views/hints.ts` owns one
 shared tooltip for every dotted term. Storage keys: `hyprpage.help` (`new`, `algo` or `skip`),
 `hyprpage.hints` (`on` or `off`), `hyprpage.explain` and `hyprpage.guideSeen`. "Just open it" stores no
@@ -136,7 +136,9 @@ dialog#settings   Settings, About the app, About Us (views/settings.ts)
 ```
 
 Preferences are read once at startup through `loadPrefs()`, and again after Reset. The Fastfetch
-pane counts only the steps taken so far, so it never gives away a Predict answer. The user agent is
+pane shows identity and run setup only (OS, window manager, policy, frames, step). The hits and
+misses live in Simulate's status line, which is hidden in Predict mode where they would give an answer
+away. The user agent is
 read only while the distro setting is "Match my system". The version in About the app is read from
 `package.json` at build time.
 
