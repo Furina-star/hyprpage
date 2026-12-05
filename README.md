@@ -33,7 +33,7 @@ The math runs in a pure **Rust → WebAssembly** engine; the UI is plain **TypeS
 - **Lab:** one real list played by all five algorithms side by side, then the policies averaged over
   200,000 generated reference strings, a live chart of the averages settling, and how often Belady's
   anomaly turns up.
-- Four workload presets, your own reference strings or a random list, 2 to 6 frames.
+- Four workload presets, your own reference strings or a random list, 2 to 10 frames (the Lab counts up to 6).
 - Save your own workloads by name, with their frames and apps.
 - Choose which of sixteen apps stands for each page, add or remove pages, or shuffle the apps.
 - A kitty-style window with a Fastfetch pane, eleven wallpapers and a dark and a light theme.
@@ -192,7 +192,7 @@ are kept there as well, and resetting preferences keeps them.
 | Simulation | Explanation style | Plain English, Technical                                                     |
 | Simulation | Help level        | New to this, Know the algorithm, Just open it (presets style and hints)     |
 | Simulation | Term hints        | On (default for New to this), Off: no purpose box or dotted terms; the app map shows only at Know the algorithm |
-| Simulation | Playback speed    | 0.5×, 1×, 2×, 4×                                                             |
+| Simulation | Playback speed    | 0.5×, 1×, 2×, 4× (1× is one step every 1.8 s)                                                                   |
 | Simulation | Main algorithm    | FIFO (default), LRU, LFU, MFU                                                |
 | Simulation | Algorithm switcher | Off (default), On: policy tabs, pin and keys 1 to 4                          |
 | System     | Distro            | Arch (default), Debian, Ubuntu, Fedora, Mint, NixOS, Random, Match my system |

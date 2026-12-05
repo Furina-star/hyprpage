@@ -7,10 +7,11 @@ export interface Move {
   to: 'out' | { slot: number };
 }
 
-// Milliseconds of each leg at full pace, and the pause that marks the victim first.
-export const MARK_MS = 120;
-export const OUT_MS = 240;
-export const IN_MS = 280;
+// Milliseconds of each leg at full pace, the pause that marks the victim first, and the beat between the legs.
+export const MARK_MS = 300;
+export const OUT_MS = 650;
+export const IN_MS = 750;
+export const GAP_MS = 200;
 
 // Slowest share of a playback step the motion may take, and the pace below which it is skipped.
 const SHARE = 0.85;
@@ -29,7 +30,9 @@ export function planMoves(st: Step): Move[] {
 
 // Whole length of a step's motion at full pace.
 export const fullMs = (moves: Move[]): number =>
-  moves.reduce((sum, m) => sum + (m.to === 'out' ? OUT_MS : IN_MS), 0) + (moves.some((m) => m.to === 'out') ? MARK_MS : 0);
+  moves.reduce((sum, m) => sum + (m.to === 'out' ? OUT_MS : IN_MS), 0) +
+  (moves.some((m) => m.to === 'out') ? MARK_MS : 0) +
+  Math.max(0, moves.length - 1) * GAP_MS;
 
 // Pace for a step: 1 when stepping by hand, shorter while playing, 0 when playback is too fast to follow.
 export function laneScale(moves: Move[], stepMs: number): number {

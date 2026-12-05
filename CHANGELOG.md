@@ -29,6 +29,12 @@
 
 ### Changed
 
+- Playback is slower and softer: 1× is one step every 1.8 s (0.5× 3.6 s, 2× 0.9 s, 4× 0.45 s). The
+  lane legs are longer with a short pause between them, the fades and the hit wash last about 0.3 to
+  0.4 s, and the easing is gentler. The lane motion is skipped at 4×.
+- The explanation box keeps one height for the whole run, and the frame cards and phone trays keep one
+  height too, so the layout no longer jumps when the description changes.
+- Simulate takes 2 to 10 memory slots (was 6). The Lab counts 2 to 6 and shows its last column for more.
 - Motion is quiet. The old page flights are gone; the one thing that travels is a page between the
   IN and OUT trays and its slot (see Added), and a loaded or hit slot starts a little brighter and
   settles. Views, panels and the dock no longer slide

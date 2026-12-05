@@ -781,7 +781,7 @@ const saved = [
   ['explanation', () => ev(`document.querySelector('.say [data-action="explain"].on')?.dataset.v ?? ''`), 'tech'],
   ['wallpaper', () => root('wallpaper'), 'frames'],
   ['distro', async () => ((await paneText()).includes('Fedora') ? 'fedora' : 'other'), 'fedora'],
-  ['speed', () => ev(`document.getElementById('speed').value`), '200'],
+  ['speed', () => ev(`document.getElementById('speed').value`), '450'],
   ['default policy', () => ev(`document.querySelector('#tabs').textContent.includes('LFU*') ? 'lfu' : 'other'`), 'lfu'],
 ];
 await openDialog();
@@ -789,7 +789,7 @@ await maybeClick('dialog [data-action="labels"][data-v="raw"]');
 await maybeClick('dialog [data-action="explain"][data-v="tech"]');
 await maybeClick('[data-action="wallpaper"][data-v="frames"]');
 await choose('distroSel', 'fedora');
-await choose('setSpeed', '200');
+await choose('setSpeed', '450');
 await choose('defaultSel', 'lfu');
 for (const [name, read, want] of saved) check(`${name} applies at once`, (await read()) === want, await read());
 check('a new default keeps the current policy', (await text('#tabs .tab.active')) === '1:FIFO', await text('#tabs .tab.active'));
@@ -798,7 +798,7 @@ await reload();
 for (const [name, read, want] of saved) check(`${name} survives a reload`, (await read()) === want, await read());
 await openDialog();
 const shownValues = await ev(`['distroSel', 'setSpeed', 'defaultSel'].map(i => document.getElementById(i)?.value).join()`);
-check('dialog shows the saved choices', shownValues === 'fedora,200,lfu', shownValues);
+check('dialog shows the saved choices', shownValues === 'fedora,450,lfu', shownValues);
 check('the saved wallpaper is marked', await ev(`!!document.querySelector('[data-action="wallpaper"][data-v="frames"].on')`));
 
 // Reset forgets everything without reloading.
@@ -1402,7 +1402,7 @@ check('a loading frame pops once', (await popping()) === 1, `${await popping()}`
 await key('t');
 check('redraws do not replay it', (await popping()) === 0, `${await popping()}`);
 const longest = await ev(`Math.max(0, ...[...document.querySelectorAll('.btn, .chip, .say, .card, .view')].flatMap((e) => { const s = getComputedStyle(e); return (s.transitionDuration + ',' + s.animationDuration).split(',').map(parseFloat); }))`);
-check('effects are shorter than a 4x step', longest > 0 && longest < 0.2, String(longest));
+check('effects are shorter than a 4x step (450 ms)', longest > 0 && longest < 0.45, String(longest));
 await key('l');
 check('a new step fades in again', (await popping()) === 1, `${await popping()}`);
 await click('[data-action="settings"]');
@@ -1539,7 +1539,7 @@ await motion('no-preference');
 await fresh();
 await apply('7 0 1 2 0 3');
 for (let i = 0; i < 3; i++) await key('l');
-await sleep(700);
+await sleep(2600);
 const ghosts = () => ev(`document.querySelectorAll('.lane-ghost').length`);
 const arriving = () => ev(`document.querySelectorAll('#frames .card.arriving').length`);
 check('trays frame the memory slots', await ev(`const l = document.getElementById('lane'); const a = document.getElementById('trayIn').getBoundingClientRect(), f = document.getElementById('frames').getBoundingClientRect(), o = document.getElementById('trayOut').getBoundingClientRect(); l.contains(document.getElementById('frames')) && a.right <= f.left + 1 && f.right <= o.left + 1`));
@@ -1548,7 +1548,7 @@ check('OUT is empty before a swap', (await text('#trayOutBody')).includes('empty
 await key('l');
 await sleep(60);
 check('a miss sends a chip across', (await ghosts()) === 1 && (await arriving()) === 1, `${await ghosts()} ${await arriving()}`);
-await sleep(1000);
+await sleep(2600);
 check('the chip lands and nothing is left over', (await ghosts()) === 0 && (await arriving()) === 0, `${await ghosts()} ${await arriving()}`);
 check('OUT now holds the victim', (await text('#trayOutBody')).includes('7'), await text('#trayOutBody'));
 await key('l');
@@ -2282,6 +2282,40 @@ await key('1');
 await view('analyze');
 const buttonRows = await ev(`document.querySelectorAll('#score button.srow').length`);
 check('scoreboard rows are buttons again', buttonRows === 4, String(buttonRows));
+
+// The explanation box keeps one height, so nothing below it moves while a session plays.
+const stable = async (label) => {
+  await view('simulate');
+  await maybeClick('[data-action="guide-close"]');
+  for (const mode of ['plain', 'tech']) {
+    await click(`[data-action="explain"][data-v="${mode}"]`);
+    await click('[data-action="reset"]');
+    const seen = new Set();
+    for (let k = 0; k < 30; k++) {
+      // The step 0 screen carries the one-off intro box, so counting starts at the first request.
+      if (k) seen.add(await ev(`const r = (id) => document.getElementById(id).getBoundingClientRect(); (r('say').top + scrollY).toFixed(1) + '/' + r('say').height.toFixed(1) + '/' + (r('frames').top - r('say').top).toFixed(1) + '/' + r('lane').height.toFixed(1)`));
+      await click('[data-action="next"]');
+      await sleep(40);
+    }
+    check(`${label} ${mode}: explanation box and cards stay put`, seen.size === 1, [...seen].join(' '));
+  }
+};
+await reload();
+await stable('desktop');
+await phone(420, 900);
+await reload();
+await stable('phone');
+await send('Emulation.clearDeviceMetricsOverride');
+await reload();
+
+// Up to ten memory slots; the Lab counts the largest it knows (six).
+await fresh();
+await view('simulate');
+for (let k = 0; k < 12; k++) await click('[data-action="frames-inc"]');
+check('ten memory slots at most', (await text('#framesVal')) === '10' && (await ev(`document.querySelectorAll('#frames .card').length`)) === 10, await text('#framesVal'));
+check('slots are numbered 0 to 9 in Technical', await (async () => { await click('[data-action="explain"][data-v="tech"]'); return (await ev(`[...document.querySelectorAll('#frames .card-head')].map(e => e.firstChild.textContent).join()`)) === 'F0,F1,F2,F3,F4,F5,F6,F7,F8,F9'; })(), await ev(`[...document.querySelectorAll('#frames .card-head')].map(e => e.textContent.trim()).join()`));
+await view('simulate');
+await click('[data-action="explain"][data-v="plain"]');
 
 // Only the font files the page can use are built.
 const fonts = readdirSync(new URL('../../dist/assets/', import.meta.url)).filter((f) => /\.woff2?$/.test(f));

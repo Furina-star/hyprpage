@@ -1,7 +1,7 @@
 // Unit test: which pages travel on a step, and the pace of the motion.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { IN_MS, MARK_MS, OUT_MS, fullMs, laneScale, planMoves } from '../../src/core/lanes.ts';
+import { GAP_MS, IN_MS, MARK_MS, OUT_MS, fullMs, laneScale, planMoves } from '../../src/core/lanes.ts';
 import type { Step } from '../../src/core/types.ts';
 
 const step = (over: Partial<Step>): Step => ({
@@ -38,12 +38,12 @@ test('a replacement sends the victim out first, then brings the new page in', ()
 
 test('full pace by hand, shorter while playing, skipped when too fast', () => {
   const moves = planMoves(step({ evicted_page: 7, evicted_from_slot: 1 }));
-  assert.equal(fullMs(moves), MARK_MS + OUT_MS + IN_MS);
+  assert.equal(fullMs(moves), MARK_MS + OUT_MS + GAP_MS + IN_MS);
   assert.equal(laneScale(moves, Infinity), 1);
-  assert.equal(laneScale(moves, 1600), 1);
-  const slow = laneScale(moves, 800);
+  assert.equal(laneScale(moves, 3600), 1);
+  const slow = laneScale(moves, 1800);
   assert.ok(slow > 0.45 && slow < 1.1);
-  assert.ok(laneScale(moves, 400) > 0);
-  assert.equal(laneScale(moves, 200), 0);
-  assert.equal(laneScale([], 800), 0);
+  assert.ok(laneScale(moves, 900) > 0);
+  assert.equal(laneScale(moves, 450), 0);
+  assert.equal(laneScale([], 1800), 0);
 });

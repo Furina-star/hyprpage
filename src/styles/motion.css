@@ -56,7 +56,7 @@
     --rise-at: 780ms;
   }
 
-  /* After the opening, effects stay shorter than one step of 4x playback (200 ms). */
+  /* After the opening, step effects stay shorter than one step of 4x playback (450 ms). */
   .prefs-dialog[open] {
     animation: fx-fade 160ms ease-out;
   }
@@ -183,11 +183,11 @@
   .dock-app.fx,
   .app-fields .field.fx,
   #swap.fx .swapped:last-child {
-    animation: fx-fade 160ms ease-out;
+    animation: fx-fade 320ms ease-out;
   }
 
   .say.fx #explain > :is(p, pre) {
-    animation: fx-fade 160ms ease-out;
+    animation: fx-fade 360ms ease-out;
   }
 
   .btn,
@@ -246,7 +246,7 @@
   }
 
   .card.fx:is(.loaded, .hit) {
-    animation: fx-wash 180ms ease-out;
+    animation: fx-wash 400ms ease-out;
   }
 
   /* Things appear by fading in, as a terminal redraw would; nothing slides or scales. */
@@ -259,7 +259,7 @@
   /* A slot that just changed starts a little brighter and settles. */
   @keyframes fx-wash {
     from {
-      filter: brightness(1.45);
+      filter: brightness(1.2);
     }
   }
 

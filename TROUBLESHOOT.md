@@ -14,6 +14,8 @@ Verified 2026-12-05 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | Wrong main algorithm                                    | Priority: `?default=` → `localStorage['hyprpage.default']` → `DEFAULT_POLICY` (FIFO) in `engine/src/policy.rs`. |
 | Where did the LRU, LFU and MFU tabs go?                 | Settings → Simulation → Algorithm switcher: On brings back the tabs, the pin and keys 1 to 4. Main algorithm sets what Simulate and Table show while it is off. |
 | Keys 1 to 4 do nothing                                  | The algorithm switcher is off (Settings → Simulation). They only work while it is on.                 |
+| Simulate layout jumps while playing                     | The box `#say` is sized by `fitSay` (`views/simulate.ts`) from every step's text; keep cards, tags and trays at fixed heights (`tests/e2e/app.mjs` "stay put" checks). The intro box at step 0 is the one allowed change. |
+| Lab shows 6 slots when Simulate has more                | The Lab counts 2 to 6 only (`labFrames`); Simulate takes up to 10.                                     |
 | Lab lists FIFO first (or another algorithm)             | Expected: the main algorithm comes first and says `main`. Change it in Settings → Main algorithm.    |
 | Lab "How it works" shows a different list after a setting | Expected: a new list type or main algorithm redraws it; it plays only while the drawer is open. **Next list** shows another. |
 | Race chart is empty or jagged at first                  | Expected: the first points are 1, 2, 4 ... lists, so early lines zigzag; it settles after thousands. It appears once Run starts. |

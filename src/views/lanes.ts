@@ -1,7 +1,7 @@
 // Page lanes: the IN and OUT trays beside the frame cards, and the chips that travel between them on each step.
 import { appIcon } from '../core/icons';
 import { appOf } from '../core/apps';
-import { IN_MS, MARK_MS, OUT_MS, laneScale, planMoves } from '../core/lanes';
+import { GAP_MS, IN_MS, MARK_MS, OUT_MS, laneScale, planMoves } from '../core/lanes';
 import type { Move } from '../core/lanes';
 import { state } from '../core/state';
 import type { Step } from '../core/types';
@@ -69,7 +69,7 @@ async function travel(move: Move, ms: number, gone: () => boolean): Promise<void
     if (gone()) return;
     const slide = ghost.animate([{ translate: '0 0' }, { translate: `${b.x - a.x}px ${b.y - a.y}px` }], {
       duration: ms,
-      easing: 'cubic-bezier(.4, 0, .2, 1)',
+      easing: 'cubic-bezier(.45, .05, .25, 1)',
       fill: 'forwards',
     });
     await slide.finished;
@@ -96,10 +96,13 @@ function start(st: Step, key: string, scale: number): void {
   hold(slot, true);
   $('trayIn').classList.add('sending');
   void (async () => {
-    for (const move of moves) {
+    for (const [i, move] of moves.entries()) {
       const out = move.to === 'out';
       $('trayOut').classList.toggle('landing', out);
       await travel(move, (out ? OUT_MS : IN_MS) * scale, () => dead);
+      if (dead) return;
+      // A beat between the victim landing and the next page leaving, so the eye can follow each.
+      if (i < moves.length - 1) await wait(GAP_MS * scale);
       if (dead) return;
     }
     stop();
