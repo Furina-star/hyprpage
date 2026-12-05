@@ -322,7 +322,7 @@
                   <div id="labDemo" class="lab-demo-box"></div>
                   <p id="labDemoCaption" class="muted"></p>
                   <button class="btn" data-action="lab-list">Next list</button>
-                  <p class="muted">Rust does this same bookkeeping in the Lab, about 160 million requests in all, in a background worker so the page stays smooth, and sends back only the totals.</p>
+                  <p class="muted">Rust does this same bookkeeping in the Lab, up to 160 billion page requests in all, split over background workers (one per spare core) so the page stays smooth, and sends back only the totals.</p>
                 </details>
                 <div class="row">
                   <div class="field">
@@ -340,9 +340,20 @@
                       <button class="btn" data-action="lab-show" data-v="lines">lines</button>
                     </div>
                   </div>
+                  <div class="field">
+                    <span class="muted">size</span>
+                    <div class="seg" role="group" aria-label="Lists per type">
+                      <button class="btn" data-action="lab-size" data-v="10000">10k</button>
+                      <button class="btn" data-action="lab-size" data-v="100000">100k</button>
+                      <button class="btn" data-action="lab-size" data-v="1000000">1M</button>
+                      <button class="btn" data-action="lab-size" data-v="10000000">10M</button>
+                      <button class="btn" data-action="lab-size" data-v="100000000">100M</button>
+                    </div>
+                  </div>
                   <button id="labRun" class="btn primary" data-action="lab-run">Run</button>
                 </div>
                 <p id="labNote" class="muted"></p>
+                <p id="labSizeNote" class="muted"></p>
                 <div id="labProgress" class="lab-progress" hidden>
                   <div id="labBar" class="lab-track" role="progressbar" aria-label="Lists done" aria-valuemin="0" aria-valuemax="100000"><div id="labFill" class="lab-fill"></div></div>
                   <span id="labCount" class="muted"></span>

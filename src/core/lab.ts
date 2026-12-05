@@ -1,4 +1,4 @@
-// The Lab's state and its background run; no DOM access, the worker is handed in.
+// The Lab's state and its background run on a pool of workers; no DOM access, the workers are handed in.
 
 import { orderedPolicies } from './presets.ts';
 import type { PolicyId } from './types';
@@ -22,6 +22,8 @@ export interface LabTotals {
   faults: number[][];
   belady: number;
   example: LabExample | null;
+  // Position of the example's list in the run, so slices counted on different workers keep the same one.
+  example_at: number | null;
 }
 
 // One list played by every algorithm: its requests and, per algorithm, which of them hit (see `lab_trace`).
@@ -34,12 +36,20 @@ export interface LabPoint {
   lists: number;
   faults: number[][];
 }
-export type LabMessage = { kind: ListKind; totals: LabTotals } | { error: string };
+// A slice of a run: lists `from` up to `to` of one type, counted by whichever worker is free.
+export interface LabJob {
+  kind: ListKind;
+  from: number;
+  to: number;
+  target: number;
+}
+export type LabMessage = { ready: true } | { kind: ListKind; totals: LabTotals } | { error: string };
 
 // The part of a Worker the Lab uses.
 export interface LabWorker {
   onmessage: ((e: { data: LabMessage }) => void) | null;
   onerror: ((e: unknown) => void) | null;
+  postMessage(job: LabJob): void;
   terminate(): void;
 }
 
@@ -49,26 +59,78 @@ export const LAB_FRAMES = [2, 3, 4, 5, 6];
 // The Lab counts 2 to 6 slots; a larger Simulate setting shows its last column.
 export const labFrames = (frames: number): number => Math.max(LAB_FRAMES[0], Math.min(LAB_FRAMES[LAB_FRAMES.length - 1], frames));
 export const LAB_NAMES = ['FIFO', 'LRU', 'LFU', 'MFU', 'OPT'];
-const TARGET = 100_000;
+
+// How many lists a run may have; the default keeps the numbers of earlier visits.
+export const LAB_SIZES = [10_000, 100_000, 1_000_000, 10_000_000, 100_000_000];
+export const DEFAULT_SIZE = 100_000;
+// Page requests one list costs: 32 requests, each played by 5 algorithms at 5 frame counts.
+export const REQUESTS_PER_LIST = 32 * 5 * 5;
 
 // Memory slots in the traced list of the Lab's explanation.
 export const TRACE_FRAMES = 3;
 
-// Lists in the first batch, doubling after that up to this size, so the race starts with single lists.
-const BATCH_MAX = 1000;
-export const batchFor = (done: number): number => Math.min(BATCH_MAX, Math.max(1, done));
+// The first lists are counted one batch at a time (1, 1, 2, 4, ... up to RAMP), in order, so the race starts with single
+// lists and its early points are the same every time. The rest is cut into chunks any free worker takes.
+const RAMP = 1024;
+export const chunkFor = (size: number): number => Math.min(25_000, Math.max(500, Math.round(size / 200)));
+// Workers to start: every core but one, which keeps the page smooth.
+export const coresFor = (logical: number | undefined): number => Math.max(1, Math.min(16, (logical ?? 4) - 1));
+
+export interface Job extends LabJob {
+  // Counted alone: nothing else runs before it ends, and nothing starts until it does.
+  serial: boolean;
+}
+
+// Every job of a run, both list types alternating.
+export function* labJobs(size: number): Generator<Job> {
+  const ramp = Math.min(RAMP, size);
+  for (let from = 0; from < ramp; from += Math.max(1, from)) {
+    const to = Math.min(ramp, from + Math.max(1, from));
+    for (const kind of ['reused', 'equal'] as const) yield { kind, from, to, target: size, serial: true };
+  }
+  const chunk = chunkFor(size);
+  for (let from = ramp; from < size; from += chunk) {
+    const to = Math.min(size, from + chunk);
+    for (const kind of ['reused', 'equal'] as const) yield { kind, from, to, target: size, serial: false };
+  }
+}
+
+// Add one counted slice to the totals so far. The kept example is the largest rise and, on a tie, the earliest list,
+// as in the engine, so the result does not depend on how the run was cut up or in which order the slices came back.
+export function mergeTotals(sum: LabTotals | null, add: LabTotals): LabTotals {
+  if (!sum) return add;
+  const rise = (t: LabTotals): number => (t.example ? t.example.faults_to - t.example.faults_from : 0);
+  const take = rise(add) > rise(sum) || (rise(add) === rise(sum) && rise(add) > 0 && (add.example_at ?? Infinity) < (sum.example_at ?? Infinity));
+  return {
+    lists: sum.lists + add.lists,
+    target: sum.target,
+    faults: sum.faults.map((row, i) => row.map((f, j) => f + add.faults[i][j])),
+    belady: sum.belady + add.belady,
+    example: take ? add.example : sum.example,
+    example_at: take ? add.example_at : sum.example_at,
+  };
+}
 
 export const lab = {
   kind: 'reused' as ListKind,
   show: 'table' as LabShow,
   status: 'idle' as LabStatus,
   totals: { reused: null, equal: null } as Record<ListKind, LabTotals | null>,
+  // Lists per type of the next run (the picker) and of the run on screen.
+  size: DEFAULT_SIZE,
+  runSize: DEFAULT_SIZE,
+  // Workers in the run, when it began and how long it took (set when it ends).
+  cores: 1,
+  began: 0,
   ms: 0,
+  // Lists per second one worker managed in the last finished run; the guess until there is one.
+  rate: 200_000,
   // Totals after every batch, for the race of the averages.
   history: { reused: [], equal: [] } as Record<ListKind, LabPoint[]>,
 };
 
-let worker: LabWorker | null = null;
+let workers: LabWorker[] = [];
+let clock: () => number = () => performance.now();
 
 // Average faults per list, by frame count and policy.
 export const averages = (t: LabTotals): number[][] => t.faults.map((row) => row.map((f) => f / t.lists));
@@ -108,46 +170,179 @@ export function labHeadline(
 // Lists finished for both types.
 export function progress(): { lists: number; target: number } {
   const { reused, equal } = lab.totals;
-  return { lists: Math.min(reused?.lists ?? 0, equal?.lists ?? 0), target: reused?.target ?? equal?.target ?? TARGET };
+  return { lists: Math.min(reused?.lists ?? 0, equal?.lists ?? 0), target: reused?.target ?? equal?.target ?? lab.runSize };
 }
 
-// End the run and free the worker; the totals stay.
+// Lists per second over the whole run so far, both types together, and the page requests that makes.
+export function speed(): { lists: number; requests: number } {
+  const { reused, equal } = lab.totals;
+  const seconds = (lab.status === 'running' ? clock() - lab.began : lab.ms) / 1000;
+  const lists = seconds > 0 ? ((reused?.lists ?? 0) + (equal?.lists ?? 0)) / seconds : 0;
+  return { lists, requests: lists * REQUESTS_PER_LIST };
+}
+
+// A count in short form: 950, 12.4k, 2.4M, 1.9B.
+export function compact(n: number): string {
+  const [unit, mark] = n >= 1e9 ? [1e9, 'B'] : n >= 1e6 ? [1e6, 'M'] : n >= 1e3 ? [1e3, 'k'] : [1, ''];
+  const v = n / unit;
+  return `${v >= 100 || !mark ? Math.round(v) : +v.toFixed(1)}${mark}`;
+}
+
+// How the order of the algorithms stands: still moving, settled (the best ones were the same at the last four points
+// of the race) or final (the run is over).
+export type LabPhase = 'moving' | 'settled' | 'final';
+export function labPhase(status: LabStatus, history: LabPoint[], frameIndex: number): LabPhase {
+  if (status === 'done') return 'final';
+  const last = history.slice(-4);
+  if (last.length < 4 || last[3].lists < 1000) return 'moving';
+  const best = (p: LabPoint): string => bestCells(p.faults[frameIndex]).join();
+  return last.every((p) => best(p) === best(last[0])) ? 'settled' : 'moving';
+}
+
+// The four real algorithms from fewest faults to most; equal numbers keep their usual order.
+export const ranked = (row: number[]): number[] => [0, 1, 2, 3].sort((a, b) => row[a] - row[b] || a - b);
+
+// Why an algorithm does well, one line each.
+const WHY = [
+  'FIFO sends out the page that has waited longest, whether or not it is still in use.',
+  'LRU keeps the pages used lately, and a page used lately tends to be asked for again soon.',
+  'LFU keeps the pages used most often, which helps when a few pages are asked for again and again.',
+  'MFU sends out the pages used most often, betting they are done, which rarely holds for real programs.',
+];
+
+// Three plain sentences about one row of averages: who leads, how much it matters and why.
+export function labReadout(main: PolicyId, row: number[], kind: ListKind): { who: string; much: string; why: string } {
+  const order = ranked(row);
+  const best = order[0];
+  const mine = LAB_NAMES.indexOf(main.toUpperCase());
+  const f = (i: number): string => row[i].toFixed(2);
+  const level = bestCells(row)[mine];
+  const who =
+    best === mine
+      ? `${LAB_NAMES[mine]} (your main) leads with ${f(mine)} faults per list.`
+      : level
+        ? `${LAB_NAMES[mine]} (your main) is level with ${LAB_NAMES[best]}, the leader, at ${f(best)} faults per list.`
+        : `${LAB_NAMES[best]} leads with ${f(best)} faults per list. ${LAB_NAMES[mine]} (your main) has ${f(mine)}.`;
+  const rival = best === mine ? order[1] : mine;
+  const gap = ((row[rival] - row[best]) / row[rival]) * 100;
+  const against = best === mine ? LAB_NAMES[rival] : `${LAB_NAMES[mine]} (your main)`;
+  const much =
+    (level && best !== mine ? 'Next to nothing between them. ' : gap < 0.5 ? `Only ${gap.toFixed(1)}% fewer faults than ${against}: too close to call. ` : `About ${gap.toFixed(1)}% fewer faults than ${against}. `) +
+    `OPT, which sees the future, gets ${f(4)}, and no real algorithm can reach that.`;
+  const spread = (row[order[3]] - row[best]) / row[best];
+  const why =
+    kind === 'equal' && spread < 0.02
+      ? 'Every page is equally likely, so nothing in the past hints at what comes next, and all four land close together.'
+      : WHY[best];
+  return { who, much, why };
+}
+
+export interface Tile {
+  label: string;
+  value: string;
+  hint: string;
+  // Algorithm column whose colour the value takes, if any.
+  col?: number;
+}
+
+// Six numbers to read at a glance beside the race: the best algorithm, the main one, its gap to OPT, whether the order
+// has settled, and how fast Rust is going.
+export function labTiles(main: PolicyId, row: number[], phase: LabPhase, rate: { lists: number; requests: number }, cores: number): Tile[] {
+  const best = ranked(row)[0];
+  const mine = LAB_NAMES.indexOf(main.toUpperCase());
+  const gap = ((row[mine] - row[4]) / row[4]) * 100;
+  const words = { moving: 'still moving', settled: 'settled', final: 'final' }[phase];
+  const hints = {
+    moving: 'the leader may still change',
+    settled: 'the leader has held for a while',
+    final: 'the run is over',
+  }[phase];
+  return [
+    { label: 'best so far', value: `${LAB_NAMES[best]} ${row[best].toFixed(2)}`, hint: 'faults per list', col: best },
+    { label: `your main (${LAB_NAMES[mine]})`, value: row[mine].toFixed(2), hint: 'faults per list', col: mine },
+    { label: 'gap to OPT', value: `${gap >= 0 ? '+' : ''}${gap.toFixed(0)}%`, hint: `${LAB_NAMES[mine]} against the future-seer` },
+    { label: 'order', value: words, hint: hints },
+    { label: 'speed', value: `${compact(rate.lists)} lists/s`, hint: `${compact(rate.requests)} page requests/s` },
+    { label: 'Rust workers', value: String(cores), hint: cores === 1 ? 'one thread' : 'threads working together' },
+  ];
+}
+
+// Seconds a run of `size` lists of each type should take, from the speed of the last finished run on this computer.
+export function estimateSeconds(size: number, cores: number): number {
+  return (2 * size) / (lab.rate * cores);
+}
+
+// End the run and free the workers; the totals stay.
 function finish(status: LabStatus): void {
-  worker?.terminate();
-  worker = null;
+  workers.forEach((w) => w.terminate());
+  workers = [];
+  if (lab.status === 'running') lab.ms = clock() - lab.began;
   lab.status = status;
+  // A whole run longer than a second says how fast one worker is.
+  if (status === 'done' && lab.ms > 1000) lab.rate = ((lab.totals.reused?.lists ?? 0) + (lab.totals.equal?.lists ?? 0)) / (lab.ms / 1000) / lab.cores;
 }
 
-// Clear the totals and start a fresh run; `update` is called after every change.
-export function startLab(make: () => LabWorker, update: () => void, now: () => number = () => performance.now()): void {
+// Add a point to the race when the run has grown a tenth since the last one, and at the end.
+function record(kind: ListKind, t: LabTotals): void {
+  const points = lab.history[kind];
+  const last = points[points.length - 1];
+  if (!last || t.lists >= last.lists * 1.12 || t.lists === t.target) points.push({ lists: t.lists, faults: t.faults });
+}
+
+// Clear the totals and start a fresh run on `cores` workers; `update` is called after every change.
+export function startLab(make: () => LabWorker, update: () => void, now: () => number = () => performance.now(), cores = 1, size = lab.size): void {
   finish('running');
+  clock = now;
   lab.totals = { reused: null, equal: null };
   lab.history = { reused: [], equal: [] };
+  lab.runSize = size;
+  lab.cores = cores;
   lab.ms = 0;
-  const started = now();
+  lab.began = now();
   try {
-    const mine = make();
-    worker = mine;
-    // Messages already queued by a stopped worker are ignored.
-    mine.onmessage = ({ data }) => {
-      if (worker !== mine) return;
-      if ('error' in data) finish('failed');
-      else {
-        lab.totals[data.kind] = data.totals;
-        lab.history[data.kind].push({ lists: data.totals.lists, faults: data.totals.faults });
-        const done = progress();
-        if (done.lists === done.target) {
-          lab.ms = now() - started;
-          finish('done');
-        }
+    const jobs = labJobs(size);
+    let next = jobs.next();
+    let flying = 0;
+    let alone = false;
+    const idle: LabWorker[] = [];
+    // Hand out jobs: a serial one only when nothing else is running, and nothing else while it runs.
+    const deal = (): void => {
+      while (idle.length && !next.done && !alone) {
+        const { serial, ...job } = next.value;
+        if (serial && flying) return;
+        flying++;
+        alone = serial;
+        idle.pop()!.postMessage(job);
+        next = jobs.next();
       }
-      update();
     };
-    mine.onerror = () => {
-      if (worker !== mine) return;
-      finish('failed');
-      update();
-    };
+    const mine = Array.from({ length: cores }, make);
+    workers = mine;
+    for (const w of mine) {
+      // Messages already queued by a stopped run's workers are ignored.
+      w.onmessage = ({ data }) => {
+        if (workers !== mine || lab.status !== 'running') return;
+        if ('error' in data) finish('failed');
+        else if ('totals' in data) {
+          flying--;
+          alone = false;
+          lab.totals[data.kind] = mergeTotals(lab.totals[data.kind], data.totals);
+          record(data.kind, lab.totals[data.kind]!);
+          idle.push(w);
+          deal();
+          if (next.done && !flying) finish('done');
+        } else {
+          idle.push(w);
+          deal();
+        }
+        update();
+      };
+      w.onerror = () => {
+        if (workers !== mine || lab.status !== 'running') return;
+        finish('failed');
+        update();
+      };
+    }
   } catch {
     finish('failed');
   }

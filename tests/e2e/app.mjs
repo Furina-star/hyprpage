@@ -1578,6 +1578,7 @@ await key('l');
 await sleep(500);
 const flyBack = JSON.parse(await ev(`(() => { const o = document.querySelector('#trayOutBody .swapped-item[data-page="1"]'); return JSON.stringify({ ghosts: document.querySelectorAll('.lane-ghost').length, gone: !!o?.classList.contains('gone'), out: document.getElementById('trayOutBody').children.length }); })()`));
 check('the returning page lifts out of OUT and flies', flyBack.ghosts >= 1 && flyBack.gone, JSON.stringify(flyBack));
+check('IN dims its copy while OUT hands the page over', await ev(`!!document.querySelector('#trayInBody .tray-item.served')`));
 await sleep(1800);
 const backOut = await outPages();
 check('the returning page has left OUT and the victim took its place', !backOut.split(',').some((p) => p.startsWith('1')) && backOut.includes('2'), backOut);
@@ -1704,7 +1705,7 @@ const counted = `parseInt(document.getElementById('labCount').textContent.replac
 await fresh();
 await view('lab');
 check('lab tab shows its view', await ev(`!document.getElementById('view-lab').hidden && document.querySelector('[data-action="view"][data-v="lab"]').getAttribute('aria-pressed') === 'true'`));
-check('lab says what Run will do', (await text('#labResult')).includes('100,000') && (await text('#labRun')) === 'Run', await text('#labResult'));
+check('lab says what Run will do', (await text('#labResult')).includes('Press Run') && (await text('#labRun')) === 'Run', await text('#labResult'));
 // The explanation card: one real list played by all five algorithms, once its drawer is open.
 const demoReq = () => ev(`[...document.querySelectorAll('#labDemo [data-row="req"] i')].map((c) => c.textContent).join(' ')`);
 const demoRow = (i) => ev(`[...document.querySelectorAll('#labDemo [data-row="${i}"] i')].map((c) => c.textContent).join('')`);
@@ -1728,7 +1729,7 @@ const missed = labRows.map((r) => [...r].filter((c) => c === 'M').length);
 check('each row shows its fault total', JSON.stringify(await ev(`[...document.querySelectorAll('#labDemo .lt-n')].slice(1).map((n) => parseInt(n.textContent))`)) === JSON.stringify(missed), missed.join(' '));
 check('OPT never faults more than the others', missed.slice(0, 4).every((n) => missed[4] <= n), missed.join(' '));
 check('lab card names the FIFO rule', (await text('#labDemoCaption')).includes('oldest page loaded'), await text('#labDemoCaption'));
-check('lab card says what Rust does', (await text('.lab-how')).includes('Rust') && (await text('.lab-how')).includes('160 million'), await text('.lab-how'));
+check('lab card says what Rust does', (await text('.lab-how')).includes('Rust') && (await text('.lab-how')).includes('160 billion'), await text('.lab-how'));
 await click('[data-action="lab-list"]');
 check('Next list plays another list', (await demoDone()) && (await demoReq()) !== listA && /List [23] of/.test(await text('#labDemoCaption')), await text('#labDemoCaption'));
 await openDialog();
@@ -1743,8 +1744,13 @@ check('lab headline waits for a run', await ev(`document.getElementById('labHead
 check('the race chart waits for a run', await ev(`document.getElementById('labRace').hidden`));
 // Counts the entrances of the results: the first ones rise, later progress does not.
 await ev(`window.__rose = 0; document.getElementById('labResult').addEventListener('animationstart', () => window.__rose++)`);
+// A million lists take a few seconds, long enough to stop in the middle.
+check('size picker marks 100k and notes the time', (await ev(`document.querySelector('[data-action="lab-size"].on')?.dataset.v`)) === '100000' && /^100,000 lists of each type is 160M page requests: about \d+ s on \d+ workers?\.$/.test(await text('#labSizeNote')), await text('#labSizeNote'));
+await press('[data-action="lab-size"][data-v="1000000"]');
+check('picking a size marks it and updates the note', (await ev(`document.querySelector('[data-action="lab-size"].on')?.dataset.v`)) === '1000000' && (await text('#labSizeNote')).startsWith('1,000,000 lists of each type is 1.6B page requests'), await text('#labSizeNote'));
 await press('#labRun');
 check('lab run turns into stop', (await text('#labRun')) === 'Stop');
+check('the size is locked while running', await ev(`[...document.querySelectorAll('[data-action="lab-size"]')].every((b) => b.disabled)`));
 await until(counted);
 await sleep(300);
 check('first results rise once, later progress is still', (await ev('window.__rose')) === 1, String(await ev('window.__rose')));
@@ -1752,12 +1758,15 @@ await press('#labRun');
 const stopped = await text('#labCount');
 await sleep(500);
 check('stop keeps partial results', stopped.startsWith('stopped at') && (await text('#labCount')) === stopped && (await cells()).length === 5, stopped);
+check('the bar counts to the size of the run', (await ev(`document.getElementById('labBar').getAttribute('aria-valuemax')`)) === '1000000');
+check('the size is free again after stop', await ev(`[...document.querySelectorAll('[data-action="lab-size"]')].every((b) => !b.disabled)`));
+await press('[data-action="lab-size"][data-v="100000"]');
 await press('#labRun');
 await view('simulate');
 await sleep(500);
 await view('lab');
 check('lab run finishes after a view switch', await until(`document.getElementById('labCount').textContent.startsWith('100,000 of 100,000')`), await text('#labCount'));
-check('finished run reports its time', /· \d+\.\d s$/.test(await text('#labCount')), await text('#labCount'));
+check('finished run reports its time', /· \d+ s$/.test(await text('#labCount')), await text('#labCount'));
 // Run, Stop, Run in one tick restarts cleanly: nothing from the first run is added. Frame gaps are timed on the way.
 await ev(`window.__gap = 0; let last = performance.now(); const tick = (t) => { window.__gap = Math.max(window.__gap, t - last); last = t; window.__ticking = requestAnimationFrame(tick); }; window.__ticking = requestAnimationFrame(tick); const b = document.getElementById('labRun'); b.click(); b.click(); b.click();`);
 check('run, stop, run in one tick runs once', (await text('#labRun')) === 'Stop');
@@ -1766,20 +1775,25 @@ const worstGap = await ev(`cancelAnimationFrame(window.__ticking); Math.round(wi
 console.log(`lab run: worst main-thread frame gap ${worstGap} ms`);
 check('the page keeps drawing during a lab run', worstGap < 150, `${worstGap} ms`);
 let rows = await cells();
-check('reused pages: same numbers every visit, best filled', rows[1] === '12.53 11.73* 12.11 13.64 8.93', rows.join(' | '));
+check('reused pages: same numbers every visit, best filled', rows[1] === '12.54 11.74* 12.10 13.63 8.94', rows.join(' | '));
 check('table fits without scrolling', await ev(`const t = document.querySelector('#labResult table'); t.scrollWidth <= t.parentElement.clientWidth`));
 await press('[data-action="lab-kind"][data-v="equal"]');
 rows = await cells();
-check('equally likely pages: the four policies tie', rows[1] === '20.83* 20.83* 20.85* 20.83* 15.13', rows.join(' | '));
+check('equally likely pages: the four policies tie', rows[1] === '20.83* 20.83* 20.83* 20.83* 15.13', rows.join(' | '));
 await press('[data-action="lab-kind"][data-v="reused"]');
-check('lab headline is the main algorithm at this slot count', !(await ev(`document.getElementById('labHeadline').hidden`)) && (await text('#labHeadline')).startsWith('FIFO (main)') && (await text('#labHeadline')).includes('12.53') && (await text('#labHeadline')).includes('3 memory slots'), await text('#labHeadline'));
+check('lab headline is the main algorithm at this slot count', !(await ev(`document.getElementById('labHeadline').hidden`)) && (await text('#labHeadline')).startsWith('FIFO (main)') && (await text('#labHeadline')).includes('12.54') && (await text('#labHeadline')).includes('3 memory slots'), await text('#labHeadline'));
 const headText = await text('#labHeadline');
-check('lab headline lists the others and OPT', ['LRU 11.73', 'LFU 12.11', 'MFU 13.64', 'OPT 8.93'].every((w) => headText.includes(w)), headText);
+check('lab headline lists the others and OPT', ['LRU 11.74', 'LFU 12.10', 'MFU 13.63', 'OPT 8.94'].every((w) => headText.includes(w)), headText);
 // The race: one line per algorithm, rough at first and steady at the end; OPT ends lowest on screen's value axis (largest y).
 const race = await ev(`const r = document.getElementById('labRace'); const lines = [...r.querySelectorAll('polyline')].map((l) => l.getAttribute('points').split(' ').map((p) => p.split(',').map(Number))); ({ shown: !r.hidden, n: lines.length, pts: lines.map((l) => l.length), lastX: lines.map((l) => l.at(-1)[0]), lastY: lines.map((l) => l.at(-1)[1]), role: r.querySelector('svg')?.getAttribute('role'), legend: r.querySelectorAll('.lab-legend span').length })`);
 check('the race chart shows five lines with a legend', race.shown && race.n === 5 && race.legend === 5 && race.role === 'img', JSON.stringify(race));
 check('each line has many points and they end together', race.pts.every((n) => n >= 5) && new Set(race.lastX.map(Math.round)).size === 1, JSON.stringify(race));
 check('OPT ends lowest, below every real algorithm', race.lastY.slice(0, 4).every((y) => y < race.lastY[4]), JSON.stringify(race.lastY));
+// Beside the race: six tiles and the plain-words read-out, filling the panel down to the chart's foot.
+const sidePanel = await ev(`(() => { const r = document.getElementById('labRace'); const side = r.querySelector('.lab-side'); const plot = r.querySelector('.lab-plot'); const b = (e) => e.getBoundingClientRect(); return { tiles: [...r.querySelectorAll('.lab-tile')].map((t) => t.querySelector('span').textContent + '=' + t.querySelector('b').textContent), say: r.querySelector('.lab-say')?.textContent ?? '', beside: b(side).left >= b(plot).right - 1, level: Math.abs(b(side).bottom - b(plot).bottom) <= 2, filled: b(r.querySelector('.lab-say')).bottom >= b(side).bottom - 2 }; })()`);
+check('the side panel has six tiles: best, main, gap, order, speed, workers', sidePanel.tiles.length === 6 && sidePanel.tiles[0] === 'best so far=LRU 11.74' && sidePanel.tiles[1] === 'your main (FIFO)=12.54' && sidePanel.tiles[2] === 'gap to OPT=+40%' && sidePanel.tiles[3] === 'order=final' && /^speed=[\d.]+[kM] lists\/s$/.test(sidePanel.tiles[4]) && /^Rust workers=\d+$/.test(sidePanel.tiles[5]), JSON.stringify(sidePanel.tiles));
+check('the read-out says who leads, how much it matters and why', sidePanel.say.includes('Who leads: LRU leads with 11.74') && sidePanel.say.includes('How much it matters: About 6.4% fewer faults than FIFO (your main)') && sidePanel.say.includes('Why: LRU keeps') && sidePanel.say.includes('Final after 100,000 lists.'), sidePanel.say);
+check('the side panel sits beside the chart and ends level with it', sidePanel.beside && sidePanel.level && sidePanel.filled, JSON.stringify(sidePanel));
 check('the race chart stays inside its panel', await ev(`const s = document.querySelector('#labRace svg'); s.getBoundingClientRect().right <= s.parentElement.getBoundingClientRect().right + 1`));
 const heads = () => ev(`[...document.querySelectorAll('#labResult thead th')].map((t) => t.textContent + (t.classList.contains('main') ? '#' : '')).join()`);
 check('first lab column is the main algorithm, marked', (await heads()) === 'slots,FIFO#,LRU,LFU,MFU,OPT', await heads());
@@ -1787,11 +1801,11 @@ await openDialog();
 await choose('defaultSel', 'lru');
 await escape();
 rows = await cells();
-check('a new main algorithm leads the lab table and headline', rows[1] === '11.73* 12.53 12.11 13.64 8.93' && (await text('#labHeadline')).startsWith('LRU (main)') && (await text('#labHeadline')).includes('11.73'), `${rows[1]} | ${await text('#labHeadline')}`);
+check('a new main algorithm leads the lab table and headline', rows[1] === '11.74* 12.54 12.10 13.63 8.94' && (await text('#labHeadline')).startsWith('LRU (main)') && (await text('#labHeadline')).includes('11.74'), `${rows[1]} | ${await text('#labHeadline')}`);
 await openDialog();
 await choose('defaultSel', 'fifo');
 await escape();
-check('belady share', (await text('#labShare')).includes('0.12%'), await text('#labShare'));
+check('belady share', (await text('#labShare')).includes('0.13%'), await text('#labShare'));
 // Inside the Lab, a new choice rises into place like the Table's styles; a redraw stays still.
 const rising = async () => (await Promise.all(['#labResult', '#labNote', '#labShare'].map((id) => ev(`document.querySelector('${id}').getAnimations().map((a) => a.animationName).join()`)))).join('|');
 await sleep(250);
@@ -1824,7 +1838,7 @@ for (let pass = 0; pass < 2; pass++) {
 }
 await press('[data-action="lab-show"][data-v="bars"]');
 const widths = await ev(`[...document.querySelectorAll('#labResult .lab-fill')].map(f => f.getBoundingClientRect().width)`);
-check('bars are drawn from zero', widths.length === 5 && Math.abs(widths[4] / widths[3] - 8.93 / 13.64) < 0.02, widths.join(' '));
+check('bars are drawn from zero', widths.length === 5 && Math.abs(widths[4] / widths[3] - 8.94 / 13.63) < 0.02, widths.join(' '));
 await click('[data-action="frames-inc"]');
 check('bars follow the frame count', (await text('#labResult h3')).includes('4 memory slots'), await text('#labResult h3'));
 await press('[data-action="lab-show"][data-v="lines"]');
@@ -1861,7 +1875,7 @@ const example = await text('#labExample .lab-list');
 await press('[data-action="lab-load"]');
 check('example opens in Analyze', await ev(`!document.getElementById('view-analyze').hidden`));
 check('example list, frames and FIFO are set', (await ev(`document.getElementById('refs').value`)) === example.split(' ').join(', ') && (await text('#framesVal')) === '4' && (await text('#tabs .tab.active')).includes('FIFO'), example);
-check('scanner shows the anomaly', (await text('#belady')).includes('4→5 (14→16)'), (await text('#belady')).slice(0, 120));
+check('scanner shows the anomaly', (await text('#belady')).includes('4→5 (12→14)'), (await text('#belady')).slice(0, 120));
 check('no made-up app names', !(await ev(`document.body.textContent.includes('undefined')`)));
 // On a phone the loaded scanner unfolds from nothing and must end up clear of the tab bar.
 await view('lab');

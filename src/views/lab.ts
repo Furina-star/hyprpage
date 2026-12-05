@@ -1,6 +1,27 @@
 // Lab view: the worked example, run controls, the main-algorithm headline, three result displays and the Belady box.
 
-import { LAB_FRAMES, LAB_NAMES, labFrames, averages, bestCells, lab, labHeadline, labOrder, progress, raceSeries, startLab, stopLab } from '../core/lab';
+import {
+  LAB_FRAMES,
+  LAB_NAMES,
+  REQUESTS_PER_LIST,
+  averages,
+  bestCells,
+  coresFor,
+  compact,
+  estimateSeconds,
+  lab,
+  labFrames,
+  labHeadline,
+  labOrder,
+  labPhase,
+  labReadout,
+  labTiles,
+  progress,
+  raceSeries,
+  speed,
+  startLab,
+  stopLab,
+} from '../core/lab';
 import type { LabTotals, LabWorker, ListKind } from '../core/lab';
 import { upper } from '../core/presets';
 import { state } from '../core/state';
@@ -12,10 +33,19 @@ const ABOUT: Record<ListKind, string> = {
   equal: 'Equally likely: every request picks any of the 8 pages, so what happened before says nothing about what comes next.',
 };
 const INTRO =
-  'Press Run to try every algorithm on 100,000 lists of each type. A list is 32 requests for pages 0 to 7. Each row of the results is a number of memory slots, each column is an algorithm, and each number is the average page faults per list: lower is better. OPT is a yardstick that knows the future, so no real algorithm can beat it. Your own references are not used.';
+  'Press Run to try every algorithm on lists of each type; pick how many above. A list is 32 requests for pages 0 to 7. Each row of the results is a number of memory slots, each column is an algorithm, and each number is the average page faults per list: lower is better. OPT is a yardstick that knows the future, so no real algorithm can beat it. Your own references are not used.';
 const FAILED = 'The Lab could not start its background worker. The other views work as before.';
 
 const count = (n: number) => n.toLocaleString('en-US');
+// A duration in words: 8 s, 2 min 5 s, 1 h 3 min.
+function span(seconds: number): string {
+  const s = Math.max(1, Math.round(seconds));
+  if (s < 60) return `${s} s`;
+  if (s < 3600) return `${Math.floor(s / 60)} min ${s % 60} s`;
+  return `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`;
+}
+// Workers a run uses on this computer.
+const workersHere = (): number => coresFor(navigator.hardwareConcurrency);
 const colour = (i: number) => `p-${LAB_NAMES[i].toLowerCase()}`;
 
 // Markup already on screen, so an unchanged part is left alone (and keeps focus and clicks).
@@ -106,7 +136,7 @@ function race(): string {
   const col = LAB_FRAMES.indexOf(labFrames(state.frames));
   const series = raceSeries(history, col);
   const target = progress().target;
-  const decades = Math.round(Math.log10(target));
+  const decades = Math.max(1, Math.round(Math.log10(target)));
   // The scale follows the settled part, so the first few single lists may run off the top.
   const settled = series.flatMap((line) => line.filter((p) => p.lists >= 16).map((p) => p.avg));
   const top = Math.max(10, Math.ceil(Math.max(...(settled.length ? settled : [0])) / 5) * 5);
@@ -115,7 +145,12 @@ function race(): string {
   const grid = [0, top / 2, top]
     .map((v) => `<path class="lab-grid" d="M28 ${y(v)}H334"/><text x="22" y="${y(v) + 3}" text-anchor="end">${v}</text>`)
     .join('');
-  const ticks = Array.from({ length: decades + 1 }, (_, d) => `<text x="${x(10 ** d)}" y="186" text-anchor="middle">${count(10 ** d)}</text>`).join('');
+  // Every decade, or every second one when there are many, always ending at the target.
+  const every = decades > 5 ? 2 : 1;
+  const ticks = Array.from({ length: decades + 1 }, (_, d) => d)
+    .filter((d) => d % every === 0 || d === decades)
+    .map((d) => `<text x="${x(10 ** d)}" y="186" text-anchor="middle">${compact(10 ** d)}</text>`)
+    .join('');
   const lines = series
     .map((line, p) => `<polyline class="${colour(p)}" points="${line.map((pt) => `${x(pt.lists).toFixed(1)},${y(pt.avg).toFixed(1)}`).join(' ')}"/>`)
     .join('');
@@ -126,12 +161,31 @@ function race(): string {
     )
     .join('');
   const last = history[history.length - 1];
-  return (
-    `<h3>how the averages settled, ${labFrames(state.frames)} memory slots</h3>` +
+  const t = lab.totals[lab.kind];
+  const chart =
+    `<div class="lab-plot"><h3>how the averages settled, ${labFrames(state.frames)} memory slots</h3>` +
     `<svg class="lab-chart" viewBox="0 0 360 202" role="img" aria-label="Average faults per list as more lists are run; the lines settle, and the table shows the final numbers">` +
     `${grid}${ticks}<text x="186" y="199" text-anchor="middle">lists run</text>${lines}</svg>` +
     `<div class="lab-legend">${legend}</div>` +
-    `<p class="lab-hint muted">After ${count(last?.lists ?? 0)} of ${count(target)} lists. A few lists zigzag and cross; after thousands each line is steady, so the order you see is not luck.</p>`
+    `<p class="lab-hint muted">After ${count(last?.lists ?? 0)} of ${count(target)} lists. A few lists zigzag and cross; after thousands each line is steady, so the order you see is not luck.</p></div>`;
+  return `<div class="lab-race">${chart}${t ? side(t, col) : ''}</div>`;
+}
+
+// Beside the race: number tiles on top, and below them what the numbers mean in plain words.
+function side(t: LabTotals, col: number): string {
+  const row = averages(t)[col];
+  const phase = labPhase(lab.status, lab.history[lab.kind], col);
+  const tiles = labTiles(state.defaultPolicy, row, phase, speed(), lab.cores)
+    .map(
+      (tile) =>
+        `<div class="lab-tile"><span class="muted">${tile.label}</span><b${tile.col === undefined ? '' : ` class="${colour(tile.col)}"`}>${tile.value}</b><small class="muted">${tile.hint}</small></div>`,
+    )
+    .join('');
+  const say = labReadout(state.defaultPolicy, row, lab.kind);
+  const note = { moving: 'Still running: this can change until the lines go flat.', settled: 'The order has held for the last few points of the race.', final: `Final after ${count(t.lists)} lists.` }[phase];
+  return (
+    `<div class="lab-side"><div class="lab-tiles">${tiles}</div>` +
+    `<div class="lab-say"><h3>what this says</h3><p><b>Who leads:</b> ${say.who}</p><p><b>How much it matters:</b> ${say.much}</p><p><b>Why:</b> ${say.why}</p><p class="muted">${note}</p></div></div>`
   );
 }
 // Share of lists with the anomaly and the clearest one found.
@@ -152,7 +206,7 @@ function belady(t: LabTotals | null): [string, string] {
 function status(): string {
   const { lists, target } = progress();
   const done = `${count(lists)} of ${count(target)} lists of each type`;
-  if (lab.status === 'done') return `${done} · ${(lab.ms / 1000).toFixed(1)} s`;
+  if (lab.status === 'done') return `${done} · ${span(lab.ms / 1000)}`;
   if (lab.status === 'stopped') return `stopped at ${done}`;
   if (lab.status === 'failed') return `failed after ${done}`;
   return lab.status === 'running' ? done : '';
@@ -200,6 +254,10 @@ function watchHow(): void {
 export function renderLab(): void {
   markOn('lab-kind', lab.kind);
   markOn('lab-show', lab.show);
+  markOn('lab-size', String(lab.size));
+  // The size is fixed while a run is going.
+  document.querySelectorAll<HTMLButtonElement>('[data-action="lab-size"]').forEach((b) => (b.disabled = lab.status === 'running'));
+  setText($('labSizeNote'), sizeNote());
   setText($('labRun'), lab.status === 'running' ? 'Stop' : 'Run');
   setText($('labNote'), ABOUT[lab.kind]);
   const t = lab.totals[lab.kind];
@@ -207,6 +265,7 @@ export function renderLab(): void {
   $('labProgress').hidden = lab.status === 'idle';
   $('labFill').style.width = `${(lists / target) * 100}%`;
   $('labBar').setAttribute('aria-valuenow', String(lists));
+  $('labBar').setAttribute('aria-valuemax', String(target));
   $('labCount').textContent = status();
   const empty = lab.status === 'failed' ? FAILED : lab.status === 'running' ? 'Starting…' : INTRO;
   const avg = t ? averages(t) : null;
@@ -220,6 +279,13 @@ export function renderLab(): void {
   put('labExample', example);
   enter(t !== null && t !== undefined);
   watchHow();
+}
+
+// What the picked size means in time here, before and after a run.
+function sizeNote(): string {
+  const cores = workersHere();
+  const per = `${count(lab.size)} lists of each type is ${compact(lab.size * 2 * REQUESTS_PER_LIST)} page requests`;
+  return `${per}: about ${span(estimateSeconds(lab.size, cores))} on ${cores} worker${cores === 1 ? '' : 's'}.`;
 }
 
 let pending = 0;
@@ -239,6 +305,9 @@ export function toggleLab(): void {
     startLab(
       () => new Worker(new URL('../core/lab.worker.ts', import.meta.url), { type: 'module' }) as unknown as LabWorker,
       update,
+      undefined,
+      workersHere(),
+      lab.size,
     );
   renderLab();
 }

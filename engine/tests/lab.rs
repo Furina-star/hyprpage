@@ -48,8 +48,8 @@ fn lists_use_pages_zero_to_seven_and_reuse_repeats_more() {
 #[test]
 fn totals_do_not_depend_on_batch_size() {
     for kind in KINDS {
-        let mut whole = LabRun::new(kind);
-        let mut parts = LabRun::new(kind);
+        let mut whole = LabRun::new(kind, 100_000);
+        let mut parts = LabRun::new(kind, 100_000);
         let a = whole.step(1000).clone();
         for _ in 0..4 {
             parts.step(250);
@@ -62,7 +62,7 @@ fn totals_do_not_depend_on_batch_size() {
 // The example handed to the simulator must show the anomaly there too.
 #[test]
 fn example_is_a_real_anomaly() {
-    let mut lab = LabRun::new(ListKind::Equal);
+    let mut lab = LabRun::new(ListKind::Equal, 100_000);
     let totals = lab.step(3000);
     let ex = totals
         .example
@@ -78,7 +78,7 @@ fn example_is_a_real_anomaly() {
 // Averages are sums over lists: OPT can never fault more than a real policy.
 #[test]
 fn optimal_never_loses() {
-    let mut lab = LabRun::new(ListKind::Reused);
+    let mut lab = LabRun::new(ListKind::Reused, 100_000);
     for row in lab.step(500).faults {
         assert!(row[..4].iter().all(|&f| f >= row[4]), "{row:?}");
         assert!(row[4] >= 500, "every list faults at least once");
@@ -89,11 +89,7 @@ fn optimal_never_loses() {
 #[test]
 fn trace_is_the_nth_list_of_the_run() {
     for kind in KINDS {
-        let mut rng = Rng::new(match kind {
-            ListKind::Reused => 0x0068_7970_7270_6167,
-            ListKind::Equal => 0x6571_7561_6C70_6167,
-        });
-        let lists: Vec<_> = (0..4).map(|_| lab_list(kind, &mut rng)).collect();
+        let lists: Vec<_> = (0..4).map(|n| list_at(kind, n)).collect();
         for (n, list) in lists.iter().enumerate() {
             for frames in [2, 3, 6] {
                 let trace = lab_trace(kind, frames, n as u32);
@@ -107,4 +103,54 @@ fn trace_is_the_nth_list_of_the_run() {
             }
         }
     }
+}
+
+// The allocation-free counters the Lab runs on must give exactly what the step-by-step engine gives.
+#[test]
+fn fast_counters_match_the_reference_engine() {
+    for kind in KINDS {
+        for index in 0..4000 {
+            let list = list_at(kind, index);
+            let refs: Vec<u8> = list.iter().map(|&p| p as u8).collect();
+            for frames in 1..=8 {
+                for policy in Policy::ALL {
+                    assert_eq!(fast_faults(policy, frames, &refs), count_faults(policy, frames, &list), "{policy:?} {frames} {list:?}");
+                }
+                assert_eq!(fast_lru_all(&refs)[frames - 1], count_faults(Policy::Lru, frames, &list), "lru all {frames} {list:?}");
+                assert_eq!(fast_optimal(frames, &refs), optimal_faults(frames, &list), "opt {frames} {list:?}");
+            }
+        }
+    }
+}
+
+// Slices counted on their own and added in any order are the whole run, example included.
+#[test]
+fn slices_add_up_to_the_whole_run() {
+    for kind in KINDS {
+        let whole = lab_range(kind, 0, 3000, 100_000);
+        // An empty slice to merge into.
+        let mut parts = lab_range(kind, 0, 0, 100_000);
+        let cuts = [0, 1, 2, 700, 701, 1900, 3000];
+        let mut slices: Vec<_> = cuts.windows(2).map(|w| lab_range(kind, w[0], w[1], 100_000)).collect();
+        slices.reverse();
+        slices.swap(1, 3);
+        for slice in &slices {
+            parts.merge(slice);
+        }
+        assert_eq!(parts, whole);
+        assert_eq!(whole.example_at.is_some(), whole.example.is_some());
+    }
+}
+
+#[test]
+fn a_list_depends_only_on_its_kind_and_position() {
+    assert_eq!(list_at(ListKind::Equal, 41), list_at(ListKind::Equal, 41));
+    assert_ne!(list_at(ListKind::Equal, 41), list_at(ListKind::Equal, 42));
+    assert_ne!(list_at(ListKind::Equal, 5), list_at(ListKind::Reused, 5));
+}
+
+#[test]
+fn a_run_never_goes_past_its_target_or_the_limit() {
+    assert_eq!(lab_range(ListKind::Equal, 0, 50, 10).lists, 10);
+    assert_eq!(LabRun::new(ListKind::Equal, u32::MAX).step(0).target, MAX_LISTS);
 }

@@ -1,12 +1,14 @@
 //! The Lab experiment: many generated reference strings, faults counted without step snapshots.
 
-use crate::analysis::{optimal_faults, optimal_replay};
+use crate::analysis::optimal_replay;
+use crate::fast::{fast_faults, fast_lru_all, fast_optimal};
 use crate::policy::{victim, Policy};
 use crate::sim::FrameSlot;
 use serde::Serialize;
 
-// Shape of the experiment, fixed so that every visit shows the same numbers.
-const LISTS: u32 = 100_000;
+// Shape of the experiment, fixed so that every visit shows the same numbers for the same number of lists. The most
+// lists a run may have keeps every sum below `u32::MAX` (at most 32 faults per list).
+pub const MAX_LISTS: u32 = 100_000_000;
 const LIST_LEN: usize = 32;
 const PAGES: u32 = 8;
 const MIN_FRAMES: usize = 2;
@@ -81,6 +83,21 @@ fn other_page(taken: &[u32], rng: &mut Rng) -> u32 {
     }
 }
 
+// Where a run of this kind starts its generator.
+fn base_seed(kind: ListKind) -> u64 {
+    match kind {
+        ListKind::Reused => 0x0068_7970_7270_6167,
+        ListKind::Equal => 0x6571_7561_6C70_6167,
+    }
+}
+
+// The list at position `index` of a run (from 0). Each list is seeded from its kind and position alone, so any slice
+// of a run can be made on its own, on any thread, and still gives the same lists.
+pub fn list_at(kind: ListKind, index: u32) -> [u32; LIST_LEN] {
+    let seed = base_seed(kind) ^ u64::from(index).wrapping_mul(0xD1B5_4A32_D192_ED03);
+    lab_list(kind, &mut Rng::new(seed))
+}
+
 // Plays one policy over a list without recording snapshots, ranked exactly like `run`;
 // `seen` gets true for every hit and false for every miss, in request order.
 pub(crate) fn replay(policy: Policy, frame_count: usize, refs: &[u32], mut seen: impl FnMut(bool)) {
@@ -125,11 +142,7 @@ pub struct LabTrace {
 
 // The list a run of this kind generates at position `index` (from 0), played by every algorithm.
 pub fn lab_trace(kind: ListKind, frame_count: usize, index: u32) -> LabTrace {
-    let mut run = LabRun::new(kind);
-    for _ in 0..index {
-        lab_list(kind, &mut run.rng);
-    }
-    let list = lab_list(kind, &mut run.rng);
+    let list = list_at(kind, index);
     let mut hits: [Vec<bool>; 5] = Default::default();
     for (row, policy) in hits.iter_mut().zip(Policy::ALL) {
         replay(policy, frame_count, &list, |hit| row.push(hit));
@@ -190,73 +203,116 @@ pub struct LabTotals {
     pub target: u32,
     // Per frame count: FIFO, LRU, LFU, MFU, OPT.
     pub faults: [[u32; 5]; FRAME_COUNTS],
-    // Lists showing Belady's anomaly, and the one with the largest rise.
+    // Lists showing Belady's anomaly, and the one with the largest rise (and its position in the run).
     pub belady: u32,
     pub example: Option<LabExample>,
+    pub example_at: Option<u32>,
 }
 
-// One list type's experiment, advanced in batches.
+impl LabTotals {
+    fn empty(target: u32) -> LabTotals {
+        LabTotals {
+            lists: 0,
+            target: target.min(MAX_LISTS),
+            faults: [[0; 5]; FRAME_COUNTS],
+            belady: 0,
+            example: None,
+            example_at: None,
+        }
+    }
+
+    // Faults the kept example adds with its extra frame.
+    fn rise(&self) -> u32 {
+        self.example
+            .as_ref()
+            .map_or(0, |e| e.faults_to - e.faults_from)
+    }
+
+    // Add another slice of the same run. The kept example is the largest rise, the earliest list on a tie, so the
+    // result is the same whatever the slicing and the order.
+    pub fn merge(&mut self, other: &LabTotals) {
+        self.lists += other.lists;
+        self.belady += other.belady;
+        for (row, add) in self.faults.iter_mut().zip(&other.faults) {
+            for (sum, n) in row.iter_mut().zip(add) {
+                *sum += n;
+            }
+        }
+        let (mine, theirs) = (self.rise(), other.rise());
+        if theirs > mine || (theirs == mine && theirs > 0 && other.example_at < self.example_at) {
+            self.example = other.example.clone();
+            self.example_at = other.example_at;
+        }
+    }
+}
+
+// Count list number `index` into `totals`.
+fn tally(kind: ListKind, totals: &mut LabTotals, index: u32) {
+    let list = list_at(kind, index);
+    let mut refs = [0u8; LIST_LEN];
+    for (to, &page) in refs.iter_mut().zip(&list) {
+        *to = page as u8;
+    }
+    let mut fifo = [0; FRAME_COUNTS];
+    // LRU for every frame count comes from one pass.
+    let lru = fast_lru_all(&refs);
+    for (i, row) in totals.faults.iter_mut().enumerate() {
+        let frames = MIN_FRAMES + i;
+        for (col, policy) in Policy::ALL.into_iter().enumerate() {
+            let misses = if policy == Policy::Lru {
+                lru[frames - 1]
+            } else {
+                fast_faults(policy, frames, &refs)
+            };
+            row[col] += misses;
+            if policy == Policy::Fifo {
+                fifo[i] = misses;
+            }
+        }
+        row[4] += fast_optimal(frames, &refs);
+    }
+    totals.lists += 1;
+    if let Some(i) = largest_rise(&fifo) {
+        totals.belady += 1;
+        let rise = fifo[i + 1] - fifo[i];
+        // Keep the first list with the largest rise.
+        if rise > totals.rise() {
+            totals.example = Some(example(&list, &fifo, i));
+            totals.example_at = Some(index);
+        }
+    }
+}
+
+// The totals of lists `from` up to `to` (never past `target`) of one kind, counted on their own.
+pub fn lab_range(kind: ListKind, from: u32, to: u32, target: u32) -> LabTotals {
+    let mut totals = LabTotals::empty(target);
+    for index in from..to.min(totals.target) {
+        tally(kind, &mut totals, index);
+    }
+    totals
+}
+
+// One list type's experiment from the first list on, advanced in batches.
 pub struct LabRun {
     kind: ListKind,
-    rng: Rng,
     totals: LabTotals,
 }
 
 impl LabRun {
-    pub fn new(kind: ListKind) -> LabRun {
-        let seed = match kind {
-            ListKind::Reused => 0x0068_7970_7270_6167,
-            ListKind::Equal => 0x6571_7561_6C70_6167,
-        };
+    pub fn new(kind: ListKind, target: u32) -> LabRun {
         LabRun {
             kind,
-            rng: Rng::new(seed),
-            totals: LabTotals {
-                lists: 0,
-                target: LISTS,
-                faults: [[0; 5]; FRAME_COUNTS],
-                belady: 0,
-                example: None,
-            },
+            totals: LabTotals::empty(target),
         }
     }
 
     // Run up to `lists` more lists, never past the target.
     pub fn step(&mut self, lists: u32) -> &LabTotals {
-        for _ in 0..lists.min(LISTS - self.totals.lists) {
-            self.one();
+        let from = self.totals.lists;
+        let to = from.saturating_add(lists).min(self.totals.target);
+        for index in from..to {
+            tally(self.kind, &mut self.totals, index);
         }
         &self.totals
-    }
-
-    // Generate one list and add its counts.
-    fn one(&mut self) {
-        let list = lab_list(self.kind, &mut self.rng);
-        let totals = &mut self.totals;
-        let mut fifo = [0; FRAME_COUNTS];
-        for (i, row) in totals.faults.iter_mut().enumerate() {
-            let frames = MIN_FRAMES + i;
-            for (col, policy) in Policy::ALL.into_iter().enumerate() {
-                let misses = count_faults(policy, frames, &list);
-                row[col] += misses;
-                if policy == Policy::Fifo {
-                    fifo[i] = misses;
-                }
-            }
-            row[4] += optimal_faults(frames, &list);
-        }
-        totals.lists += 1;
-        if let Some(i) = largest_rise(&fifo) {
-            totals.belady += 1;
-            let rise = fifo[i + 1] - fifo[i];
-            // Keep the first list with the largest rise.
-            let kept = totals
-                .example
-                .as_ref()
-                .map_or(0, |e| e.faults_to - e.faults_from);
-            if rise > kept {
-                totals.example = Some(example(&list, &fifo, i));
-            }
-        }
     }
 }

@@ -2,11 +2,13 @@
 //! JavaScript through wasm-bindgen.
 
 mod analysis;
+mod fast;
 mod lab;
 mod policy;
 mod sim;
 
 pub use analysis::*;
+pub use fast::{fast_faults, fast_lru_all, fast_optimal};
 pub use lab::*;
 pub use policy::{Policy, DEFAULT_POLICY};
 pub use sim::*;
@@ -96,24 +98,14 @@ pub fn lab_example(kind: &str, frames: usize, index: u32) -> Result<JsValue, JsV
     to_js(&lab_trace(kind, frames, index))
 }
 
-// The Lab experiment for one list type ("reused" or "equal"), driven from a Web Worker.
+// The totals of lists `from` up to `to` of one Lab list type ("reused" or "equal"), for a run of `target` lists;
+// each Web Worker counts its own slices and the page adds them up.
 #[wasm_bindgen]
-pub struct Lab(LabRun);
-
-#[wasm_bindgen]
-impl Lab {
-    #[wasm_bindgen(constructor)]
-    pub fn new(kind: &str) -> Result<Lab, JsValue> {
-        let kind = match kind {
-            "reused" => ListKind::Reused,
-            "equal" => ListKind::Equal,
-            _ => return Err(JsValue::from_str("unknown list type")),
-        };
-        Ok(Lab(LabRun::new(kind)))
-    }
-
-    // Run the next batch and return the totals so far.
-    pub fn step(&mut self, lists: u32) -> Result<JsValue, JsValue> {
-        to_js(self.0.step(lists))
-    }
+pub fn lab_range_totals(kind: &str, from: u32, to: u32, target: u32) -> Result<JsValue, JsValue> {
+    let kind = match kind {
+        "reused" => ListKind::Reused,
+        "equal" => ListKind::Equal,
+        _ => return Err(JsValue::from_str("unknown list type")),
+    };
+    to_js(&lab_range(kind, from, to, target))
 }

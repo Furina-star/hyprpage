@@ -4,6 +4,16 @@
 
 ### Added
 
+- The Lab has a size picker: 10k, 100k, 1M, 10M or 100M lists of each type (100k by default). A note
+  guesses the time on your computer and learns from the last run.
+- The Lab runs on every spare core. Each core is a background worker with its own copy of Rust, and
+  every list is seeded by its own position, so the numbers are the same on any number of cores. On a
+  12-thread machine 100M lists of each type (160 billion page requests) take a minute or two.
+- Beside the Lab's race: six tiles (best so far, your main algorithm, its gap to OPT, whether the
+  order has settled, speed in lists and page requests per second, workers) and a plain-words read-out
+  of who leads, how much it matters and why.
+- In Simulate, when a page flies back from OUT, IN's copy of it dims while OUT hands it over, and the
+  next request fades in afterwards.
 - About Us replaces About Me: the five people behind hyprpage, with GitHub profiles for three of
   them and a lettered placeholder for the two without an account. The avatars ship with the app.
 - Main algorithm: FIFO unless you choose another in Settings. Simulate and Table follow it.
@@ -14,8 +24,8 @@
   uses (`lab_example` in the engine), "Next list" shows another, and the totals show who faulted least.
   After a run the Lab shows the main algorithm's average faults.
 - The Lab's "race": while Run works, a chart shows each algorithm's running average after 1, 2, 4 ... up
-  to 100,000 lists (log scale), rough at first and steady at the end. The first batches are small so
-  the early points are real, then batches grow to 1,000.
+  to the size of the run (log scale), rough at first and steady at the end. The first lists are
+  counted one at a time so the early points are real.
 - Simulate has an IN tray (the next request) and an OUT tray (the swap disk) either side of the memory
   slots. On a miss the victim leaves its slot for OUT, then the new page travels IN to the slot, in
   straight lines under 0.6 s; a hit only brightens its slot. Stepping back, jumping, fast playback and
@@ -29,6 +39,9 @@
 
 ### Changed
 
+- The Lab counts faults with allocation-free Rust kernels built with `opt-level = 3`, about three
+  times faster per core than before. Its lists now come from per-list seeds, so averages differ in
+  the second decimal from earlier versions (FIFO 12.54, LRU 11.74 with 3 slots on 100k lists).
 - Playback speeds are 1× one step every 1.2 s (0.5× 2.4 s, 2× 0.6 s, 4× 0.3 s), snappy but still
   readable. The fades and the hit wash last about 0.25 to 0.3 s. The lane motion is skipped at 4×.
 - The page that travels between IN, a slot and OUT is now only its icon (its number without apps),

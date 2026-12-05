@@ -137,12 +137,17 @@ explains the rows in a tooltip.
 
 **Lab** shows how the policies do on average, not on one list. The page opens on its controls; the
 "How it works" drawer above them explains a page fault and plays one real list of 32 requests through
-all five algorithms at once (**Next list** shows another). Press **Run**: a background worker
-counts faults for FIFO, LRU, LFU, MFU and OPT on 100,000 lists of each type, 32 requests each (pages
-0 to 7), with 2 to 6 frames. It takes about five seconds on a laptop, and **Stop** keeps what was
-counted. While it runs, a chart shows each algorithm's average settling as the lists pile up. After a run, a line gives the main algorithm's average faults per list at the current frame count, and
-the table, bars and lines list the main algorithm first. The Lab generates its own lists and ignores
-your references and apps.
+all five algorithms at once (**Next list** shows another). Pick a **size** (10k, 100k, 1M, 10M or 100M
+lists of each type; 100k by default) and press **Run**. Rust counts faults for FIFO, LRU, LFU, MFU and
+OPT on that many lists of 32 requests each (pages 0 to 7), with 2 to 6 frames, split over one
+background worker per spare core, so the page stays smooth. A note under the controls guesses the time
+on your computer; on a 12-thread machine 100k takes about a second and 100M (160 billion page
+requests) a minute or two. **Stop** keeps what was counted. While it runs, a chart shows each
+algorithm's average settling as the lists pile up, and beside it six tiles (best so far, your main
+algorithm, its gap to OPT, whether the order has settled, speed in lists and page requests per second,
+workers) and a few plain sentences say what the numbers mean. After a run, a line gives the main
+algorithm's average faults per list at the current frame count, and the table, bars and lines list the
+main algorithm first. The Lab generates its own lists and ignores your references and apps.
 
 - **reused pages:** three pages are current at a time and 80% of requests ask for one of them, like
   a program working in one area. Here the policies separate.
@@ -150,10 +155,10 @@ your references and apps.
 
 "show" switches between a table (the best policy filled, and any within 0.2% of it), bars for the
 frame count set in the top rows, and lines against the frame count. The seed is fixed, so every
-visit gives the same numbers. Below, the Lab reports the share of lists where FIFO gets more faults
+visit gives the same numbers, on any number of cores (every list is seeded by its own position). Below, the Lab reports the share of lists where FIFO gets more faults
 with one more frame, and "load into simulator" opens the clearest one in Analyze.
 
-![Lab: 100,000 lists per type, averaged, with Belady's anomaly count](docs/images/lab.png)
+![Lab: 100,000 lists per type, averaged, with the race, tiles, plain-words read-out and Belady's anomaly count](docs/images/lab.png)
 
 ### Predict mode
 
