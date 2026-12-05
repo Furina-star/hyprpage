@@ -180,6 +180,11 @@
   opacity: 0;
 }
 
+.tray-item.served {
+  opacity: 0.3;
+  transition: opacity 240ms ease-out;
+}
+
 .tray.fresh .tray-item {
   animation: fx-fade 360ms ease-out both;
 }

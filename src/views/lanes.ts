@@ -42,9 +42,9 @@ const SETTLE = 0.7;
 const mark = (page: number): string =>
   `<span class="mark">${state.labels === 'apps' ? appIcon(appOf(page)) : page}</span>`;
 
-// A page in IN: the mark, plus its number small beside an icon.
-const item = (page: number): string =>
-  `<span class="tray-item">${mark(page)}${state.labels === 'apps' ? `<small>${page}</small>` : ''}</span>`;
+// A page in IN: the mark, plus its number small beside an icon. `served` dims it: OUT is handing the page over.
+const item = (page: number, served: boolean): string =>
+  `<span class="tray-item${served ? ' served' : ''}">${mark(page)}${state.labels === 'apps' ? `<small>${page}</small>` : ''}</span>`;
 
 // A page in OUT: only its mark, the page number in the tooltip. `gone` is the page that is flying back out of OUT;
 // pages from `from` on (but not the newest) fade in, as the gap it left closes.
@@ -52,8 +52,8 @@ const swapped = (page: number, gone: number | null, shift: boolean): string =>
   `<span class="tray-item swapped-item${page === gone ? ' gone' : ''}${shift ? ' shifted' : ''}" data-page="${page}" title="page ${page}">${mark(page)}</span>`;
 
 // The next request waits in IN.
-function renderIn(next: number | undefined): void {
-  $('trayInBody').innerHTML = next === undefined ? '<span class="muted">done</span>' : item(next);
+function renderIn(next: number | undefined, served = false): void {
+  $('trayInBody').innerHTML = next === undefined ? '<span class="muted">done</span>' : item(next, served);
 }
 
 // Every swapped page sits in OUT (a page that comes back leaves it), newest last.
@@ -64,8 +64,8 @@ function renderOut(disk: number[], gone: number | null = null, from = Infinity):
   $('trayOut').querySelector<HTMLElement>('.tray-label')!.dataset.count = String(disk.length);
 }
 
-function renderTrays(next: number | undefined, disk: number[], gone: number | null = null): void {
-  renderIn(next);
+function renderTrays(next: number | undefined, disk: number[], gone: number | null = null, served = false): void {
+  renderIn(next, served);
   renderOut(disk, gone);
 }
 
@@ -194,14 +194,19 @@ function start(st: Step, key: string, scale: number, next: number | undefined, d
         renderOut(disk, null, prev.indexOf(into.page));
       };
       const flight = travel(into.page, spot(from, box), spot(to, box), ms, '--cyan', gone, landed);
-      // The icon has left IN: the next request takes its place, and the card's text fades in as the icon nears.
-      running!.left = true;
+      // The next request takes IN's place and the card's text fades in as the icon nears.
+      const showNext = (): void => {
+        running!.left = true;
+        renderIn(next);
+        $('trayIn').classList.add('fresh');
+      };
       if (back) {
+        // OUT hands the page over, so IN's copy dims and gives way to the next request part way through.
         running!.gone = into.page;
         from.closest('.swapped-item')?.classList.add('gone');
-      }
-      renderIn(next);
-      $('trayIn').classList.add('fresh');
+        $('trayInBody').querySelector('.tray-item')?.classList.add('served');
+        setTimeout(() => !dead && showNext(), ms * 0.6);
+      } else showNext();
       setTimeout(() => !dead && phase('settling'), ms * 0.5);
       await flight;
     })();
@@ -217,7 +222,7 @@ function start(st: Step, key: string, scale: number, next: number | undefined, d
 export function renderLanes(st: Step | null, next: number | undefined, disk: number[], key: string, changed: boolean): void {
   if (!changed) {
     // A redraw of the same step keeps the trip's look: the flying page still waits in IN, the card stays marked.
-    renderTrays(running && !running.left ? running.page : next, running ? running.shown : disk, running?.gone ?? null);
+    renderTrays(running && !running.left ? running.page : next, running ? running.shown : disk, running?.gone ?? null, !!running && running.gone !== null && !running.left);
     if (running?.key === key) hold(running.slot, running.phase);
     return;
   }
