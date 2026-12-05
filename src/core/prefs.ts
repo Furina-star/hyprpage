@@ -42,10 +42,6 @@ export interface Prefs {
 const oneOf = <T extends string>(value: string | null, allowed: readonly T[], fallback: T): T =>
   allowed.includes(value as T) ? (value as T) : fallback;
 
-// The policy Simulate and Table follow: the picked one with the switcher on, else the main algorithm.
-export const activePolicy = (s: { defaultPolicy: PolicyId; switcher: boolean; policy: PolicyId }): PolicyId =>
-  s.switcher ? s.policy : s.defaultPolicy;
-
 // Main algorithm priority: ?default= URL param > stored choice > Rust DEFAULT_POLICY.
 export function loadPrefs(
   read: (key: string) => string | null,
