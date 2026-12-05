@@ -44,6 +44,19 @@
 
 ### Changed
 
+- Slot cards keep one design from 2 to 10 slots. Before, the sixth slot switched every card to a slim
+  one (smaller, status hidden, icon over number), so the cards jumped while you set the slot count. Now
+  the columns stay equal on one row and shrink smoothly. The word "slot" and a card's "kick out"
+  button label drop to just the number only in a very narrow card, and the window swaps to slim cards
+  only when it is too narrow for 74 px each.
+- The flying icon has no coloured glow any more: it looked muddy on the light theme. A soft grey
+  shadow lifts it and it is still clear on both themes (it is big, on an arc, and its card is tinted).
+- 4x playback now plays the trip, squeezed into the 300 ms step, instead of skipping it. The card
+  fades and the restore step follow the trip's pace.
+- The next request's icon fades into IN (about 170 ms by hand, shorter while playing) instead of
+  popping in.
+- The "?" tour's highlight on the setup row is one even blue band, not orange patches behind the
+  labels.
 - Slot cards show their status as a small icon in the top-right corner instead of a word: an arrow
   into a tray for a loaded page, a tick for a hit, an arrow out of a box for the next victim. The words
   stay in the tooltip and as hidden text for screen readers, and the legend under the cards shows each
@@ -113,6 +126,7 @@
 
 ### Fixed
 
+- Prev plays no animation: no flash on the slot, no fade on the sentence, swap disk, chip or IN.
 - In Simulate, the slot's name ("slot 0") no longer breaks onto two lines beside a long status tag in a
   narrow card, and a card with two status marks no longer pushes its page below the other cards.
 - A slot whose page is evicted right after a hit no longer shows the incoming page before the OUT

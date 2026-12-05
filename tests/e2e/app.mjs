@@ -62,6 +62,7 @@ await door('new');
 check('door new hides the doors and opens tip 1 on the setup row', !(await onScreen('#doors')) && (await guideShown()) && (await guideText()) === '1. Pick a workload and how many memory slots.' && (await filled('.top .setup')) && (await fills()) === 1, await guideText());
 check('door new stores plain, hints on, seen', (await stored('help')) === 'new' && (await stored('guideSeen')) === '1' && (await onScreen('#purpose')));
 await shot('guide');
+check('the setup tip is one even blue band, not patches', await ev(`(() => { const c = getComputedStyle(document.querySelector('.top .setup')); const [r, , bl] = c.backgroundColor.match(/[\\d.]+/g).map(Number); return bl > r && c.boxShadow.includes(c.backgroundColor) && c.boxShadow.includes('5px'); })()`), await ev(`getComputedStyle(document.querySelector('.top .setup')).boxShadow`));
 await guideClick('guide-next');
 check('tip 2 fills the Next button', (await guideText()) === '2. Press Next ▶ to handle one request.' && (await filled('#view-simulate [data-action="next"]')) && !(await filled('.top .setup')) && (await fills()) === 1, await guideText());
 await guideClick('guide-next');
@@ -305,7 +306,7 @@ check('cards keep their page level when a tag wraps', unevenCards.length === 0, 
 // The slot's name stays on one line even when a long tag shares the head in a narrow card.
 await send('Emulation.setDeviceMetricsOverride', { width: 660, height: 900, deviceScaleFactor: 1, mobile: false });
 const wrappedNames = await ev(`[...document.querySelectorAll('#frames .slot-name')].filter((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().height > 20; }).length`);
-const tagEdges = await ev(`[...document.querySelectorAll('#frames .card')].filter((c) => c.querySelector('.tag')).map((c) => Math.round(c.getBoundingClientRect().right - 14 - [...c.querySelectorAll('.tag')].at(-1).getBoundingClientRect().right))`);
+const tagEdges = await ev(`[...document.querySelectorAll('#frames .card')].filter((c) => c.querySelector('.tag')).map((c) => Math.round(c.getBoundingClientRect().right - 8 - [...c.querySelectorAll('.tag')].at(-1).getBoundingClientRect().right))`);
 await send('Emulation.clearDeviceMetricsOverride');
 check('a slot name never wraps beside a tag', wrappedNames === 0, String(wrappedNames));
 check('status marks end at the card edge', tagEdges.length >= 2 && tagEdges.every((d) => Math.abs(d) <= 2), tagEdges.join(' '));
@@ -1426,6 +1427,13 @@ const longest = await ev(`Math.max(0, ...[...document.querySelectorAll('.btn, .c
 check('effects are shorter than a 4x step (300 ms)', longest > 0 && longest < 0.3, String(longest));
 await key('l');
 check('a new step fades in again', (await popping()) === 1, `${await popping()}`);
+// Going back redraws at once: no wash, no fade on the sentence or the cards, nothing new on the current chip.
+await sleep(500);
+await click('[data-action="prev"]');
+const back = JSON.parse(await ev(`JSON.stringify({ fx: document.querySelectorAll('#frames .card.fx, #say.fx, #swap.fx').length, running: document.getElementById('view-simulate').getAnimations({ subtree: true }).filter((a) => a instanceof CSSAnimation && a.effect.target !== document.getElementById('view-simulate')).map((a) => a.animationName).join() })`));
+check('Prev plays no animation', back.fx === 0 && back.running === '', JSON.stringify(back));
+await click('[data-action="next"]');
+check('Next after Prev animates again', (await popping()) === 1, `${await popping()}`);
 await click('[data-action="settings"]');
 check('the dialog eases in', await ev(`getComputedStyle(document.querySelector('#settings')).animationName !== 'none'`));
 // Switching views and settings pages slides the new one in.
@@ -1572,6 +1580,7 @@ await sleep(60);
 check('a miss first marks the victim slot', (await ev(`document.querySelectorAll('#frames .card.leaving').length`)) === 1 && (await ghosts()) === 0);
 await sleep(400);
 check('a miss sends a chip across', (await ghosts()) >= 1 && (await arriving()) === 1, `${await ghosts()} ${await arriving()}`);
+check('IN fades the next request in as the page leaves', await ev(`!!document.querySelector('#trayInBody .tray-item.arrive')`));
 await sleep(1800);
 check('the chip lands and nothing is left over', (await ghosts()) === 0 && (await arriving()) === 0, `${await ghosts()} ${await arriving()}`);
 // By 85% of its flight the icon is already close to the mark's size, so it never hovers big over a card or the OUT tray.
@@ -1604,6 +1613,17 @@ await sleep(1800);
 const backOut = await outPages();
 check('the returning page has left OUT and the victim took its place', !backOut.split(',').some((p) => p.startsWith('1')) && backOut.includes('2'), backOut);
 check('nothing is left flying after the return', (await ghosts()) === 0 && (await arriving()) === 0, `${await ghosts()} ${await arriving()}`);
+// At 4x the whole trip squeezes into the 300 ms step: the page still flies out while the next flies in.
+await fresh();
+await apply('7 0 1 2 0 3');
+await ev(`window.__seen = 0; const tick = () => { window.__seen = Math.max(window.__seen, document.querySelectorAll('.lane-ghost').length); requestAnimationFrame(tick); }; tick(); const s = document.getElementById('speed'); s.value = '300'; s.dispatchEvent(new Event('change'))`);
+await click('[data-action="play"]');
+await sleep(1700);
+await click('[data-action="play"]');
+const fastSeen = await ev('window.__seen');
+check('4x still flies the page out and the next one in', fastSeen >= 2, String(fastSeen));
+await sleep(500);
+check('4x leaves nothing flying or half drawn', (await ghosts()) === 0 && (await arriving()) === 0, `${await ghosts()} ${await arriving()}`);
 // A hit page that the next miss evicts keeps its card until it lifts off; the replacement only shows once it arrives.
 await fresh();
 await apply('1 2 3 1 4');
@@ -1626,9 +1646,19 @@ await apply('1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16');
 for (let i = 0; i < 16; i++) await key('l');
 await sleep(1800);
 const tenRow = JSON.parse(await ev(`JSON.stringify({many: document.getElementById('frames').classList.contains('many'), tops: [...document.querySelectorAll('#frames .card')].map((c) => Math.round(c.getBoundingClientRect().top)), out: document.querySelectorAll('#trayOutBody .swapped-item').length, label: getComputedStyle(document.querySelector('#trayOut .tray-label'), '::after').content, h: document.getElementById('lane').getBoundingClientRect().height})`));
-check('ten slots sit on one row', tenRow.many && tenRow.tops.length === 10 && new Set(tenRow.tops).size === 1 && tenRow.h < 200, JSON.stringify(tenRow));
+check('ten slots sit on one row', !tenRow.many && tenRow.tops.length === 10 && new Set(tenRow.tops).size === 1 && tenRow.h < 200, JSON.stringify(tenRow));
 check('slim cards carry no coloured strip along their top', await ev(`[...document.querySelectorAll('#frames .card')].every((c) => getComputedStyle(c, '::before').content === 'none')`));
 check('OUT keeps every swapped page and counts them', tenRow.out === 6 && tenRow.label.includes('6'), JSON.stringify(tenRow));
+// Adding a slot never switches the cards to another design: same arrangement, one row, nothing past the card edge.
+const looks = [];
+for (let n = 10; n >= 2; n--) {
+  while ((await text('#framesVal')) !== String(n)) await click('[data-action="frames-dec"]');
+  looks.push(
+    await ev(`JSON.stringify((() => { const f = document.getElementById('frames'); const cs = [...f.querySelectorAll('.card')]; const c = cs[0]; const r = c.getBoundingClientRect(); const over = cs.some((x) => { const b = x.getBoundingClientRect(); return [...x.querySelectorAll('.slot-name, .tag, .mark-icon, .icon, .num, .card-app')].some((e) => e.getBoundingClientRect().right > b.right + 0.5 || e.getBoundingClientRect().left < b.left - 0.5); }); return { n: ${n}, many: f.classList.contains('many'), id: getComputedStyle(c.querySelector('.card-id')).flexDirection, head: getComputedStyle(c.querySelector('.card-head')).justifyContent, rows: new Set(cs.map((x) => Math.round(x.getBoundingClientRect().top))).size, over }; })())`),
+  );
+}
+const looked = looks.map((l) => JSON.parse(l));
+check('2 to 10 slots keep one card design, on one row, inside their cards', looked.every((l) => !l.many && l.id === 'row' && l.head === 'space-between' && l.rows === 1 && !l.over), looks.join(' '));
 // On a wide screen the window is zoomed; the icon must still land on the mark of the slot, and OUT's mark, not beside them.
 await screen(1920, 900);
 await fresh();

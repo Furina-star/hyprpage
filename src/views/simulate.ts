@@ -23,6 +23,8 @@ let timelineKey = '';
 let shownCursor = -1;
 // The step last drawn, so step effects play only when it changes.
 let drawnStep = '';
+let drawnBase = '';
+let drawnCursor = 0;
 let shownExplain = '';
 
 let dockApps: number[] | null = null;
@@ -99,7 +101,7 @@ function explainHtml(sim: Simulation, st: Step | null): string {
 }
 
 // Draw the sentence; a redraw of the same step is not written again, so it is not announced twice.
-function renderExplain(sim: Simulation, st: Step | null, changed: boolean): void {
+function renderExplain(sim: Simulation, st: Step | null, changed: boolean, animate: boolean): void {
   const html = explainHtml(sim, st);
   const right = st && state.predict ? state.score.get(st.step) : undefined;
   const feedback = right === undefined ? '' : `<span class="judge ${right ? 'ok' : 'no'}">${right ? 'Right.' : 'Wrong.'}</span> `;
@@ -107,7 +109,7 @@ function renderExplain(sim: Simulation, st: Step | null, changed: boolean): void
     hideTip();
     $('explain').innerHTML = shownExplain = feedback + html;
   }
-  $('say').className = `say ${st ? (st.is_hit ? 'hit' : 'miss') : 'idle'}${changed ? ' fx' : ''}`;
+  $('say').className = `say ${st ? (st.is_hit ? 'hit' : 'miss') : 'idle'}${animate ? ' fx' : ''}`;
   markOn('explain', state.explain);
 }
 
@@ -209,12 +211,16 @@ function followPick(was: Element | null): void {
 const head = (i: number | null): string =>
   state.explain === 'plain' ? `${word('slot', 'plain')} ${i}` : `${word('slot', 'tech')}${i}`;
 
+// A card's name with its word in its own span, so a narrow card can keep only the number.
+const slotName = (i: number | null): string =>
+  `<span class="slot-name"><span class="slot-word">${state.explain === 'plain' ? word('slot', 'plain') + ' ' : word('slot', 'tech')}</span>${i}</span>`;
+
 // A card's status as an icon; the words stay in the tooltip and as hidden text for screen readers.
 const mark = (kind: 'hit' | 'loaded' | 'victim', words: string): string =>
   `<span class="tag ${kind}" title="${words}">${markIcon(kind)}<span class="sr">${words}</span></span>`;
 
 // Memory cards for the current step.
-function renderFrames(sim: Simulation, st: Step | null, changed: boolean): void {
+function renderFrames(sim: Simulation, st: Step | null, animate: boolean): void {
   const frames = st ? st.frames : Array(sim.frame_count).fill(null);
   // The order hint sits in the tooltip, and shows in the line itself only in Technical mode.
   const queue = $('queue');
@@ -225,13 +231,13 @@ function renderFrames(sim: Simulation, st: Step | null, changed: boolean): void 
   $('frames').innerHTML = (frames as Step['frames'])
     .map((f, i) => {
       if (!f)
-        return `<div class="card empty" data-slot="${i}"><div class="card-head"><span class="slot-name">${head(i)}</span></div><div class="card-id">—</div><div class="card-app">free</div><div class="card-meta">&nbsp;</div></div>`;
+        return `<div class="card empty" data-slot="${i}"><div class="card-head">${slotName(i)}</div><div class="card-id">—</div><div class="card-app">free</div><div class="card-meta">&nbsp;</div></div>`;
       const cls: string[] = [];
       const tags: string[] = [];
       if (st && i === st.hit_or_loaded_slot) {
         const kind = st.is_hit ? 'hit' : 'loaded';
         cls.push(kind);
-        if (changed) cls.push('fx');
+        if (animate) cls.push('fx');
         tags.push(mark(kind, kind.toUpperCase()));
       }
       if (!state.predict && st && i === st.next_evict_slot) {
@@ -239,7 +245,7 @@ function renderFrames(sim: Simulation, st: Step | null, changed: boolean): void 
         tags.push(mark('victim', word('kicked', state.explain)));
       }
       const verb = state.explain === 'plain' ? 'kick out' : 'evict';
-      const pick = state.pendingMiss ? `<button class="btn pick" data-action="victim" data-v="${i}">${verb} ${head(i)}</button>` : '';
+      const pick = state.pendingMiss ? `<button class="btn pick" data-action="victim" data-v="${i}" aria-label="${verb} ${head(i)}" title="${verb} ${head(i)}"><span class="pick-verb">${verb} </span>${head(i)}</button>` : '';
       // The icon is trusted markup; only the label text is escaped.
       const apps = state.labels === 'apps';
       const app = apps ? esc(appName(f.page_id)) : `page ${f.page_id}`;
@@ -250,7 +256,7 @@ function renderFrames(sim: Simulation, st: Step | null, changed: boolean): void 
       // The in / used / freq line shows in Technical mode; the tooltip carries it otherwise.
       const meta = `in: t${f.loaded_at} · used: t${f.last_used_at} · freq: ${f.freq}`;
       return (
-        `<div class="card ${cls.join(' ')}" data-slot="${i}" title="${meta}"><div class="card-head"><span class="slot-name">${head(i)}</span><span class="tags">${tags.join('')}</span></div>` +
+        `<div class="card ${cls.join(' ')}" data-slot="${i}" title="${meta}"><div class="card-head">${slotName(i)}<span class="tags">${tags.join('')}</span></div>` +
         `<div class="card-id">${id}</div><div class="card-app">${app}</div>` +
         `<div class="card-meta">${meta}</div>${pick}</div>`
       );
@@ -260,16 +266,17 @@ function renderFrames(sim: Simulation, st: Step | null, changed: boolean): void 
   followPick(was);
 }
 
-// Roomy cards need 150 px each; when that many would wrap to a second row, the cards become slim columns that stay on
-// one row (phones keep the stacked layout and scroll as a page).
+// The cards share one row in equal columns and shrink as slots are added; only a window too narrow for 66 px each
+// (not a phone, which stacks and scrolls as a page) swaps them for slim columns.
 function fitCards(): void {
   const f = $('frames');
   const width = f.clientWidth;
-  if (width) f.classList.toggle('many', !matchMedia('(max-width: 700px)').matches && f.children.length * 158 - 8 > width);
+  f.style.setProperty('--n', String(f.children.length));
+  if (width) f.classList.toggle('many', !matchMedia('(max-width: 700px)').matches && f.children.length * 74 - 8 > width);
 }
 
 // Which page moved between swap and VRAM on this step; a hit moves nothing, so its line stays empty.
-function renderTransfer(st: Step | null, changed: boolean): void {
+function renderTransfer(st: Step | null, animate: boolean): void {
   const label = (p: number) => `<b>${esc(pageLabel(p, state.labels))}</b>`;
   let html: string;
   if (!st) html = '';
@@ -283,7 +290,7 @@ function renderTransfer(st: Step | null, changed: boolean): void {
   $('transfer').innerHTML = html;
   const disk = st ? st.swap_disk : [];
   // The page evicted on this step is the last one on the swap disk.
-  $('swap').classList.toggle('fx', changed && st !== null && st.evicted_page !== null);
+  $('swap').classList.toggle('fx', animate && st !== null && st.evicted_page !== null);
   $('swap').innerHTML =
     'swap disk: ' + (disk.length ? disk.map((p) => `<span class="swapped">${esc(pageLabel(p, state.labels))}</span>`).join('') : 'empty');
 }
@@ -310,16 +317,23 @@ export function renderSimulate(): void {
   const st = currentStep();
   const key = `${state.version}|${state.policy}|${state.frames}|${state.cursor}`;
   const changed = key !== drawnStep;
+  // Going back to an earlier step of the same run redraws at once: nothing fades, washes or flies.
+  const base = `${state.version}|${state.policy}|${state.frames}`;
+  const back = changed && base === drawnBase && state.cursor < drawnCursor;
   drawnStep = key;
+  drawnBase = base;
+  drawnCursor = state.cursor;
+  if (changed) $('view-simulate').classList.toggle('still', back);
+  const animate = changed && !back;
   renderDock();
   renderTimeline(sim);
   $('stepLbl').textContent = `step ${state.cursor} / ${sim.reference.length}`;
   fitSay(sim);
-  renderExplain(sim, st, changed);
+  renderExplain(sim, st, changed, animate);
   renderNextUp(sim, st);
   renderPredict(sim);
-  renderFrames(sim, st, changed);
-  renderTransfer(st, changed);
+  renderFrames(sim, st, animate);
+  renderTransfer(st, animate);
   renderLanes(st, sim.reference[state.cursor], st ? st.swap_disk : [], key, changed);
   renderCounts();
   setText($('playBtn'), state.playing ? '❚❚ Pause' : '▶ Play');

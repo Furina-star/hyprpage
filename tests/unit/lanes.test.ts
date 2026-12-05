@@ -36,7 +36,7 @@ test('a replacement sends the victim out first, then brings the new page in', ()
   ]);
 });
 
-test('full pace by hand, shorter while playing, skipped when too fast', () => {
+test('full pace by hand, shorter while playing, still played at the fastest speed', () => {
   const moves = planMoves(step({ evicted_page: 7, evicted_from_slot: 1 }));
   assert.equal(fullMs(moves), MARK_MS + Math.max(OUT_MS, IN_DELAY_MS + IN_MS));
   assert.equal(laneScale(moves, Infinity), 1);
@@ -44,7 +44,9 @@ test('full pace by hand, shorter while playing, skipped when too fast', () => {
   const slow = laneScale(moves, 1200);
   assert.ok(slow > 0.35 && slow < 1.1);
   assert.ok(laneScale(moves, 600) > 0);
-  assert.equal(laneScale(moves, 300), 0);
+  // The fastest speed (300 ms a step) squeezes the whole motion into the step instead of dropping it.
+  const fast = laneScale(moves, 300);
+  assert.ok(fast > 0 && (fullMs(moves) * fast) <= 300);
   assert.equal(laneScale([], 1200), 0);
 });
 

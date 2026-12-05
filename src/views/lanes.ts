@@ -53,9 +53,15 @@ const item = (page: number, served: boolean): string =>
 const swapped = (page: number, gone: number | null, shift: boolean): string =>
   `<span class="tray-item swapped-item${page === gone ? ' gone' : ''}${shift ? ' shifted' : ''}" data-page="${page}" title="page ${page}">${mark(page)}</span>`;
 
-// The next request waits in IN.
-function renderIn(next: number | undefined, served = false): void {
+// The request last drawn in IN, so only a different one fades in and a redraw of the same one stays still.
+let shownIn = '';
+
+// The next request waits in IN; when it is a new one and `animate` is set, its icon fades in quickly.
+function renderIn(next: number | undefined, served = false, animate = false): void {
+  const key = `${next}|${state.labels}`;
   $('trayInBody').innerHTML = next === undefined ? '<span class="muted">done</span>' : item(next, served);
+  if (animate && key !== shownIn && !reduced()) $('trayInBody').querySelector('.tray-item')?.classList.add('arrive');
+  shownIn = key;
 }
 
 // Every swapped page sits in OUT (a page that comes back leaves it), newest last.
@@ -66,8 +72,8 @@ function renderOut(disk: number[], gone: number | null = null, from = Infinity):
   $('trayOut').querySelector<HTMLElement>('.tray-label')!.dataset.count = String(disk.length);
 }
 
-function renderTrays(next: number | undefined, disk: number[], gone: number | null = null, served = false): void {
-  renderIn(next, served);
+function renderTrays(next: number | undefined, disk: number[], gone: number | null = null, served = false, animate = false): void {
+  renderIn(next, served, animate);
   renderOut(disk, gone);
 }
 
@@ -112,7 +118,7 @@ const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 // One icon flying along a gentle arc. It starts as the very mark it leaves and ends as the very mark it lands on
 // (same place, same size, no glow), so the real mark is shown in the same frame and nothing pops. It is big only in
 // the first part: by SETTLE it has shrunk to the mark's size, so it never hovers large over the card or the OUT tray.
-async function travel(page: number, a: Spot, b: Spot, ms: number, tint: string, gone: () => boolean, land: () => void): Promise<void> {
+async function travel(page: number, a: Spot, b: Spot, ms: number, gone: () => boolean, land: () => void): Promise<void> {
   const lane = $('lane');
   const apps = state.labels === 'apps';
   const peak = apps ? PEAK : PEAK_TEXT;
@@ -125,7 +131,6 @@ async function travel(page: number, a: Spot, b: Spot, ms: number, tint: string, 
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const lift = Math.min(48, Math.hypot(dx, dy) * 0.16);
-  const glow = getComputedStyle(lane).getPropertyValue(tint).trim();
   // Many short straight pieces of one smooth curve: the speed never dips at the top of the arc.
   const frames: Keyframe[] = [];
   for (let i = 0; i <= SAMPLES; i++) {
@@ -138,7 +143,7 @@ async function travel(page: number, a: Spot, b: Spot, ms: number, tint: string, 
     const k = Math.min(1, bump * 1.8);
     frames.push({
       transform: `translate(${dx * e}px, ${dy * e - lift * arc}px) scale(${scale})`,
-      filter: `drop-shadow(0 ${6 * k}px ${10 * k}px rgba(0, 0, 0, ${0.45 * k})) drop-shadow(0 0 ${18 * k}px color-mix(in srgb, ${glow} ${Math.round(85 * k)}%, transparent))`,
+      filter: `drop-shadow(0 ${5 * k}px ${8 * k}px rgba(0, 0, 0, ${0.3 * k}))`,
       offset: t,
     });
   }
@@ -190,9 +195,9 @@ function start(st: Step, key: string, scale: number, next: number | undefined, d
           const from = card(slot)?.querySelector('.hand');
           const to = $('trayOutBody').querySelector('.swapped-item:last-child .mark');
           phase('lifted');
-          setTimeout(restore, 250);
+          setTimeout(restore, 250 * scale);
           if (!from || !to) return $('trayOut').classList.remove('landing');
-          await travel(out.page, spot(from, box), spot(to, box), OUT_MS * scale, '--red', gone, () => $('trayOut').classList.remove('landing'));
+          await travel(out.page, spot(from, box), spot(to, box), OUT_MS * scale, gone, () => $('trayOut').classList.remove('landing'));
         })()
       : Promise.resolve();
     const inLeg = (async () => {
@@ -215,12 +220,11 @@ function start(st: Step, key: string, scale: number, next: number | undefined, d
         running!.gone = null;
         renderOut(disk, null, prev.indexOf(into.page));
       };
-      const flight = travel(into.page, spot(from, box), spot(to, box), ms, '--cyan', gone, landed);
+      const flight = travel(into.page, spot(from, box), spot(to, box), ms, gone, landed);
       // The next request takes IN's place and the card's text fades in as the icon nears.
       const showNext = (): void => {
         running!.left = true;
-        renderIn(next);
-        $('trayIn').classList.add('fresh');
+        renderIn(next, false, true);
       };
       if (back) {
         // OUT hands the page over, so IN's copy dims and gives way to the next request part way through.
@@ -235,7 +239,6 @@ function start(st: Step, key: string, scale: number, next: number | undefined, d
     await Promise.all([outLeg, inLeg]);
     if (dead) return;
     stop();
-    $('trayIn').classList.remove('fresh');
     if (running?.key === key) running = null;
   })();
 }
@@ -253,13 +256,14 @@ export function renderLanes(st: Step | null, next: number | undefined, disk: num
   }
   running?.stop();
   running = null;
-  $('trayIn').classList.remove('fresh');
   const base = `${state.version}|${state.policy}|${state.frames}`;
   const forward = st !== null && seen.base === base && st.step === seen.step + 1;
   const prev = forward ? seen.disk : disk;
   seen = { base, step: st?.step ?? 0, disk };
   const scale = forward && st && !reduced() ? laneScale(planMoves(st), state.playing ? state.speedMs : Infinity) : 0;
+  // The phases of a short trip are short too: the card's fades follow the pace.
+  $('lane').style.setProperty('--ph', scale ? `${Math.max(50, Math.round(240 * scale))}ms` : '');
   // While a page flies, IN still shows it where it waited; the next request comes in when it leaves.
-  renderTrays(scale && st ? st.page_ref : next, scale && st ? shownDisk(st, prev) : disk);
+  renderTrays(scale && st ? st.page_ref : next, scale && st ? shownDisk(st, prev) : disk, null, false, forward && !scale);
   if (scale && st) start(st, key, scale, next, disk, prev);
 }

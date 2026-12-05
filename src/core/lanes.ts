@@ -13,9 +13,10 @@ export const MARK_MS = 140;
 export const OUT_MS = 520;
 export const IN_DELAY_MS = 220;
 export const IN_MS = 640;
-// Slowest share of a playback step the motion may take, and the pace below which it is skipped.
+// Largest share of a playback step the motion may take, and the pace below which it is skipped (under the fastest
+// speed's 0.255, so even 4x plays a short flight).
 const SHARE = 0.85;
-const FLOOR = 0.35;
+const FLOOR = 0.2;
 
 // The pages that travel on a step: the victim out to swap, then the new page in, from IN, or from OUT when the page
 // was swapped out earlier (`prevDisk` is the swap disk before the step). A hit moves nothing.
@@ -37,7 +38,7 @@ export const shownDisk = (st: Step, prevDisk: number[]): number[] =>
 // Whole length of a step's motion at full pace.
 export const fullMs = (moves: Move[]): number =>
   !moves.length ? 0 : moves.some((m) => m.to === 'out') ? MARK_MS + Math.max(OUT_MS, IN_DELAY_MS + IN_MS) : IN_MS;
-// Pace for a step: 1 when stepping by hand, shorter while playing, 0 when playback is too fast to follow.
+// Pace for a step: 1 when stepping by hand, shorter while playing, 0 only when a step is too short to show a flight.
 export function laneScale(moves: Move[], stepMs: number): number {
   const total = fullMs(moves);
   if (!total) return 0;

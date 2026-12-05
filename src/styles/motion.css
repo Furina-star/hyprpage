@@ -190,6 +190,11 @@
     animation: fx-fade 260ms ease-out;
   }
 
+  /* Stepping back redraws at once: the new current chip does not fade either. */
+  .still .chip.now {
+    animation: none;
+  }
+
   .btn,
   select,
   .swatch,

@@ -162,7 +162,7 @@
   display: inline;
 }
 
-/* Frame cards */
+/* Frame cards: one design for every slot count, in equal columns on one row; the cards shrink by their own width. */
 .frames {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -170,10 +170,16 @@
   gap: 8px;
 }
 
+@media (min-width: 701px) {
+  .frames:not(.many) {
+    grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+  }
+}
+
 .card {
   container-type: inline-size;
   background: var(--panel);
-  padding: 10px 14px;
+  padding: 10px 8px;
   min-height: 100px;
   /* A tall card (the row follows the OUT tray) centres its page between the head and the foot. */
   display: flex;
@@ -204,7 +210,7 @@
   align-items: flex-start;
   gap: 6px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: clamp(10px, 8cqw, 12px);
   /* The marks are one row of icons, so the head keeps one fixed height whatever tags a card has. */
   min-height: 20px;
 }
@@ -213,6 +219,24 @@
 .slot-name {
   flex: none;
   white-space: nowrap;
+}
+
+/* A narrow card drops the word "slot" (or "F") and keeps the number; the tooltip and screen readers still have it all. */
+@container (max-width: 64px) {
+  .slot-word {
+    display: none;
+  }
+}
+
+/* A narrow card's button says only the slot; the details sit in the tooltip, which keeps the card's height. */
+@container (max-width: 120px) {
+  .pick-verb {
+    display: none;
+  }
+
+  .card-meta {
+    visibility: hidden;
+  }
 }
 
 /* Status marks sit at the right edge, side by side when a card has two. */
@@ -261,8 +285,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  font-size: 28px;
+  gap: clamp(4px, 5cqw, 10px);
+  font-size: clamp(18px, 20cqw, 28px);
   font-weight: 700;
   line-height: 1.3;
 }
@@ -274,13 +298,14 @@
 
 .card-id .icon {
   display: block;
-  width: 28px;
-  height: 28px;
+  width: clamp(20px, 22cqw, 28px);
+  height: clamp(20px, 22cqw, 28px);
 }
 
 .card-app {
   color: var(--fg-dim);
   text-align: center;
+  font-size: clamp(10px, 9cqw, 13px);
   margin-bottom: auto;
   /* One line, so a long app name never makes its card taller than the rest. */
   white-space: nowrap;
@@ -293,12 +318,12 @@
 .card-meta {
   color: var(--muted);
   font-size: 11px;
-  /* Two lines kept, because the numbers wrap in a narrow card and change length. */
-  min-height: 2.8em;
+  /* Two lines kept (the page's 1.6 line height), because the numbers wrap in a narrow card and change length. */
+  min-height: 3.2em;
 }
 
-/* Six slots or more: slim columns on one row. The status is a bar on top (its tag stays for screen readers), the page
-   icon sits over its number, and the details are in the tooltip. */
+/* A window too narrow for even the shrunk cards: slim columns on one row. The status tag stays for screen readers, the
+   page icon sits over its number, and the details are in the tooltip. */
 .frames.many {
   grid-template-columns: repeat(auto-fit, minmax(46px, 1fr));
   gap: 6px;

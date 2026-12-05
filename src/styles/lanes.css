@@ -107,8 +107,8 @@
   content: ' · ' attr(data-count);
 }
 
-/* The flying icon: no box, only the icon with a glow and a soft shadow that fade out as it lands. It is drawn at its
-   largest size and scaled down by the animation. */
+/* The flying icon: no box, only the icon with a soft grey shadow that fades out as it lands (a coloured glow looked muddy
+   on the light theme). It is drawn at its largest size and scaled down by the animation. */
 .lane-ghost {
   position: absolute;
   z-index: 4;
@@ -173,8 +173,8 @@
 .card,
 .card > * {
   transition:
-    opacity 240ms ease-out,
-    background-color 240ms ease-out;
+    opacity var(--ph, 240ms) ease-out,
+    background-color var(--ph, 240ms) ease-out;
 }
 
 /* A victim's place in OUT stays empty until the icon lands; the next request rises into IN as the page leaves. */
@@ -191,8 +191,9 @@
   transition: opacity 240ms ease-out;
 }
 
-.tray.fresh .tray-item {
-  animation: fx-fade 360ms ease-out both;
+/* The next request's icon fades into IN, quick enough that a session never waits on it. */
+.tray-item.arrive {
+  animation: fx-fade calc(var(--ph, 240ms) * 0.7) ease-out both;
 }
 
 /* IN waits blue, OUT is the red swap disk, so the lane reads at a glance. */

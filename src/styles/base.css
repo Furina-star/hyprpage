@@ -391,7 +391,13 @@ input.bad {
   text-align: left;
 }
 
-/* The control the current tip points at gets a fill, never an outline. */
+/* The control the current tip points at gets one blue fill, never an outline. The shadow only widens the fill into an
+   even band round the setup row's labels and gaps, without moving anything. */
 :is(.setup, .btn, .say).guide-target {
-  background: var(--tint-next);
+  --guide-fill: color-mix(in srgb, var(--blue) 26%, var(--bg));
+  background: var(--guide-fill);
+}
+
+:is(.setup, .btn).guide-target {
+  box-shadow: 0 0 0 5px var(--guide-fill);
 }
