@@ -175,6 +175,9 @@
   background: var(--panel);
   padding: 10px 14px;
   min-height: 100px;
+  /* A tall card (the row follows the OUT tray) centres its page between the head and the foot. */
+  display: flex;
+  flex-direction: column;
 }
 
 /* Declared first: a hit or loaded tint wins when the same card is also next to go. */
@@ -198,37 +201,47 @@
 .card-head {
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
   gap: 6px;
   color: var(--muted);
   font-size: 12px;
-  /* Room for a status tag plus the victim tag wrapped onto two lines, so a card never grows (and its page never
-     moves down) when it gets a second tag. */
-  min-height: 49px;
+  /* The marks are one row of icons, so the head keeps one fixed height whatever tags a card has. */
+  min-height: 20px;
 }
 
-/* In a narrow card the long victim tag wraps too, so the head keeps room for it. */
-@container (max-width: 205px) {
-  .card-head {
-    min-height: 64px;
-  }
-}
-
-/* The slot's own name never wraps; the tags beside it take the narrowing instead. */
+/* The slot's own name never wraps. */
 .slot-name {
   flex: none;
   white-space: nowrap;
 }
 
+/* Status marks sit at the right edge, side by side when a card has two. */
 .tags {
   flex: 1;
   min-width: 0;
-  text-align: right;
-  text-wrap: balance;
   display: flex;
-  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 6px;
-  font-weight: 700;
+}
+
+.tag {
+  display: inline-flex;
+}
+
+.mark-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+/* Words for screen readers only; the card shows an icon and a tooltip. */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .tag.hit {
@@ -244,6 +257,7 @@
 }
 
 .card-id {
+  margin-top: auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -267,6 +281,7 @@
 .card-app {
   color: var(--fg-dim);
   text-align: center;
+  margin-bottom: auto;
   /* One line, so a long app name never makes its card taller than the rest. */
   white-space: nowrap;
   overflow: hidden;
@@ -532,6 +547,21 @@
 
 .legend .dot.victim {
   background: var(--tint-next);
+}
+
+.legend .dot.hit {
+  background: color-mix(in srgb, var(--green) 24%, var(--bg));
+}
+
+.legend .tag {
+  margin-right: 5px;
+  vertical-align: -2px;
+}
+
+.legend .mark-icon {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
 }
 
 /* One plain line on the static tabs that pairs each plain word with its technical term. */

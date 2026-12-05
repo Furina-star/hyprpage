@@ -152,12 +152,12 @@ check('legend uses plain labels', fs_legend.includes('just loaded') && fs_legend
 // The legend dots sit inline beside their words and are small squares, not Settings' palette swatches.
 await ev(`document.querySelector('.drawers > details:nth-child(3)').open = true`);
 await sleep(300);
-const fs_dots = await ev(`[...document.querySelectorAll('#legend span')].map((s) => {
+const fs_dots = await ev(`[...document.querySelectorAll('#legend > span')].map((s) => {
   const dot = s.firstElementChild.getBoundingClientRect();
   const row = s.getBoundingClientRect();
   return dot.width <= 12 && row.height < 24 && dot.top >= row.top - 2 && dot.bottom <= row.bottom + 2;
 }).join()`);
-check('legend dots are small and level with their words', fs_dots === 'true,true,true', fs_dots);
+check('legend dots are small and level with their words', fs_dots === 'true,true,true,true', fs_dots);
 await ev(`document.querySelector('.drawers > details:nth-child(3)').open = false`);
 check('plain card head says slot 0', (await text('.card .card-head')).startsWith('slot 0'), await text('.card .card-head'));
 await click('#timeline [data-step="4"]');
@@ -305,10 +305,12 @@ check('cards keep their page level when a tag wraps', unevenCards.length === 0, 
 // The slot's name stays on one line even when a long tag shares the head in a narrow card.
 await send('Emulation.setDeviceMetricsOverride', { width: 660, height: 900, deviceScaleFactor: 1, mobile: false });
 const wrappedNames = await ev(`[...document.querySelectorAll('#frames .slot-name')].filter((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().height > 20; }).length`);
-const tagEdges = await ev(`[...document.querySelectorAll('#frames .tag')].map((e) => { const r = document.createRange(); r.selectNodeContents(e); const edge = e.closest('.card').getBoundingClientRect().right - 14; return [...r.getClientRects()].map((q) => Math.round(edge - q.right)).join(','); })`);
+const tagEdges = await ev(`[...document.querySelectorAll('#frames .card')].filter((c) => c.querySelector('.tag')).map((c) => Math.round(c.getBoundingClientRect().right - 14 - [...c.querySelectorAll('.tag')].at(-1).getBoundingClientRect().right))`);
 await send('Emulation.clearDeviceMetricsOverride');
 check('a slot name never wraps beside a tag', wrappedNames === 0, String(wrappedNames));
-check('every line of a tag ends at the card edge, a wrapped victim tag too', tagEdges.length >= 2 && tagEdges.every((e) => e.split(',').every((d) => Math.abs(Number(d)) <= 2)), tagEdges.join(' '));
+check('status marks end at the card edge', tagEdges.length >= 2 && tagEdges.every((d) => Math.abs(d) <= 2), tagEdges.join(' '));
+const markInfo = await ev(`[...document.querySelectorAll('#frames .tag')].map((t) => (t.querySelector('svg.mark-icon') ? 'icon' : 'none') + ':' + (t.title === t.textContent) + ':' + Math.round(t.getBoundingClientRect().width)).join()`);
+check('each status is an icon with its words in the tooltip and hidden text', markInfo.length > 0 && markInfo.split(',').every((m) => m === 'icon:true:16'), markInfo);
 
 await click('[data-action="labels"][data-v="raw"]');
 check('next-up in raw mode', (await next()) === 'Next: page 0, already loaded.', await next());

@@ -2,7 +2,7 @@
 
 import { CATALOG, appName, appOf } from '../core/apps';
 import { scoreText } from '../core/predict';
-import { appIcon } from '../core/icons';
+import { appIcon, markIcon } from '../core/icons';
 import { termHtml, word } from '../core/help';
 import { orderedPolicies, pageLabel, spokenName, upper } from '../core/presets';
 import { currentSim, currentStep, state } from '../core/state';
@@ -209,6 +209,10 @@ function followPick(was: Element | null): void {
 const head = (i: number | null): string =>
   state.explain === 'plain' ? `${word('slot', 'plain')} ${i}` : `${word('slot', 'tech')}${i}`;
 
+// A card's status as an icon; the words stay in the tooltip and as hidden text for screen readers.
+const mark = (kind: 'hit' | 'loaded' | 'victim', words: string): string =>
+  `<span class="tag ${kind}" title="${words}">${markIcon(kind)}<span class="sr">${words}</span></span>`;
+
 // Memory cards for the current step.
 function renderFrames(sim: Simulation, st: Step | null, changed: boolean): void {
   const frames = st ? st.frames : Array(sim.frame_count).fill(null);
@@ -228,11 +232,11 @@ function renderFrames(sim: Simulation, st: Step | null, changed: boolean): void 
         const kind = st.is_hit ? 'hit' : 'loaded';
         cls.push(kind);
         if (changed) cls.push('fx');
-        tags.push(`<span class="tag ${kind}">${kind.toUpperCase()}</span>`);
+        tags.push(mark(kind, kind.toUpperCase()));
       }
       if (!state.predict && st && i === st.next_evict_slot) {
         cls.push('victim');
-        tags.push(`<span class="tag victim">${word('kicked', state.explain)}</span>`);
+        tags.push(mark('victim', word('kicked', state.explain)));
       }
       const verb = state.explain === 'plain' ? 'kick out' : 'evict';
       const pick = state.pendingMiss ? `<button class="btn pick" data-action="victim" data-v="${i}">${verb} ${head(i)}</button>` : '';

@@ -44,6 +44,10 @@
 
 ### Changed
 
+- Slot cards show their status as a small icon in the top-right corner instead of a word: an arrow
+  into a tray for a loaded page, a tick for a hit, an arrow out of a box for the next victim. The words
+  stay in the tooltip and as hidden text for screen readers, and the legend under the cards shows each
+  icon with its colour. The cards are shorter and nothing wraps, on phones too.
 - Slim slot cards (6 or more slots) no longer have a coloured strip along their top; the tint alone marks
   a hit, a loaded page or the next victim.
 - The Lab counts faults with allocation-free Rust kernels built with `opt-level = 3`, about three
@@ -109,10 +113,8 @@
 
 ### Fixed
 
-- In Simulate, a card holding two tags (a hit that is also next to be kicked out) no longer pushes its
-  page below the other cards when the long tag wraps, and the slot's name ("slot 0") no longer breaks
-  onto two lines beside a long tag in a narrow card. Tags are right-aligned, so a wrapped
-  "next to be kicked out" lines up with the card's right edge like LOADED and HIT do.
+- In Simulate, the slot's name ("slot 0") no longer breaks onto two lines beside a long status tag in a
+  narrow card, and a card with two status marks no longer pushes its page below the other cards.
 - A slot whose page is evicted right after a hit no longer shows the incoming page before the OUT
   flight: its card keeps the evicted page while it is marked, empties as the icon lifts off, and the
   new page only appears as it arrives.

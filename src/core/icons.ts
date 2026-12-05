@@ -46,3 +46,15 @@ const FALLBACK = '<path d="M2.500 2.500h11v11h-11Z"/>';
 export function appIcon(app: number): string {
   return `<svg class="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">${SHAPES[app] ?? FALLBACK}</svg>`;
 }
+
+// The three status marks on a card, as 16 by 16 line icons: a tick, an arrow into a tray, an arrow out of a box.
+const MARKS = {
+  hit: '<path d="M3 8.500 6.500 12 13 4.500"/>',
+  loaded: '<path d="M8 2v8M4.500 6.500 8 10l3.500-3.500M3 13.500h10"/>',
+  victim: '<path d="M9 3H3.500v10H9M6.500 8h8M11.500 5l3 3-3 3"/>',
+};
+
+// A status mark in the text colour; its words travel in the tooltip and as hidden text.
+export function markIcon(kind: keyof typeof MARKS): string {
+  return `<svg class="mark-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MARKS[kind]}</svg>`;
+}

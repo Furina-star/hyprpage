@@ -1,5 +1,6 @@
 // The layers around Simulate: purpose box, colour legend, "where things are" strip and the setup label.
 
+import { markIcon } from '../core/icons';
 import { termHtml, word } from '../core/help';
 import { state } from '../core/state';
 import { $, setText } from './dom';
@@ -11,11 +12,13 @@ const PURPOSE =
 const LEGEND = {
   plain: [
     ['loaded', 'just loaded'],
+    ['hit', 'already in memory'],
     ['victim', 'about to be kicked out'],
     ['stays', 'stays'],
   ],
   tech: [
     ['loaded', 'loaded'],
+    ['hit', 'hit'],
     ['victim', 'victim'],
   ],
 } as const;
@@ -39,6 +42,6 @@ export function renderLayers(): void {
   // Predict mode shows no next victim on the cards, so the legend leaves it out too.
   const entries = LEGEND[state.explain].filter(([kind]) => !(state.predict && kind === 'victim'));
   $('legend').innerHTML = entries
-    .map(([kind, label]) => `<span><i class="dot ${kind}"></i>${label}</span>`)
+    .map(([kind, label]) => `<span><i class="dot ${kind}"></i>${kind === 'stays' ? '' : `<span class="tag ${kind}">${markIcon(kind)}</span>`}${label}</span>`)
     .join('');
 }
