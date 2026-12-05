@@ -61,36 +61,75 @@
   position: absolute;
   z-index: 4;
   pointer-events: none;
+  will-change: transform, opacity;
 }
 
+/* A travelling page is a card-sized chip that lifts off the page with a soft shadow, not a flat square. */
 .lane-ghost .lane-chip {
   padding: 8px 14px;
+  background: color-mix(in srgb, var(--blue) 30%, var(--bg));
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--blue) 45%, transparent);
 }
 
 .lane-ghost.out .lane-chip {
-  background: var(--tint-miss);
+  background: color-mix(in srgb, var(--red) 32%, var(--bg));
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--red) 45%, transparent);
 }
 
-/* The slot waits empty, and shows as the next to go while its victim is still leaving. */
+/* Its card is picked orange, shows empty while the page flies out, then waits cyan for the new one. */
+.card.leaving {
+  background: color-mix(in srgb, var(--orange) 30%, var(--bg));
+}
+
+.card.lifted .card-id,
+.card.lifted .card-app,
+.card.lifted .card-meta {
+  opacity: 0;
+}
+
 .card.arriving {
-  background: var(--tint-next);
+  background: color-mix(in srgb, var(--cyan) 26%, var(--bg));
 }
 
 .card.arriving > * {
-  visibility: hidden;
+  opacity: 0;
 }
 
-/* The page that is on its way is not drawn twice: out of OUT until it lands, out of IN once it leaves. */
+.card,
+.card > * {
+  transition:
+    opacity 240ms ease-out,
+    background-color 240ms ease-out;
+}
+
+/* The page on its way is not drawn twice: out of IN once it leaves, out of OUT until it lands. */
 .tray.sending .tray-body > * {
   opacity: 0;
 }
 
 .tray.landing .swapped-chip:last-child {
-  visibility: hidden;
+  opacity: 0;
 }
 
 .tray-body > * {
-  transition: opacity 300ms ease-out;
+  transition: opacity 240ms ease-out;
+}
+
+/* IN waits blue, OUT is the red swap disk, so the lane reads at a glance. */
+#trayIn {
+  background: color-mix(in srgb, var(--blue) 12%, var(--bg));
+}
+
+#trayOut {
+  background: color-mix(in srgb, var(--red) 10%, var(--bg));
+}
+
+#trayIn .tray-label {
+  color: var(--blue);
+}
+
+#trayOut .tray-label {
+  color: var(--red);
 }
 
 /* Phones: IN above the cards, OUT below, both as one row. */

@@ -18,7 +18,7 @@ test('empty storage gives the defaults', () => {
     labels: 'apps',
     theme: 'dark',
     explain: 'plain',
-    speedMs: 1800,
+    speedMs: 1200,
     wallpaper: 'ridges',
     distro: 'arch',
     apps: [0, 1, 2, 3, 4, 5, 6, 7],
@@ -33,13 +33,13 @@ test('empty storage gives the defaults', () => {
 test('stored choices win, and the URL beats the stored policy', () => {
   const read = from({
     'hyprpage.default': 'lru',
-    'hyprpage.speed': '450',
+    'hyprpage.speed': '300',
     'hyprpage.wallpaper': 'wave',
     'hyprpage.distro': 'match',
     'hyprpage.explain': 'tech',
   });
   const p = loadPrefs(read, { ...env, urlDefault: 'mfu' });
-  assert.deepEqual([p.defaultPolicy, p.speedMs, p.wallpaper, p.distro, p.explain], ['mfu', 450, 'wave', 'match', 'tech']);
+  assert.deepEqual([p.defaultPolicy, p.speedMs, p.wallpaper, p.distro, p.explain], ['mfu', 300, 'wave', 'match', 'tech']);
 });
 
 test('stored colours load', () => {
@@ -50,7 +50,7 @@ test('stored colours load', () => {
 test('unknown stored values fall back', () => {
   const read = from({ 'hyprpage.speed': '9999', 'hyprpage.wallpaper': 'xyz', 'hyprpage.distro': 'gentoo', 'hyprpage.theme': 'blue' });
   const p = loadPrefs(read, { ...env, prefersLight: true });
-  assert.deepEqual([p.speedMs, p.wallpaper, p.distro, p.theme], [1800, 'ridges', 'arch', 'light']);
+  assert.deepEqual([p.speedMs, p.wallpaper, p.distro, p.theme], [1200, 'ridges', 'arch', 'light']);
 });
 
 // Markup stays text; only control characters, outer spaces and anything past 40 characters go.

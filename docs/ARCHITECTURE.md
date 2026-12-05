@@ -152,7 +152,7 @@ read only while the distro setting is "Match my system". The version in About th
 All motion is CSS in `src/styles/motion.css`, inside `prefers-reduced-motion: no-preference`.
 `<html data-intro>` starts as `wait`, which holds the window back for at most 3 s so a slow or broken
 script cannot leave the page blank. `views/intro.ts` switches it to `play` and removes it after 1 s,
-or at once on a click or key. Showing a view or a settings page fades it in; nothing slides or scales. Later effects (the hit wash, the fades) stay shorter than 450 ms, one step of 4× playback; 1× is one step every 1.8 s, so they read as a settle and not a pop.
+or at once on a click or key. Showing a view or a settings page fades it in; nothing slides or scales. Later effects (the hit wash, the fades) stay shorter than 300 ms, one step of 4× playback; 1× is one step every 1.2 s, so they read as a settle and not a pop.
 `render()` rebuilds the frame cards, so `views/simulate.ts` adds `fx` to the hit or loaded card only
 when the step changes; redraws do not replay it.
 
@@ -180,10 +180,14 @@ results change.
 The one motion that travels is the lane on Simulate. `core/lanes.ts` plans the moves of a step (a
 hit has none; a miss with a victim is out first, then in) and scales their pace to the playback
 speed, or returns 0 to skip. `views/lanes.ts` draws the IN and OUT trays and, on a plain step
-forward, runs the moves as Web Animations ghosts between tray and slot rectangles while the slot
-card is held empty (`.arriving`). Any redraw or other step cancels and cleans up the ghosts, so a
-rebuilt card is never left hidden. Nothing runs under reduced motion. At 1× the legs take 0.3 s
-(mark), 0.65 s (out), a 0.2 s pause and 0.75 s (in); `laneScale` shortens them for 2× and skips them at 4×.
+forward, runs the moves as Web Animations ghosts between tray and slot rectangles. The two legs
+overlap: the slot is marked orange (`.leaving`) for 0.14 s, the victim shrinks out of the card
+(`.lifted`) and flies to OUT while the new page leaves IN 0.24 s later, and the slot is cyan
+(`.arriving`) and empty until the incoming ghost, grown to the card number's size, fades into the real
+card. Ghosts follow a short arc and carry a soft shadow instead of a border. Any redraw or other
+step cancels and cleans up the ghosts, so a rebuilt card is never left hidden. Nothing runs under
+reduced motion. At 1× a miss with a victim takes about 0.94 s; `laneScale` shortens it for 2× and
+skips it at 4×.
 
 The explanation box (`#say`) is as tall as its longest step: `fitSay` in `views/simulate.ts` measures a
 hidden copy against every step's text and the Next line, and sets `min-height`, again on a change of

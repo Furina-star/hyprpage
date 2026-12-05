@@ -12,7 +12,7 @@ import type { DistroChoice, ExplainMode, Labels, PolicyId, Theme, WallpaperId } 
 export const WALLPAPERS: WallpaperId[] = CATALOG.map((w) => w.id);
 export const DISTROS: DistroChoice[] = ['arch', 'debian', 'ubuntu', 'fedora', 'mint', 'nixos', 'random', 'match'];
 // Milliseconds per step, slowest first.
-export const SPEEDS = [3600, 1800, 900, 450];
+export const SPEEDS = [2400, 1200, 600, 300];
 
 export interface Prefs {
   // The main algorithm: what Simulate and Table show unless the switcher is on.
@@ -60,7 +60,7 @@ export function loadPrefs(
     // An unset theme keeps following the system.
     theme: oneOf<Theme>(read(KEY.theme), ['dark', 'light'], env.prefersLight ? 'light' : 'dark'),
     explain: oneOf<ExplainMode>(read(KEY.explain), ['plain', 'tech'], 'plain'),
-    speedMs: SPEEDS.includes(speed) ? speed : 1800,
+    speedMs: SPEEDS.includes(speed) ? speed : 1200,
     wallpaper: oneOf(read(KEY.wallpaper), WALLPAPERS, 'ridges'),
     distro: oneOf(read(KEY.distro), DISTROS, 'arch'),
     apps: parseApps(read(KEY.apps)),

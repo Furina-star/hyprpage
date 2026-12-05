@@ -69,7 +69,7 @@ export const state: AppState = {
   solved: null,
   cursor: 0,
   playing: false,
-  speedMs: 1800,
+  speedMs: 1200,
   labels: 'apps',
   explain: 'plain',
   trace: 'matrix',

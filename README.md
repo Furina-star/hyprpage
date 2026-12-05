@@ -192,7 +192,7 @@ are kept there as well, and resetting preferences keeps them.
 | Simulation | Explanation style | Plain English, Technical                                                     |
 | Simulation | Help level        | New to this, Know the algorithm, Just open it (presets style and hints)     |
 | Simulation | Term hints        | On (default for New to this), Off: no purpose box or dotted terms; the app map shows only at Know the algorithm |
-| Simulation | Playback speed    | 0.5×, 1×, 2×, 4× (1× is one step every 1.8 s)                                                                   |
+| Simulation | Playback speed    | 0.5×, 1×, 2×, 4× (1× is one step every 1.2 s)                                                                   |
 | Simulation | Main algorithm    | FIFO (default), LRU, LFU, MFU                                                |
 | Simulation | Algorithm switcher | Off (default), On: policy tabs, pin and keys 1 to 4                          |
 | System     | Distro            | Arch (default), Debian, Ubuntu, Fedora, Mint, NixOS, Random, Match my system |

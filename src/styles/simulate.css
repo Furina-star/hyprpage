@@ -179,18 +179,19 @@
 
 /* Declared first: a hit or loaded tint wins when the same card is also next to go. */
 .card.victim {
-  background: var(--tint-next);
+  background: color-mix(in srgb, var(--orange) 22%, var(--bg));
 }
 
 .card.hit {
-  background: var(--tint-hit);
+  background: color-mix(in srgb, var(--green) 24%, var(--bg));
 }
 
 .card.loaded {
-  background: var(--tint-loaded);
+  background: color-mix(in srgb, var(--cyan) 24%, var(--bg));
 }
 
 .card.empty {
+  background: color-mix(in srgb, var(--bg) 70%, #000);
   color: var(--muted);
 }
 

@@ -29,9 +29,15 @@
 
 ### Changed
 
-- Playback is slower and softer: 1× is one step every 1.8 s (0.5× 3.6 s, 2× 0.9 s, 4× 0.45 s). The
-  lane legs are longer with a short pause between them, the fades and the hit wash last about 0.3 to
-  0.4 s, and the easing is gentler. The lane motion is skipped at 4×.
+- Playback speeds are 1× one step every 1.2 s (0.5× 2.4 s, 2× 0.6 s, 4× 0.3 s), snappy but still
+  readable. The fades and the hit wash last about 0.25 to 0.3 s. The lane motion is skipped at 4×.
+- The page that travels between IN, a slot and OUT now behaves like a page. The victim's slot turns
+  orange, its page shrinks out of the card and flies to OUT on a gentle arc, and the new page leaves
+  IN while the first is still on its way, grows to the size of the card number and fades into the
+  real card. Before, a flat square slid in a straight line and popped out.
+- Clear colours instead of grey: IN is blue, OUT is red, a slot waiting for its page is cyan, the
+  slot being emptied is orange, empty slots are darker than filled ones, and hit, loaded and kick-out
+  tints are stronger.
 - The explanation box keeps one height for the whole run, and the frame cards and phone trays keep one
   height too, so the layout no longer jumps when the description changes.
 - Simulate takes 2 to 10 memory slots (was 6). The Lab counts 2 to 6 and shows its last column for more.
