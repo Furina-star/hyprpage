@@ -70,6 +70,7 @@ Verified 2026-12-05 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | The opening does not play                               | Reduce motion is on (system or browser setting). On a very slow connection the window is shown after 3 s without it. |
 | Opening text is cut short or missing                    | It is limited to 40 characters; a narrow screen adds an ellipsis. Blank means `hyprpage`.             |
 | A wallpaper thumbnail is blank                          | Pictures need both `src/assets/wallpapers/<id>.avif` and `thumb/<id>.jpg`, plus `.thumb-<id>` in `src/styles/settings.css`. |
+| A wallpaper test fails in CI after an image change      | `tests/unit/prefs.test.ts` and `credits.test.ts` check the file names and sizes: full pictures are `<id>.avif` under 300 KB, thumbnails `thumb/<id>.jpg` under 30 KB. Run `npm test` after touching `src/assets/`. |
 | Colours went back to Tokyo Night                        | `localStorage['hyprpage.palette']` or `['hyprpage.tune']` was invalid or cleared.                     |
 | A picture wallpaper keeps its colours                   | Expected: only the five drawn wallpapers follow the palette.                                          |
 | A palette shade differs from the published theme        | Faint shades are darkened or lightened until text reads on every fill (`src/styles/`).                |

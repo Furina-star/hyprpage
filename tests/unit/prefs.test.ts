@@ -77,9 +77,10 @@ test('every wallpaper id loads, and pictures are fully credited', () => {
   for (const w of pictures) {
     assert.ok(w.artist && w.year && w.licence, w.id);
     assert.match(w.source!, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, w.id);
-    for (const dir of ['', 'thumb/']) {
-      const size = statSync(new URL(`../../src/assets/wallpapers/${dir}${w.id}.jpg`, import.meta.url)).size;
-      assert.ok(size < (dir ? 30_000 : 450_000), `${dir}${w.id} ${size}`);
+    // Full-size pictures are AVIF, thumbnails stay JPEG.
+    for (const [dir, ext] of [['', 'avif'], ['thumb/', 'jpg']]) {
+      const size = statSync(new URL(`../../src/assets/wallpapers/${dir}${w.id}.${ext}`, import.meta.url)).size;
+      assert.ok(size < (dir ? 30_000 : 300_000), `${dir}${w.id} ${size}`);
     }
   }
 });

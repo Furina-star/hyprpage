@@ -25,7 +25,7 @@ test('the Tokyo Day light theme is credited with its licence', () => {
 
 test('THIRD-PARTY.md and README credit every picture', () => {
   for (const w of CATALOG.filter((w) => w.source)) {
-    for (const part of [w.source!, w.artist!, w.licence!, `${w.id}.jpg`]) assert.ok(doc.includes(part), `${w.id}: ${part}`);
+    for (const part of [w.source!, w.artist!, w.licence!, `${w.id}.avif`]) assert.ok(doc.includes(part), `${w.id}: ${part}`);
     assert.ok(readme.includes(w.source!), `README ${w.id}`);
   }
 });
