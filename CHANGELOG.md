@@ -45,10 +45,13 @@
 ### Changed
 
 - Slot cards keep one design from 2 to 10 slots. Before, the sixth slot switched every card to a slim
-  one (smaller, status hidden, icon over number), so the cards jumped while you set the slot count. Now
-  the columns stay equal on one row and shrink smoothly. The word "slot" and a card's "kick out"
-  button label drop to just the number only in a very narrow card, and the window swaps to slim cards
-  only when it is too narrow for 74 px each.
+  one, and after the first fix the text still shrank card by card. Now the text and icon sizes are
+  fixed (head 11 px, page 24 px, app name 12 px) and only the card width changes. A card too narrow
+  for its words drops the word "slot" and the Technical details line, both at the same width, so the
+  layout changes once and not at every count. The kick-out button always says just the slot, with the
+  action in its tooltip. The window swaps to slim cards only when it is under 66 px per card.
+- The IN tray is built like a slot card: same padding, same head height, same icon and number size, so
+  the next request's icon sits level with the slots' icons and flies without changing size.
 - The flying icon has no coloured glow any more: it looked muddy on the light theme. A soft grey
   shadow lifts it and it is still clear on both themes (it is big, on an arc, and its card is tinted).
 - 4x playback now plays the trip, squeezed into the 300 ms step, instead of skipping it. The card

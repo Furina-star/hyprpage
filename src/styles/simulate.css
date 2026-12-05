@@ -210,7 +210,7 @@
   align-items: flex-start;
   gap: 6px;
   color: var(--muted);
-  font-size: clamp(10px, 8cqw, 12px);
+  font-size: 11px;
   /* The marks are one row of icons, so the head keeps one fixed height whatever tags a card has. */
   min-height: 20px;
 }
@@ -221,16 +221,11 @@
   white-space: nowrap;
 }
 
-/* A narrow card drops the word "slot" (or "F") and keeps the number; the tooltip and screen readers still have it all. */
-@container (max-width: 64px) {
+/* Sizes never change with the slot count. Only when a card is too narrow for its words does it drop the word "slot"
+   (or "F") and the Technical details line, all at one width, so the layout changes once and not step by step. The
+   tooltip and screen readers still have it all. */
+@container (max-width: 90px) {
   .slot-word {
-    display: none;
-  }
-}
-
-/* A narrow card's button says only the slot; the details sit in the tooltip, which keeps the card's height. */
-@container (max-width: 120px) {
-  .pick-verb {
     display: none;
   }
 
@@ -285,8 +280,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(4px, 5cqw, 10px);
-  font-size: clamp(18px, 20cqw, 28px);
+  gap: 6px;
+  font-size: 24px;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -298,14 +293,14 @@
 
 .card-id .icon {
   display: block;
-  width: clamp(20px, 22cqw, 28px);
-  height: clamp(20px, 22cqw, 28px);
+  width: 24px;
+  height: 24px;
 }
 
 .card-app {
   color: var(--fg-dim);
   text-align: center;
-  font-size: clamp(10px, 9cqw, 13px);
+  font-size: 12px;
   margin-bottom: auto;
   /* One line, so a long app name never makes its card taller than the rest. */
   white-space: nowrap;

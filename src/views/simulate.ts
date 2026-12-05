@@ -245,7 +245,7 @@ function renderFrames(sim: Simulation, st: Step | null, animate: boolean): void 
         tags.push(mark('victim', word('kicked', state.explain)));
       }
       const verb = state.explain === 'plain' ? 'kick out' : 'evict';
-      const pick = state.pendingMiss ? `<button class="btn pick" data-action="victim" data-v="${i}" aria-label="${verb} ${head(i)}" title="${verb} ${head(i)}"><span class="pick-verb">${verb} </span>${head(i)}</button>` : '';
+      const pick = state.pendingMiss ? `<button class="btn pick" data-action="victim" data-v="${i}" aria-label="${verb} ${head(i)}" title="${verb} ${head(i)}">${head(i)}</button>` : '';
       // The icon is trusted markup; only the label text is escaped.
       const apps = state.labels === 'apps';
       const app = apps ? esc(appName(f.page_id)) : `page ${f.page_id}`;
@@ -272,7 +272,7 @@ function fitCards(): void {
   const f = $('frames');
   const width = f.clientWidth;
   f.style.setProperty('--n', String(f.children.length));
-  if (width) f.classList.toggle('many', !matchMedia('(max-width: 700px)').matches && f.children.length * 74 - 8 > width);
+  if (width) f.classList.toggle('many', !matchMedia('(max-width: 700px)').matches && f.children.length * 66 - 8 > width);
 }
 
 // Which page moved between swap and VRAM on this step; a hit moves nothing, so its line stays empty.

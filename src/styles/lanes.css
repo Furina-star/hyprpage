@@ -36,11 +36,11 @@
   font-size: 12px;
 }
 
-/* A page in a tray: just its mark (the app icon, or the number), and its number small beside an icon. */
+/* A page in a tray: its icon and number, the same size as in a slot card so the icon flies between them without changing size. */
 .tray-item {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   color: var(--fg);
 }
 
@@ -50,7 +50,7 @@
 }
 
 .tray-item .mark {
-  font-size: 20px;
+  font-size: 24px;
   line-height: 1.3;
 }
 
@@ -61,8 +61,10 @@
 }
 
 .tray-item small {
-  color: var(--muted);
-  font-size: 11px;
+  color: var(--fg);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
   transition: opacity 240ms ease-out;
 }
 
@@ -211,6 +213,31 @@
 
 #trayOut .tray-label {
   color: var(--red);
+}
+
+/* Beside the cards, IN is built like one: the same padding and head height, and its page sits where a card's page sits
+   (a blank line stands in for the app name), so the icon is level with the slots' icons. */
+@media (min-width: 701px) {
+  .tray {
+    padding: 10px 8px;
+    gap: 0;
+  }
+
+  .tray-label {
+    min-height: 20px;
+  }
+
+  #trayIn .tray-body {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0;
+    padding-top: 0;
+  }
+
+  #trayIn .tray-body::after {
+    content: '';
+    min-height: 34px;
+  }
 }
 
 /* Phones: IN above the cards, OUT below, both as one row. */

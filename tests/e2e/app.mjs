@@ -1659,6 +1659,20 @@ for (let n = 10; n >= 2; n--) {
 }
 const looked = looks.map((l) => JSON.parse(l));
 check('2 to 10 slots keep one card design, on one row, inside their cards', looked.every((l) => !l.many && l.id === 'row' && l.head === 'space-between' && l.rows === 1 && !l.over), looks.join(' '));
+// Sizes never change with the slot count: the head, the page, and the name keep one size from 2 to 10 slots.
+const sizes = [];
+for (let n = 2; n <= 10; n++) {
+  while ((await text('#framesVal')) !== String(n)) await click('[data-action="frames-inc"]');
+  sizes.push(await ev(`JSON.stringify((() => { const c = document.querySelector('#frames .card'); const f = (s) => getComputedStyle(c.querySelector(s)).fontSize; return [f('.card-head'), f('.card-id'), f('.card-app')].join(' '); })())`));
+}
+check('card text keeps one size from 2 to 10 slots', new Set(sizes).size === 1, [...new Set(sizes)].join(' | '));
+// IN's icon sits level with a slot's icon, and is the same size.
+await fresh();
+await apply('7 0 1 2 0 3');
+await key('l');
+await sleep(1700);
+const levelIn = JSON.parse(await ev(`JSON.stringify((() => { const a = document.querySelector('#trayIn .mark').getBoundingClientRect(); const b = document.querySelector('#frames .card:not(.empty) .mark').getBoundingClientRect(); return { dy: Math.round(a.top - b.top), dw: Math.round(a.width - b.width), dh: Math.round(a.height - b.height) }; })())`));
+check('IN icon is level with and as big as a slot icon', Math.abs(levelIn.dy) <= 1 && levelIn.dw === 0 && levelIn.dh === 0, JSON.stringify(levelIn));
 // On a wide screen the window is zoomed; the icon must still land on the mark of the slot, and OUT's mark, not beside them.
 await screen(1920, 900);
 await fresh();
