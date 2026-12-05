@@ -271,6 +271,78 @@
   min-height: 2.8em;
 }
 
+/* Six slots or more: slim columns on one row. The status is a bar on top (its tag stays for screen readers), the page
+   icon sits over its number, and the details are in the tooltip. */
+.frames.many {
+  grid-template-columns: repeat(auto-fit, minmax(46px, 1fr));
+  gap: 6px;
+}
+
+.frames.many .card {
+  position: relative;
+  padding: 8px 4px;
+  text-align: center;
+}
+
+.frames.many .card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+}
+
+.frames.many .card.victim::before {
+  background: var(--orange);
+}
+
+.frames.many .card.hit::before {
+  background: var(--green);
+}
+
+.frames.many .card.loaded::before {
+  background: var(--cyan);
+}
+
+.frames.many .card-head {
+  justify-content: center;
+  min-height: 0;
+  font-size: 11px;
+}
+
+.frames.many .tags {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.frames.many .card-id {
+  flex-direction: column;
+  gap: 2px;
+  font-size: 20px;
+  margin-top: 6px;
+}
+
+.frames.many .card-id .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.frames.many .card-app {
+  font-size: 10px;
+  min-height: 0;
+}
+
+.frames.many .card-meta {
+  display: none;
+}
+
+.frames.many .btn.pick {
+  padding: 2px 0;
+  font-size: 10px;
+}
+
 /* Plain cards keep to label, status, page and app; the details are in Technical mode and the tooltip. */
 .frames:not(.tech) .card-meta {
   display: none;

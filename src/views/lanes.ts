@@ -6,9 +6,6 @@ import { state } from '../core/state';
 import type { Step } from '../core/types';
 import { $ } from './dom';
 
-// How many swapped pages the OUT tray shows; the status line has the whole list.
-const OUT_SHOWN = 3;
-
 // The slot's card is orange while its victim is picked, empty once the victim lifts off, cyan while it waits for the
 // new page, and settles (its text fades in) just before the page lands.
 type Phase = 'leaving' | 'lifted' | 'arriving' | 'settling';
@@ -35,15 +32,18 @@ const SETTLE = 0.7;
 const mark = (page: number): string =>
   `<span class="mark">${state.labels === 'apps' ? appIcon(appOf(page)) : page}</span>`;
 
-// A page in a tray: the mark, plus its number small beside an icon.
-const item = (page: number, cls = ''): string =>
-  `<span class="tray-item ${cls}">${mark(page)}${state.labels === 'apps' ? `<small>${page}</small>` : ''}</span>`;
+// A page in IN: the mark, plus its number small beside an icon.
+const item = (page: number): string =>
+  `<span class="tray-item">${mark(page)}${state.labels === 'apps' ? `<small>${page}</small>` : ''}</span>`;
 
-// The next request waits in IN; the last swapped pages sit in OUT.
+// A page in OUT: only its mark, the page number in the tooltip.
+const swapped = (page: number): string => `<span class="tray-item swapped-item" title="page ${page}">${mark(page)}</span>`;
+
+// The next request waits in IN; every swapped page sits in OUT (a page that comes back leaves it), newest last.
 function renderTrays(next: number | undefined, disk: number[]): void {
   $('trayInBody').innerHTML = next === undefined ? '<span class="muted">done</span>' : item(next);
-  $('trayOutBody').innerHTML = disk.length ? disk.slice(-OUT_SHOWN).map((p) => item(p, 'swapped-item')).join('') : '<span class="muted">empty</span>';
-  $('trayOut').dataset.count = String(disk.length);
+  $('trayOutBody').innerHTML = disk.length ? disk.map(swapped).join('') : '<span class="muted">empty</span>';
+  $('trayOut').querySelector<HTMLElement>('.tray-label')!.dataset.count = String(disk.length);
 }
 
 const reduced = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;

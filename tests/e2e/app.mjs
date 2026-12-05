@@ -1556,7 +1556,7 @@ check('the chip lands and nothing is left over', (await ghosts()) === 0 && (awai
 // By 85% of its flight the icon is already close to the mark's size, so it never hovers big over a card or the OUT tray.
 const flights = JSON.parse(await ev(`(() => { const r = []; window.__fl.forEach((l) => { const t0 = l[0][0], t1 = l.at(-1)[0]; const at = l.reduce((m, x) => Math.abs((x[0] - t0) / (t1 - t0) - 0.85) < Math.abs((m[0] - t0) / (t1 - t0) - 0.85) ? x : m); r.push([at[1], l.at(-1)[1]]); }); return JSON.stringify(r); })()`));
 check('both icons are near their final size by 85% of the flight', flights.length === 2 && flights.every(([w85, end]) => w85 <= end * 1.3), JSON.stringify(flights));
-check('OUT now holds the victim', (await text('#trayOutBody')).includes('7'), await text('#trayOutBody'));
+check('OUT now holds the victim', await ev(`!!document.querySelector('#trayOutBody .swapped-item[title="page 7"]')`), await text('#trayOutBody'));
 await key('l');
 await sleep(60);
 check('a hit sends nothing', (await ghosts()) === 0 && (await arriving()) === 0, `${await ghosts()} ${await arriving()}`);
@@ -1567,6 +1567,15 @@ await key('l');
 await sleep(60);
 check('jumping back and forward again sends nothing stale', (await ghosts()) <= 1, `${await ghosts()}`);
 await sleep(1000);
+// Ten slots stay on one tenRow (no scrolling) and OUT keeps every swapped page, with a count.
+await fresh();
+for (let i = 0; i < 7; i++) await click('[data-action="frames-inc"]');
+await apply('1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16');
+for (let i = 0; i < 16; i++) await key('l');
+await sleep(1800);
+const tenRow = JSON.parse(await ev(`JSON.stringify({many: document.getElementById('frames').classList.contains('many'), tops: [...document.querySelectorAll('#frames .card')].map((c) => Math.round(c.getBoundingClientRect().top)), out: document.querySelectorAll('#trayOutBody .swapped-item').length, label: getComputedStyle(document.querySelector('#trayOut .tray-label'), '::after').content, h: document.getElementById('lane').getBoundingClientRect().height})`));
+check('ten slots sit on one row', tenRow.many && tenRow.tops.length === 10 && new Set(tenRow.tops).size === 1 && tenRow.h < 200, JSON.stringify(tenRow));
+check('OUT keeps every swapped page and counts them', tenRow.out === 6 && tenRow.label.includes('6'), JSON.stringify(tenRow));
 // On a wide screen the window is zoomed; the icon must still land on the mark of the slot, and OUT's mark, not beside them.
 await screen(1920, 900);
 await fresh();

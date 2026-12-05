@@ -252,7 +252,16 @@ function renderFrames(sim: Simulation, st: Step | null, changed: boolean): void 
       );
     })
     .join('');
+  fitCards();
   followPick(was);
+}
+
+// Roomy cards need 150 px each; when that many would wrap to a second row, the cards become slim columns that stay on
+// one row (phones keep the stacked layout and scroll as a page).
+function fitCards(): void {
+  const f = $('frames');
+  const width = f.clientWidth;
+  if (width) f.classList.toggle('many', !matchMedia('(max-width: 700px)').matches && f.children.length * 158 - 8 > width);
 }
 
 // Which page moved between swap and VRAM on this step; a hit moves nothing, so its line stays empty.
@@ -288,6 +297,7 @@ function renderCounts(): void {
 // A new window width can re-wrap the text, so the box is measured again.
 window.addEventListener('resize', () => {
   if (state.solved && $('say').offsetWidth) fitSay(currentSim());
+  fitCards();
 });
 
 // Draw the whole Simulate view for the current cursor.

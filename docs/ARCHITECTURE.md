@@ -202,6 +202,12 @@ mode, policy, slots or width. Cards keep one height (two tag lines, one app line
 the phone trays are one chip high, so nothing below the box moves while a run plays. `MAX_FRAMES` is 10
 in Simulate; the Lab still counts 2 to 6, and `labFrames` shows its last column for a larger setting.
 
+Cards are roomy (150 px each) while they fit on one row. `fitCards` in `views/simulate.ts` adds `.many` when
+`n * 158 - 8` is wider than `#frames` (on window resize too; not on phones), and the cards become slim
+columns on one row: a status bar on top (the tags stay for screen readers), the icon over the number, the
+details in the tooltip. The lane is at least 150 px high so the OUT tray, a 4-wide grid that keeps every
+swapped page (at most 16, newest glowing, the count after the label), never makes the row grow.
+
 ## Phones and touch
 
 The phone layout is the desktop one adapted, not a second layout. `src/styles/touch.css` is imported
