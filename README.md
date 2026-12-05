@@ -5,7 +5,7 @@
 **Watch, predict and compare page replacement, in a terminal window on a Hyprland desktop.**
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-7aa2f7)](LICENSE)
-![Version 0.5.0](https://img.shields.io/badge/version-0.5.0-9ece6a)
+![Version 0.6.0](https://img.shields.io/badge/version-0.6.0-9ece6a)
 ![Rust](https://img.shields.io/badge/Rust-engine-f7768e?logo=rust&logoColor=white)
 ![WebAssembly](https://img.shields.io/badge/WebAssembly-wasm--pack-654ff0?logo=webassembly&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-no%20framework-3178c6?logo=typescript&logoColor=white)

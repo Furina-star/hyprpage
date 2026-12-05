@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0
 
 ### Added
 
@@ -13,7 +13,7 @@
   guesses the time on your computer and learns from the last run.
 - The Lab runs on every spare core. Each core is a background worker with its own copy of Rust, and
   every list is seeded by its own position, so the numbers are the same on any number of cores. On a
-  12-thread machine 100M lists of each type (160 billion page requests) take a minute or two.
+  12-thread machine 100M lists of each type (320 billion page requests) take a few minutes.
 - Beside the Lab's race: six tiles (best so far, your main algorithm, its gap to OPT, whether the
   order has settled, speed in lists and page requests per second, workers) and a plain-words read-out
   of who leads, how much it matters and why.
@@ -44,6 +44,11 @@
 
 ### Changed
 
+- Housekeeping before the project is marked done: removed `activePolicy()` from `prefs.ts` (only tests
+  used it; `state.policy` is kept by `actions.ts`), renamed `policy-lock.test.ts` to
+  `presets-order.test.ts` to match what it tests, and made the Lab's hot-list test add up the three
+  busiest pages in each list so clippy stays quiet and the test checks the hot share.
+- The README screenshots are redrawn from the current UI, and the docs no longer mention `activePolicy()`.
 - Slot cards keep one design from 2 to 10 slots. Before, the sixth slot switched every card to a slim
   one, and after the first fix the text still shrank card by card. Now the text and icon sizes are
   fixed (head 11 px, page 24 px, app name 12 px) and only the card width changes. A card too narrow

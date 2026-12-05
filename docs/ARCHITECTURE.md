@@ -68,9 +68,9 @@ then equal chunks (`chunkFor`) that any free worker takes. `startLab` deals jobs
    "edit" panel (name, references and apps) on every view.
 
 `state.defaultPolicy` is the main algorithm and `state.switcher` says whether the other algorithms
-get tabs and the 1 to 4 keys. `activePolicy()` in `prefs.ts` is the rule: the picked policy with the
-switcher on, the main algorithm otherwise, and `setSwitcher(false)` and `setMainPolicy()` in
-`actions.ts` pull `state.policy` back to it. `orderedPolicies(main)` in `presets.ts` lists the main
+get tabs and the 1 to 4 keys. `state.policy` is the picked policy with the switcher on and the main
+algorithm otherwise: `setSwitcher(false)` and `setMainPolicy()` in `actions.ts` pull it back to the
+main algorithm, and a found Lab example starts on FIFO only with the switcher on. `orderedPolicies(main)` in `presets.ts` lists the main
 algorithm first for Analyze, Simulate's "so far" line and the Lab. Preferences keep their old order of
 precedence: the `?default=` URL parameter, then the saved choice (`hyprpage.default`), then
 `DEFAULT_POLICY` (FIFO) in the engine. The switcher is stored as `on` or `off` under
