@@ -284,25 +284,6 @@
   text-align: center;
 }
 
-.frames.many .card::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-}
-
-.frames.many .card.victim::before {
-  background: var(--orange);
-}
-
-.frames.many .card.hit::before {
-  background: var(--green);
-}
-
-.frames.many .card.loaded::before {
-  background: var(--cyan);
-}
-
 .frames.many .card-head {
   justify-content: center;
   min-height: 0;

@@ -1591,6 +1591,7 @@ for (let i = 0; i < 16; i++) await key('l');
 await sleep(1800);
 const tenRow = JSON.parse(await ev(`JSON.stringify({many: document.getElementById('frames').classList.contains('many'), tops: [...document.querySelectorAll('#frames .card')].map((c) => Math.round(c.getBoundingClientRect().top)), out: document.querySelectorAll('#trayOutBody .swapped-item').length, label: getComputedStyle(document.querySelector('#trayOut .tray-label'), '::after').content, h: document.getElementById('lane').getBoundingClientRect().height})`));
 check('ten slots sit on one row', tenRow.many && tenRow.tops.length === 10 && new Set(tenRow.tops).size === 1 && tenRow.h < 200, JSON.stringify(tenRow));
+check('slim cards carry no coloured strip along their top', await ev(`[...document.querySelectorAll('#frames .card')].every((c) => getComputedStyle(c, '::before').content === 'none')`));
 check('OUT keeps every swapped page and counts them', tenRow.out === 6 && tenRow.label.includes('6'), JSON.stringify(tenRow));
 // On a wide screen the window is zoomed; the icon must still land on the mark of the slot, and OUT's mark, not beside them.
 await screen(1920, 900);

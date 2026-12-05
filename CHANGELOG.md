@@ -39,6 +39,8 @@
 
 ### Changed
 
+- Slim slot cards (6 or more slots) no longer have a coloured strip along their top; the tint alone marks
+  a hit, a loaded page or the next victim.
 - The Lab counts faults with allocation-free Rust kernels built with `opt-level = 3`, about three
   times faster per core than before. Its lists now come from per-list seeds, so averages differ in
   the second decimal from earlier versions (FIFO 12.54, LRU 11.74 with 3 slots on 100k lists).
