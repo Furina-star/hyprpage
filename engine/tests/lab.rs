@@ -207,6 +207,8 @@ fn hot_and_loop_lists_have_their_shape() {
             "{looped:?}"
         );
     }
+    // Three pages carry most of a hot list: on average more than half of its 32 requests.
+    assert!(top > 300 * 16, "{top}");
 }
 
 // What each list type is for: the policy that should win it does, by a clear margin; equal lists tell them apart not at all.
