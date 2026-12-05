@@ -104,6 +104,10 @@
 
 ### Fixed
 
+- A slot whose page is evicted right after a hit no longer shows the incoming page before the OUT
+  flight: its card keeps the evicted page while it is marked, empties as the icon lifts off, and the
+  new page only appears as it arrives.
+- Slim slot cards no longer have a coloured strip along their top.
 - Opening a drawer under Simulate no longer makes the other drawer titles jump down and back; the
   titles stay on one row and the content opens below them.
 - Two Simulate drawers open at once no longer draw over each other; each has its own row.

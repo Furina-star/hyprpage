@@ -1583,6 +1583,21 @@ await sleep(1800);
 const backOut = await outPages();
 check('the returning page has left OUT and the victim took its place', !backOut.split(',').some((p) => p.startsWith('1')) && backOut.includes('2'), backOut);
 check('nothing is left flying after the return', (await ghosts()) === 0 && (await arriving()) === 0, `${await ghosts()} ${await arriving()}`);
+// A hit page that the next miss evicts keeps its card until it lifts off; the replacement only shows once it arrives.
+await fresh();
+await apply('1 2 3 1 4');
+for (let i = 0; i < 4; i++) await key('l');
+await sleep(1800);
+await key('l');
+const shownWhile = [];
+for (let i = 0; i < 4; i++) {
+  shownWhile.push(await ev(`(() => { const c = document.querySelector('#frames .card.leaving'); return c ? c.querySelector('.card-id .num')?.textContent : 'none'; })()`));
+  await sleep(25);
+}
+check('a marked victim card still shows the page being evicted', shownWhile.every((p) => p === '1'), shownWhile.join());
+await sleep(2200);
+const landedPage = await ev(`(() => { const c = [...document.querySelectorAll('#frames .card')].find((x) => x.querySelector('.card-id .num')?.textContent === '4'); return c ? c.className : 'none'; })()`);
+check('the replacement shows once it has arrived', landedPage !== 'none' && !/leaving|arriving|lifted/.test(landedPage), landedPage);
 // Ten slots stay on one tenRow (no scrolling) and OUT keeps every swapped page, with a count.
 await fresh();
 for (let i = 0; i < 7; i++) await click('[data-action="frames-inc"]');

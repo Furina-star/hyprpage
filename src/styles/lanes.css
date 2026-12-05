@@ -142,6 +142,12 @@
   background: color-mix(in srgb, var(--orange) 30%, var(--bg));
 }
 
+/* The card still shows the evicted page, so the new page's tags and details stay hidden until it arrives. */
+.card.leaving .tags,
+.card.leaving .card-meta {
+  visibility: hidden;
+}
+
 .card.lifted > * {
   opacity: 0;
 }

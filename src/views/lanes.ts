@@ -1,6 +1,6 @@
 // Page lanes: the IN and OUT trays beside the frame cards, and the bare icon that flies between them on each step.
 import { appIcon } from '../core/icons';
-import { appOf } from '../core/apps';
+import { appName, appOf } from '../core/apps';
 import { IN_DELAY_MS, IN_MS, MARK_MS, OUT_MS, laneScale, planMoves, shownDisk } from '../core/lanes';
 import { state } from '../core/state';
 import type { Step } from '../core/types';
@@ -27,6 +27,8 @@ let running: {
   left: boolean;
   shown: number[];
   gone: number | null;
+  victim: number | null;
+  restored: boolean;
   stop: () => void;
 } | null = null;
 let seen = { base: '', step: -1, disk: [] as number[] };
@@ -81,6 +83,17 @@ function hold(slot: number, phase: Phase | null): void {
   el?.classList.toggle('lifted', phase === 'lifted');
   el?.classList.toggle('arriving', phase === 'arriving' || phase === 'settling');
   el?.classList.toggle('settling', phase === 'settling');
+}
+
+// Put a page's id and app name on the slot's card (the card was drawn after the step, so it holds the new page).
+function showPage(slot: number, page: number): void {
+  const el = card(slot);
+  const apps = state.labels === 'apps';
+  const id = el?.querySelector('.card-id');
+  const app = el?.querySelector('.card-app');
+  if (!id || !app) return;
+  id.innerHTML = apps ? `<span class="mark hand">${appIcon(appOf(page))}</span><span class="num">${page}</span>` : `<span class="num hand">${page}</span>`;
+  app.textContent = apps ? appName(page) : `page ${page}`;
 }
 
 // Centre and size of a mark in the lane's own pixels. The window is zoomed on wide screens, so measured boxes are
@@ -157,8 +170,15 @@ function start(st: Step, key: string, scale: number, next: number | undefined, d
     if (running) running.phase = p;
     hold(slot, p);
   };
-  running = { key, slot, phase: out ? 'leaving' : 'arriving', page: into.page, left: false, shown: shownDisk(st, prev), gone: null, stop };
+  // The card keeps the evicted page until it has lifted off and faded, then takes the new one (still hidden).
+  const restore = (): void => {
+    if (dead || !running || running.restored) return;
+    running.restored = true;
+    showPage(slot, into.page);
+  };
+  running = { key, slot, phase: out ? 'leaving' : 'arriving', page: into.page, left: false, shown: shownDisk(st, prev), gone: null, victim: out ? out.page : null, restored: !out, stop };
   hold(slot, running.phase);
+  if (out) showPage(slot, out.page);
   // The victim's place in OUT stays empty until the icon lands on it.
   if (out) $('trayOut').classList.add('landing');
   void (async () => {
@@ -170,6 +190,7 @@ function start(st: Step, key: string, scale: number, next: number | undefined, d
           const from = card(slot)?.querySelector('.hand');
           const to = $('trayOutBody').querySelector('.swapped-item:last-child .mark');
           phase('lifted');
+          setTimeout(restore, 250);
           if (!from || !to) return $('trayOut').classList.remove('landing');
           await travel(out.page, spot(from, box), spot(to, box), OUT_MS * scale, '--red', gone, () => $('trayOut').classList.remove('landing'));
         })()
@@ -181,8 +202,9 @@ function start(st: Step, key: string, scale: number, next: number | undefined, d
       // A page that was swapped out earlier flies from OUT, leaving its place empty; any other comes from IN.
       const back = into.from === 'swap';
       const from = back ? $('trayOutBody').querySelector(`.swapped-item[data-page="${into.page}"] .mark`) : $('trayInBody').querySelector('.mark');
-      const to = card(slot)?.querySelector('.hand');
       phase('arriving');
+      restore();
+      const to = card(slot)?.querySelector('.hand');
       if (!from || !to) return;
       const ms = IN_MS * scale;
       // Back in memory it leaves the swap disk: the gap closes and the pages after it fade in once it has landed.
@@ -223,7 +245,10 @@ export function renderLanes(st: Step | null, next: number | undefined, disk: num
   if (!changed) {
     // A redraw of the same step keeps the trip's look: the flying page still waits in IN, the card stays marked.
     renderTrays(running && !running.left ? running.page : next, running ? running.shown : disk, running?.gone ?? null, !!running && running.gone !== null && !running.left);
-    if (running?.key === key) hold(running.slot, running.phase);
+    if (running?.key === key) {
+      hold(running.slot, running.phase);
+      if (running.victim !== null && !running.restored) showPage(running.slot, running.victim);
+    }
     return;
   }
   running?.stop();
