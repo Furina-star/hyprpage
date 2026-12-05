@@ -3,7 +3,15 @@
 import { orderedPolicies } from './presets.ts';
 import type { PolicyId } from './types';
 
-export type ListKind = 'reused' | 'equal';
+// The list types a run counts: pages used again lately, no pattern, a few hot pages among one-off ones, and a loop.
+export const LIST_KINDS = ['reused', 'equal', 'hot', 'loop'] as const;
+export type ListKind = (typeof LIST_KINDS)[number];
+export const KIND_NAMES: Record<ListKind, string> = {
+  reused: 'Reused pages',
+  equal: 'Equally likely',
+  hot: 'Hot pages + one-off scans',
+  loop: 'Looping scan',
+};
 export type LabShow = 'table' | 'bars' | 'lines';
 export type LabStatus = 'idle' | 'running' | 'stopped' | 'done' | 'failed';
 
@@ -81,17 +89,17 @@ export interface Job extends LabJob {
   serial: boolean;
 }
 
-// Every job of a run, both list types alternating.
+// Every job of a run, the list types alternating.
 export function* labJobs(size: number): Generator<Job> {
   const ramp = Math.min(RAMP, size);
   for (let from = 0; from < ramp; from += Math.max(1, from)) {
     const to = Math.min(ramp, from + Math.max(1, from));
-    for (const kind of ['reused', 'equal'] as const) yield { kind, from, to, target: size, serial: true };
+    for (const kind of LIST_KINDS) yield { kind, from, to, target: size, serial: true };
   }
   const chunk = chunkFor(size);
   for (let from = ramp; from < size; from += chunk) {
     const to = Math.min(size, from + chunk);
-    for (const kind of ['reused', 'equal'] as const) yield { kind, from, to, target: size, serial: false };
+    for (const kind of LIST_KINDS) yield { kind, from, to, target: size, serial: false };
   }
 }
 
@@ -111,11 +119,14 @@ export function mergeTotals(sum: LabTotals | null, add: LabTotals): LabTotals {
   };
 }
 
+// One value per list type.
+const byKind = <T>(make: () => T): Record<ListKind, T> => Object.fromEntries(LIST_KINDS.map((k) => [k, make()])) as Record<ListKind, T>;
+
 export const lab = {
   kind: 'reused' as ListKind,
   show: 'table' as LabShow,
   status: 'idle' as LabStatus,
-  totals: { reused: null, equal: null } as Record<ListKind, LabTotals | null>,
+  totals: byKind<LabTotals | null>(() => null),
   // Lists per type of the next run (the picker) and of the run on screen.
   size: DEFAULT_SIZE,
   runSize: DEFAULT_SIZE,
@@ -126,7 +137,7 @@ export const lab = {
   // Lists per second one worker managed in the last finished run; the guess until there is one.
   rate: 200_000,
   // Totals after every batch, for the race of the averages.
-  history: { reused: [], equal: [] } as Record<ListKind, LabPoint[]>,
+  history: byKind<LabPoint[]>(() => []),
 };
 
 let workers: LabWorker[] = [];
@@ -167,17 +178,19 @@ export function labHeadline(
   return { main: averages[main], others };
 }
 
-// Lists finished for both types.
+// Lists finished for every type.
 export function progress(): { lists: number; target: number } {
-  const { reused, equal } = lab.totals;
-  return { lists: Math.min(reused?.lists ?? 0, equal?.lists ?? 0), target: reused?.target ?? equal?.target ?? lab.runSize };
+  const all = LIST_KINDS.map((k) => lab.totals[k]);
+  return { lists: Math.min(...all.map((t) => t?.lists ?? 0)), target: all.find((t) => t)?.target ?? lab.runSize };
 }
 
-// Lists per second over the whole run so far, both types together, and the page requests that makes.
+// Lists done in all types together.
+const listsDone = (): number => LIST_KINDS.reduce((n, k) => n + (lab.totals[k]?.lists ?? 0), 0);
+
+// Lists per second over the whole run so far, all types together, and the page requests that makes.
 export function speed(): { lists: number; requests: number } {
-  const { reused, equal } = lab.totals;
   const seconds = (lab.status === 'running' ? clock() - lab.began : lab.ms) / 1000;
-  const lists = seconds > 0 ? ((reused?.lists ?? 0) + (equal?.lists ?? 0)) / seconds : 0;
+  const lists = seconds > 0 ? listsDone() / seconds : 0;
   return { lists, requests: lists * REQUESTS_PER_LIST };
 }
 
@@ -233,7 +246,11 @@ export function labReadout(main: PolicyId, row: number[], kind: ListKind): { who
   const why =
     kind === 'equal' && spread < 0.02
       ? 'Every page is equally likely, so nothing in the past hints at what comes next, and all four land close together.'
-      : WHY[best];
+      : kind === 'hot' && best === 2
+        ? 'A few pages are asked for again and again while the rest pass through once. LFU counts uses, so the busy pages stay and the one-off pages only push each other out.'
+        : kind === 'loop' && best === 2
+          ? 'The loop is longer than memory, so by the time a page comes round again FIFO and LRU have already sent it out, and they fault on almost every request. LFU keeps the pages it has used most.'
+          : WHY[best];
   return { who, much, why };
 }
 
@@ -269,7 +286,7 @@ export function labTiles(main: PolicyId, row: number[], phase: LabPhase, rate: {
 
 // Seconds a run of `size` lists of each type should take, from the speed of the last finished run on this computer.
 export function estimateSeconds(size: number, cores: number): number {
-  return (2 * size) / (lab.rate * cores);
+  return (LIST_KINDS.length * size) / (lab.rate * cores);
 }
 
 // End the run and free the workers; the totals stay.
@@ -279,7 +296,7 @@ function finish(status: LabStatus): void {
   if (lab.status === 'running') lab.ms = clock() - lab.began;
   lab.status = status;
   // A whole run longer than a second says how fast one worker is.
-  if (status === 'done' && lab.ms > 1000) lab.rate = ((lab.totals.reused?.lists ?? 0) + (lab.totals.equal?.lists ?? 0)) / (lab.ms / 1000) / lab.cores;
+  if (status === 'done' && lab.ms > 1000) lab.rate = listsDone() / (lab.ms / 1000) / lab.cores;
 }
 
 // Add a point to the race when the run has grown a tenth since the last one, and at the end.
@@ -293,8 +310,8 @@ function record(kind: ListKind, t: LabTotals): void {
 export function startLab(make: () => LabWorker, update: () => void, now: () => number = () => performance.now(), cores = 1, size = lab.size): void {
   finish('running');
   clock = now;
-  lab.totals = { reused: null, equal: null };
-  lab.history = { reused: [], equal: [] };
+  lab.totals = byKind<LabTotals | null>(() => null);
+  lab.history = byKind<LabPoint[]>(() => []);
   lab.runSize = size;
   lab.cores = cores;
   lab.ms = 0;
@@ -352,4 +369,48 @@ export function startLab(make: () => LabWorker, update: () => void, now: () => n
 // Stop on request, keeping what was counted.
 export function stopLab(): void {
   if (lab.status === 'running') finish('stopped');
+}
+
+// One row of the "who wins where" board: a list type's averages at one frame count, and the algorithms that lead it.
+export interface BoardRow {
+  kind: ListKind;
+  name: string;
+  row: number[] | null;
+  // Real algorithms within 0.2% of the best; all four means no algorithm stands out.
+  winners: number[];
+}
+
+// A row per list type, in run order; a type with no result yet has no numbers.
+export function labBoard(totals: Record<ListKind, LabTotals | null>, frameIndex: number): BoardRow[] {
+  return LIST_KINDS.map((kind) => {
+    const t = totals[kind];
+    const row = t && t.lists > 0 ? averages(t)[frameIndex] : null;
+    return { kind, name: KIND_NAMES[kind], row, winners: row ? [0, 1, 2, 3].filter((i) => bestCells(row)[i]) : [] };
+  });
+}
+
+const sentence = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+// "a", "a and b", "a, b and c".
+const andList = (xs: string[]): string => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+
+// Who wins where, in words, once two list types have results; honest about FIFO.
+export function labBoardSaid(board: BoardRow[]): string {
+  const done = board.filter((r) => r.row);
+  if (done.length < 2) return '';
+  const lead = (r: BoardRow): number | null => (r.winners.length === 1 ? r.winners[0] : null);
+  const parts: string[] = [];
+  for (const p of [0, 1, 2, 3]) {
+    const mine = done.filter((r) => lead(r) === p).map((r) => r.name.toLowerCase());
+    if (mine.length) parts.push(`${LAB_NAMES[p]} leads on ${andList(mine)}`);
+  }
+  const level = (r: BoardRow): boolean => r.winners.length > 1;
+  const ties = done.filter(level).map((r) => (r.winners.length === 4 ? `${sentence(r.name)} is a tie` : `${andList(r.winners.map((i) => LAB_NAMES[i]))} are level on ${r.name.toLowerCase()}`));
+  const out: string[] = [];
+  if (parts.length > 1) out.push('No policy wins everywhere.');
+  if (parts.length) out.push(`${parts.join('; ')}.`);
+  out.push(...ties.map((t) => `${t}.`));
+  if (!done.some((r) => r.winners.includes(0) && r.winners.length < 4)) {
+    out.push('FIFO never wins on faults here, but it is the cheapest to run: it keeps no history, only the order pages came in.');
+  }
+  return out.join(' ');
 }

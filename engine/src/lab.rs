@@ -18,6 +18,16 @@ const FRAME_COUNTS: usize = MAX_FRAMES - MIN_FRAMES + 1;
 const CURRENT: usize = 3;
 const SWAP_PERCENT: u32 = 8;
 const CURRENT_PERCENT: u32 = 80;
+// A "hot" list: this many pages are asked for all the time (HOT_PERCENT of requests); the others pass through once
+// each, in a fixed order, like a scan.
+const HOT: usize = 3;
+const HOT_PERCENT: u32 = 60;
+// A "loop" list walks the pages 0, 1, 2 ... in order and starts over, now and then (STUTTER_PERCENT) asking for the
+// same page twice; its length is picked from this range, always longer than the most frames, so the page needed next
+// is the one that was dropped first.
+const LOOP_MIN: u32 = 7;
+const LOOP_MAX: u32 = 8;
+const STUTTER_PERCENT: u32 = 25;
 // Count-only runs keep their frames on the stack.
 const SLOTS: usize = 8;
 
@@ -26,6 +36,28 @@ const SLOTS: usize = 8;
 pub enum ListKind {
     Reused,
     Equal,
+    Hot,
+    Loop,
+}
+
+impl ListKind {
+    pub const ALL: [ListKind; 4] = [
+        ListKind::Reused,
+        ListKind::Equal,
+        ListKind::Hot,
+        ListKind::Loop,
+    ];
+
+    // The name the page uses for this kind.
+    pub fn parse(name: &str) -> Option<ListKind> {
+        match name {
+            "reused" => Some(ListKind::Reused),
+            "equal" => Some(ListKind::Equal),
+            "hot" => Some(ListKind::Hot),
+            "loop" => Some(ListKind::Loop),
+            _ => None,
+        }
+    }
 }
 
 // Splitmix64: tiny, seedable and good enough for generating test lists.
@@ -50,9 +82,14 @@ impl Rng {
 // One reference string of the chosen kind.
 pub fn lab_list(kind: ListKind, rng: &mut Rng) -> [u32; LIST_LEN] {
     let mut list = [0u32; LIST_LEN];
-    if kind == ListKind::Equal {
-        list.fill_with(|| rng.below(PAGES));
-        return list;
+    match kind {
+        ListKind::Equal => {
+            list.fill_with(|| rng.below(PAGES));
+            return list;
+        }
+        ListKind::Hot => return hot_list(rng),
+        ListKind::Loop => return loop_list(rng),
+        ListKind::Reused => {}
     }
     // Three different pages are current; now and then one of them is replaced.
     let mut current = [0u32; CURRENT];
@@ -73,6 +110,52 @@ pub fn lab_list(kind: ListKind, rng: &mut Rng) -> [u32; LIST_LEN] {
     list
 }
 
+// A few hot pages with a stream of one-off pages between them.
+fn hot_list(rng: &mut Rng) -> [u32; LIST_LEN] {
+    let mut hot = [0u32; HOT];
+    for i in 0..HOT {
+        hot[i] = other_page(&hot[..i], rng);
+    }
+    let mut cold = [0u32; PAGES as usize - HOT];
+    let mut next = 0;
+    for page in 0..PAGES {
+        if !hot.contains(&page) {
+            cold[next] = page;
+            next += 1;
+        }
+    }
+    // Shuffle the scan order so lists differ.
+    for i in (1..cold.len()).rev() {
+        cold.swap(i, rng.below(i as u32 + 1) as usize);
+    }
+    let mut scan = rng.below(cold.len() as u32) as usize;
+    let mut list = [0u32; LIST_LEN];
+    for slot in &mut list {
+        *slot = if rng.below(100) < HOT_PERCENT {
+            hot[rng.below(HOT as u32) as usize]
+        } else {
+            scan = (scan + 1) % cold.len();
+            cold[scan]
+        };
+    }
+    list
+}
+
+// Pages 0, 1, 2 ... in order and round again, from a random place in the loop, with an odd repeat now and then.
+fn loop_list(rng: &mut Rng) -> [u32; LIST_LEN] {
+    let len = LOOP_MIN + rng.below(LOOP_MAX - LOOP_MIN + 1);
+    let start = rng.below(len);
+    let mut list = [0u32; LIST_LEN];
+    let mut at = start;
+    for (i, slot) in list.iter_mut().enumerate() {
+        if i > 0 && rng.below(100) >= STUTTER_PERCENT {
+            at = (at + 1) % len;
+        }
+        *slot = at;
+    }
+    list
+}
+
 // A random page that is not in `taken`.
 fn other_page(taken: &[u32], rng: &mut Rng) -> u32 {
     loop {
@@ -88,6 +171,8 @@ fn base_seed(kind: ListKind) -> u64 {
     match kind {
         ListKind::Reused => 0x0068_7970_7270_6167,
         ListKind::Equal => 0x6571_7561_6C70_6167,
+        ListKind::Hot => 0x686F_7473_6361_6E73,
+        ListKind::Loop => 0x6C6F_6F70_7363_616E,
     }
 }
 

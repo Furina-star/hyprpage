@@ -11,6 +11,8 @@ import {
   faultCounts,
   fewestFaults,
   lab,
+  labBoard,
+  labBoardSaid,
   labFrames,
   labHeadline,
   labJobs,
@@ -18,6 +20,7 @@ import {
   labPhase,
   labReadout,
   labTiles,
+  LIST_KINDS,
   mergeTotals,
   progress,
   raceSeries,
@@ -73,19 +76,18 @@ test('policies within 0.2% of the best are marked, OPT never', () => {
   assert.deepEqual(bestCells([10.02, 10, 10.021, 11, 8]), [true, true, false, false, false]);
 });
 
-test('a run finishes when every slice of both list types is counted', () => {
+test('a run finishes when every slice of every list type is counted', () => {
   let time = 1000;
   const ws = pool(1, 10, () => time);
   assert.equal(lab.status, 'running');
   drain(ws, () => lab.totals.reused?.lists === 10);
   assert.equal(lab.status, 'running');
-  assert.deepEqual(progress(), { lists: lab.totals.equal?.lists ?? 0, target: 10 });
+  assert.deepEqual(progress(), { lists: Math.min(...LIST_KINDS.map((k) => lab.totals[k]?.lists ?? 0)), target: 10 });
   time = 3500;
   drain(ws);
   assert.equal(lab.status, 'done');
   assert.equal(lab.ms, 2500);
-  assert.equal(lab.totals.reused!.lists, 10);
-  assert.equal(lab.totals.equal!.lists, 10);
+  for (const kind of LIST_KINDS) assert.equal(lab.totals[kind]!.lists, 10, kind);
   assert.equal(ws[0].dead, true);
 });
 
@@ -100,13 +102,13 @@ test('the first lists are counted one slice at a time, then free workers share t
   drain(ws);
   assert.equal(lab.status, 'done');
   assert.equal(progress().lists, 3000);
-  assert.equal(lab.totals.equal!.lists, 3000);
+  for (const kind of LIST_KINDS) assert.equal(lab.totals[kind]!.lists, 3000, kind);
 });
 
-test('the jobs cover every list of both types once, in order, the first ones alone', () => {
+test('the jobs cover every list of every type once, in order, the first ones alone', () => {
   for (const size of [1, 10, 1024, 3000, 100_000]) {
     const jobs = [...labJobs(size)];
-    for (const kind of ['reused', 'equal'] as const) {
+    for (const kind of LIST_KINDS) {
       const mine = jobs.filter((j) => j.kind === kind);
       assert.equal(mine[0].from, 0);
       assert.equal(mine[mine.length - 1].to, size);
@@ -206,17 +208,17 @@ test('the race gets a point only when the run has grown about a tenth, plus the 
   assert.equal(lab.history.reused[lab.history.reused.length - 1].lists, 100_000);
   assert.deepEqual(lab.history.reused.slice(0, 3).map((p) => p.lists), [1, 2, 4]);
   pool(1, 10);
-  assert.deepEqual(lab.history, { reused: [], equal: [] });
+  assert.deepEqual(lab.history, { reused: [], equal: [], hot: [], loop: [] });
   stopLab();
 });
 
-test('speed counts lists of both types per second, and a page request is 800 of them per list', () => {
+test('speed counts lists of every type per second, and a page request is 800 of them per list', () => {
   let time = 0;
   const ws = pool(1, 10, () => time);
   time = 2000;
   drain(ws, () => progress().lists >= 5);
   const s = speed();
-  const lists = (lab.totals.reused?.lists ?? 0) + (lab.totals.equal?.lists ?? 0);
+  const lists = LIST_KINDS.reduce((n, k) => n + (lab.totals[k]?.lists ?? 0), 0);
   assert.equal(s.lists, lists / 2);
   assert.equal(s.requests, (lists / 2) * 800);
   stopLab();
@@ -288,8 +290,41 @@ test('the tiles hold the best, the main, the gap to OPT, the order, the speed an
   assert.equal(tiles[0].col, 1);
 });
 
-test('the time guess is two list types over lists per second of all workers', () => {
+test('the time guess is every list type over lists per second of all workers', () => {
   lab.rate = 200_000;
-  assert.equal(estimateSeconds(100_000_000, 10), 100);
-  assert.equal(estimateSeconds(1_000_000, 1), 10);
+  assert.equal(estimateSeconds(100_000_000, 10), 200);
+  assert.equal(estimateSeconds(1_000_000, 1), 20);
+});
+
+test('the Lab runs four list types, and each has its own run history', () => {
+  assert.deepEqual(LIST_KINDS, ['reused', 'equal', 'hot', 'loop']);
+  assert.deepEqual(Object.keys(lab.totals), [...LIST_KINDS]);
+});
+
+// Averages per frame count for one list type: only the first row is used by the board below.
+const kindTotals = (row: number[]): LabTotals => ({ ...totals(10), faults: [row.map((v) => v * 10)] });
+const results = (rows: Partial<Record<(typeof LIST_KINDS)[number], number[]>>) =>
+  Object.fromEntries(LIST_KINDS.map((k) => [k, rows[k] ? kindTotals(rows[k]!) : null])) as Record<(typeof LIST_KINDS)[number], LabTotals | null>;
+
+test('the board has a row per list type with the winners of that row, and a tie when they are level', () => {
+  const board = labBoard(
+    results({ reused: [10.9, 10.35, 10.55, 11.65, 8.5], equal: [17.72, 17.73, 17.73, 17.72, 13.2], hot: [21.1, 20.7, 18.6, 21.5, 14.9] }),
+    0,
+  );
+  assert.deepEqual(board.map((r) => r.kind), [...LIST_KINDS]);
+  assert.deepEqual(board.map((r) => r.winners), [[1], [0, 1, 2, 3], [2], []]);
+  assert.equal(board[3].row, null);
+  assert.equal(board[0].name, 'Reused pages');
+});
+
+test('the board reads out who wins where, and says honestly when FIFO never does', () => {
+  const rows = (r: Parameters<typeof results>[0]) => labBoardSaid(labBoard(results(r), 0));
+  assert.equal(rows({ reused: [10.9, 10.35, 10.55, 11.65, 8.5] }), '');
+  const said = rows({ reused: [10.9, 10.35, 10.55, 11.65, 8.5], equal: [17.72, 17.73, 17.73, 17.72, 13.2], hot: [21.1, 20.7, 18.6, 21.5, 14.9], loop: [24.2, 24.2, 20, 21, 15.8] });
+  assert.match(said, /^No policy wins everywhere\. LRU leads on reused pages; LFU leads on hot pages \+ one-off scans and looping scan\./);
+  assert.match(said, /Equally likely is a tie\./);
+  assert.match(said, /FIFO never wins on faults here/);
+  const fifo = rows({ reused: [9, 10, 10.5, 11, 8], hot: [21.1, 20.7, 18.6, 21.5, 14.9] });
+  assert.match(fifo, /FIFO leads on reused pages/);
+  assert.doesNotMatch(fifo, /never wins/);
 });

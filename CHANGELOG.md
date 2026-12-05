@@ -4,6 +4,11 @@
 
 ### Added
 
+- The Lab has two more list types: **hot pages + one-off scans** (three busy pages among a scan of the
+  rest) and a **looping scan** (a loop longer than memory). A **who wins where** board above the race
+  shows each policy's average per list type at the current slot count, marks the winner, and says in
+  words that no policy wins everywhere. FIFO never wins on faults in these lists, and the board says
+  so. A run counts four types, so it takes about twice as long as before.
 - The Lab has a size picker: 10k, 100k, 1M, 10M or 100M lists of each type (100k by default). A note
   guesses the time on your computer and learns from the last run.
 - The Lab runs on every spare core. Each core is a background worker with its own copy of Rust, and

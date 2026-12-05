@@ -90,22 +90,14 @@ pub fn belady_scan(refs: &[u32]) -> Result<JsValue, JsValue> {
 // One list of the Lab experiment, played by every algorithm: its requests and each one's hits.
 #[wasm_bindgen]
 pub fn lab_example(kind: &str, frames: usize, index: u32) -> Result<JsValue, JsValue> {
-    let kind = match kind {
-        "reused" => ListKind::Reused,
-        "equal" => ListKind::Equal,
-        _ => return Err(JsValue::from_str("unknown list type")),
-    };
+    let kind = ListKind::parse(kind).ok_or_else(|| JsValue::from_str("unknown list type"))?;
     to_js(&lab_trace(kind, frames, index))
 }
 
-// The totals of lists `from` up to `to` of one Lab list type ("reused" or "equal"), for a run of `target` lists;
+// The totals of lists `from` up to `to` of one Lab list type ("reused", "equal", "hot" or "loop"), for a run of `target` lists;
 // each Web Worker counts its own slices and the page adds them up.
 #[wasm_bindgen]
 pub fn lab_range_totals(kind: &str, from: u32, to: u32, target: u32) -> Result<JsValue, JsValue> {
-    let kind = match kind {
-        "reused" => ListKind::Reused,
-        "equal" => ListKind::Equal,
-        _ => return Err(JsValue::from_str("unknown list type")),
-    };
+    let kind = ListKind::parse(kind).ok_or_else(|| JsValue::from_str("unknown list type"))?;
     to_js(&lab_range(kind, from, to, target))
 }

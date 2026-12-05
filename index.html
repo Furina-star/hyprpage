@@ -322,7 +322,7 @@
                   <div id="labDemo" class="lab-demo-box"></div>
                   <p id="labDemoCaption" class="muted"></p>
                   <button class="btn" data-action="lab-list">Next list</button>
-                  <p class="muted">Rust does this same bookkeeping in the Lab, up to 160 billion page requests in all, split over background workers (one per spare core) so the page stays smooth, and sends back only the totals.</p>
+                  <p class="muted">Rust does this same bookkeeping in the Lab, up to 320 billion page requests in all, split over background workers (one per spare core) so the page stays smooth, and sends back only the totals.</p>
                 </details>
                 <div class="row">
                   <div class="field">
@@ -330,6 +330,8 @@
                     <div class="seg" role="group" aria-label="List type">
                       <button class="btn" data-action="lab-kind" data-v="reused">reused pages</button>
                       <button class="btn" data-action="lab-kind" data-v="equal">equally likely</button>
+                      <button class="btn" data-action="lab-kind" data-v="hot">hot pages + scans</button>
+                      <button class="btn" data-action="lab-kind" data-v="loop">looping scan</button>
                     </div>
                   </div>
                   <div class="field">
@@ -358,6 +360,7 @@
                   <div id="labBar" class="lab-track" role="progressbar" aria-label="Lists done" aria-valuemin="0" aria-valuemax="100000"><div id="labFill" class="lab-fill"></div></div>
                   <span id="labCount" class="muted"></span>
                 </div>
+                <div id="labBoard" class="panel" hidden></div>
                 <div id="labRace" class="panel" hidden></div>
                 <div id="labHeadline" class="panel" hidden></div>
                 <div id="labResult" class="panel"></div>
@@ -538,12 +541,15 @@
             <h3>The Lab</h3>
             <p>A page fault happens when a program asks for a page that is not in one of the few memory slots, so it has to be loaded from the slow disk. Fewer faults means a faster program. The example at the top shows six requests in three slots. The other views follow one list of requests, and one list can favour an algorithm by luck, so the Lab shows how the algorithms do on average.</p>
             <ul>
-              <li><b>Run</b> generates 100,000 lists of each type, 32 requests each (pages 0 to 7), and counts the faults of FIFO, LRU, LFU, MFU and OPT with 2 to 6 slots. Each row of the results is a number of slots, each column is an algorithm and each number is the average page faults per list. Fewer is better. OPT knows the future, so no real algorithm can beat it.</li>
-              <li>Rust does the counting, about 160 million requests in all, in a background worker so the page stays smooth. Only the totals come back.</li>
+              <li><b>Run</b> generates 100,000 lists of each of four types, 32 requests each (pages 0 to 7), and counts the faults of FIFO, LRU, LFU, MFU and OPT with 2 to 6 slots. Each row of the results is a number of slots, each column is an algorithm and each number is the average page faults per list. Fewer is better. OPT knows the future, so no real algorithm can beat it.</li>
+              <li>Rust does the counting, about 320 million requests in all, in a background worker so the page stays smooth. Only the totals come back.</li>
               <li>The main algorithm comes first and is marked, with its average at the Simulate slot count in a line above the table.</li>
               <li>The lists are made in your browser by a random number generator with a fixed seed, so every visit gives the same numbers. They are not real program data.</li>
               <li><b>Reused pages</b>: 3 pages are current. 80% of requests pick one of them and 20% pick any page. Before each request there is an 8% chance that one current page is swapped for another.</li>
               <li><b>Equally likely</b>: every request picks any of the 8 pages.</li>
+              <li><b>Hot pages + one-off scans</b>: 3 pages get 60% of the requests; the other requests walk through the remaining pages one after another, like a scan of a big file.</li>
+              <li><b>Looping scan</b>: the pages are asked for in order, 0 1 2 3 … and round again, in a loop of 7 or 8 pages (always longer than memory), and 1 request in 4 asks for the same page twice.</li>
+              <li>The board at the top of the results shows, per list type, which algorithm has the fewest faults. No algorithm wins every type, and FIFO may not win any: it keeps no history, so it cannot learn which pages matter. Click a list type there to see its race below.</li>
               <li>The numbers 100,000, 80% and 8% are choices made for this app, not textbook values.</li>
               <li>Below the results: how often FIFO gets more faults with one more slot (Belady’s anomaly), and one such list to load.</li>
             </ul>

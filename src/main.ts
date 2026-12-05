@@ -6,7 +6,7 @@ import init, { default_policy } from './pkg/hyprpage_engine.js';
 import { DEFAULT_APPS, addPage, assignApp, randomRefs, removePage, shuffleApps } from './core/apps';
 import { applyAndClose, applyRefs, deleteSaved, dockRef, go, guess, loadExample, loadPreset, onChange, pickVictim, reset, restoreApps, saveCurrent, setApps, setEditing, setFrames, setHelp, setHints, setPalette, setPolicy, setSwitcher, setTune, stop, togglePlay, togglePredict } from './core/actions';
 import { nextPalette, parsePalette, tuneRole, type Accent, type Role } from './core/colours';
-import { LAB_SIZES, lab } from './core/lab';
+import { LAB_SIZES, LIST_KINDS, lab } from './core/lab';
 import { toCsv, toMarkdown } from './core/export';
 import { loadPrefs } from './core/prefs';
 import { POLICIES, isPolicy } from './core/presets';
@@ -267,7 +267,7 @@ function onClick(e: MouseEvent): void {
       render();
       break;
     case 'lab-kind':
-      lab.kind = v === 'equal' ? 'equal' : 'reused';
+      lab.kind = LIST_KINDS.find((k) => k === v) ?? 'reused';
       renderLab();
       break;
     case 'lab-show':

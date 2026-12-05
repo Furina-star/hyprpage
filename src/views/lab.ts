@@ -1,7 +1,9 @@
 // Lab view: the worked example, run controls, the main-algorithm headline, three result displays and the Belady box.
 
 import {
+  KIND_NAMES,
   LAB_FRAMES,
+  LIST_KINDS,
   LAB_NAMES,
   REQUESTS_PER_LIST,
   averages,
@@ -10,6 +12,8 @@ import {
   compact,
   estimateSeconds,
   lab,
+  labBoard,
+  labBoardSaid,
   labFrames,
   labHeadline,
   labOrder,
@@ -31,6 +35,8 @@ import { $, keepFocus, markOn, setText } from './dom';
 const ABOUT: Record<ListKind, string> = {
   reused: 'Reused pages: a program keeps coming back to 3 pages for a while (80% of requests), then moves on to others, like real programs do.',
   equal: 'Equally likely: every request picks any of the 8 pages, so what happened before says nothing about what comes next.',
+  hot: 'Hot pages + one-off scans: 3 pages are asked for all the time (60% of requests), and the other pages pass through once each, like a program that scans a big file while it works.',
+  loop: 'Looping scan: the pages are asked for in order, 0 1 2 3 and round again, around a loop longer than memory, sometimes with a page asked twice. FIFO and LRU always throw out the page needed next.',
 };
 const INTRO =
   'Press Run to try every algorithm on lists of each type; pick how many above. A list is 32 requests for pages 0 to 7. Each row of the results is a number of memory slots, each column is an algorithm, and each number is the average page faults per list: lower is better. OPT is a yardstick that knows the future, so no real algorithm can beat it. Your own references are not used.';
@@ -66,6 +72,33 @@ function headline(avg: number[][]): string {
   return (
     `<p class="lab-big"><b>${upper(main)} (main)</b>: <b>${h.main.toFixed(2)}</b> page faults per list of 32 requests with ${labFrames(state.frames)} memory slots</p>` +
     `<p class="lab-hint muted">${others} (OPT knows the future)</p>`
+  );
+}
+
+// Who wins where: a row per list type at the picked slot count, the leaders marked, and a sentence on the pattern. A
+// row's name picks that list type for the race and the results below.
+function board(): string {
+  const col = LAB_FRAMES.indexOf(labFrames(state.frames));
+  const rows = labBoard(lab.totals, col);
+  const order = labOrder(state.defaultPolicy).filter((i) => i < 4);
+  const head = order.map((i) => `<th scope="col" class="${colour(i)}">${LAB_NAMES[i]}</th>`).join('');
+  const body = rows
+    .map((r) => {
+      const name = `<th scope="row"><button class="link${r.kind === lab.kind ? ' on' : ''}" data-action="lab-kind" data-v="${r.kind}">${KIND_NAMES[r.kind]}</button></th>`;
+      if (!r.row) return `${name}${order.map(() => '<td class="muted">–</td>').join('')}<td class="who muted"></td>`;
+      const tie = r.winners.length === 4;
+      const cells = order.map((i) => `<td${r.winners.includes(i) && !tie ? ' class="best"' : ''}>${r.row![i].toFixed(2)}</td>`).join('');
+      const who = tie ? 'tie' : r.winners.map((i) => LAB_NAMES[i]).join(' = ');
+      return `${name}${cells}<td class="who ${tie ? 'muted' : colour(r.winners[0])}">${who}</td>`;
+    })
+    .map((tr) => `<tr>${tr}</tr>`)
+    .join('');
+  const said = labBoardSaid(rows);
+  return (
+    `<h3>who wins where, with ${labFrames(state.frames)} memory slots</h3>` +
+    `<table class="lab-table lab-board"><thead><tr><th scope="col">list type</th>${head}<th scope="col">winner</th></tr></thead><tbody>${body}</tbody></table>` +
+    `<p class="lab-hint muted">Average page faults per list. Filled: the best of the four, and any within 0.2% of it. OPT is left out: it knows the future, so it is not a rival.</p>` +
+    (said ? `<p class="lab-say-line">${said}</p>` : '')
   );
 }
 
@@ -269,6 +302,9 @@ export function renderLab(): void {
   $('labCount').textContent = status();
   const empty = lab.status === 'failed' ? FAILED : lab.status === 'running' ? 'Starting…' : INTRO;
   const avg = t ? averages(t) : null;
+  const anyResult = LIST_KINDS.some((k) => lab.totals[k]);
+  $('labBoard').hidden = !anyResult;
+  if (anyResult) put('labBoard', board());
   $('labRace').hidden = lab.history[lab.kind].length === 0;
   if (lab.history[lab.kind].length) put('labRace', race());
   $('labHeadline').hidden = !avg;
@@ -284,7 +320,7 @@ export function renderLab(): void {
 // What the picked size means in time here, before and after a run.
 function sizeNote(): string {
   const cores = workersHere();
-  const per = `${count(lab.size)} lists of each type is ${compact(lab.size * 2 * REQUESTS_PER_LIST)} page requests`;
+  const per = `${count(lab.size)} lists of each of ${LIST_KINDS.length} types is ${compact(lab.size * LIST_KINDS.length * REQUESTS_PER_LIST)} page requests`;
   return `${per}: about ${span(estimateSeconds(lab.size, cores))} on ${cores} worker${cores === 1 ? '' : 's'}.`;
 }
 

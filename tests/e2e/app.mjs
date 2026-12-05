@@ -1745,7 +1745,7 @@ const missed = labRows.map((r) => [...r].filter((c) => c === 'M').length);
 check('each row shows its fault total', JSON.stringify(await ev(`[...document.querySelectorAll('#labDemo .lt-n')].slice(1).map((n) => parseInt(n.textContent))`)) === JSON.stringify(missed), missed.join(' '));
 check('OPT never faults more than the others', missed.slice(0, 4).every((n) => missed[4] <= n), missed.join(' '));
 check('lab card names the FIFO rule', (await text('#labDemoCaption')).includes('oldest page loaded'), await text('#labDemoCaption'));
-check('lab card says what Rust does', (await text('.lab-how')).includes('Rust') && (await text('.lab-how')).includes('160 billion'), await text('.lab-how'));
+check('lab card says what Rust does', (await text('.lab-how')).includes('Rust') && (await text('.lab-how')).includes('320 billion'), await text('.lab-how'));
 await click('[data-action="lab-list"]');
 check('Next list plays another list', (await demoDone()) && (await demoReq()) !== listA && /List [23] of/.test(await text('#labDemoCaption')), await text('#labDemoCaption'));
 await openDialog();
@@ -1761,9 +1761,9 @@ check('the race chart waits for a run', await ev(`document.getElementById('labRa
 // Counts the entrances of the results: the first ones rise, later progress does not.
 await ev(`window.__rose = 0; document.getElementById('labResult').addEventListener('animationstart', () => window.__rose++)`);
 // A million lists take a few seconds, long enough to stop in the middle.
-check('size picker marks 100k and notes the time', (await ev(`document.querySelector('[data-action="lab-size"].on')?.dataset.v`)) === '100000' && /^100,000 lists of each type is 160M page requests: about \d+ s on \d+ workers?\.$/.test(await text('#labSizeNote')), await text('#labSizeNote'));
+check('size picker marks 100k and notes the time', (await ev(`document.querySelector('[data-action="lab-size"].on')?.dataset.v`)) === '100000' && /^100,000 lists of each of 4 types is 320M page requests: about \d+ s on \d+ workers?\.$/.test(await text('#labSizeNote')), await text('#labSizeNote'));
 await press('[data-action="lab-size"][data-v="1000000"]');
-check('picking a size marks it and updates the note', (await ev(`document.querySelector('[data-action="lab-size"].on')?.dataset.v`)) === '1000000' && (await text('#labSizeNote')).startsWith('1,000,000 lists of each type is 1.6B page requests'), await text('#labSizeNote'));
+check('picking a size marks it and updates the note', (await ev(`document.querySelector('[data-action="lab-size"].on')?.dataset.v`)) === '1000000' && (await text('#labSizeNote')).startsWith('1,000,000 lists of each of 4 types is 3.2B page requests'), await text('#labSizeNote'));
 await press('#labRun');
 check('lab run turns into stop', (await text('#labRun')) === 'Stop');
 check('the size is locked while running', await ev(`[...document.querySelectorAll('[data-action="lab-size"]')].every((b) => b.disabled)`));
@@ -1796,6 +1796,21 @@ check('table fits without scrolling', await ev(`const t = document.querySelector
 await press('[data-action="lab-kind"][data-v="equal"]');
 rows = await cells();
 check('equally likely pages: the four policies tie', rows[1] === '20.83* 20.83* 20.83* 20.83* 15.13', rows.join(' | '));
+await press('[data-action="lab-kind"][data-v="hot"]');
+rows = await cells();
+check('hot pages + scans: LFU keeps the busy pages and wins', rows[1] === '23.14 22.41 19.56* 23.88 16.87', rows.join(' | '));
+await press('[data-action="lab-kind"][data-v="loop"]');
+rows = await cells();
+check('looping scan: FIFO and LRU fault on nearly every request, LFU wins at 3 slots, MFU at 6', rows[1] === '24.25 24.25 20.92* 24.13 18.34' && rows[4] === '24.25 24.25 18.42 14.48* 10.69', rows.join(' | '));
+await press('[data-action="lab-kind"][data-v="reused"]');
+// The board: a row per list type, the leaders marked, and a sentence on the pattern.
+const boardRows = () => ev(`[...document.querySelectorAll('#labBoard tbody tr')].map((tr) => [...tr.children].map((c) => c.textContent.trim() + (c.classList.contains('best') ? '*' : '')).join(' ')).join(' | ')`);
+check('the board shows who wins each list type at this slot count', (await boardRows()) === 'Reused pages 12.54 11.74* 12.10 13.63 LRU | Equally likely 20.83 20.83 20.83 20.83 tie | Hot pages + one-off scans 23.14 22.41 19.56* 23.88 LFU | Looping scan 24.25 24.25 20.92* 24.13 LFU', await boardRows());
+const boardSaid = await text('#labBoard .lab-say-line');
+check('the board says in words that no policy wins everywhere and FIFO never wins', boardSaid.startsWith('No policy wins everywhere. LRU leads on reused pages; LFU leads on hot pages + one-off scans and looping scan. Equally likely is a tie.') && boardSaid.includes('FIFO never wins on faults here'), boardSaid);
+check('the board leaves OPT out and sits above the race', !(await text('#labBoard thead')).includes('OPT') && (await ev(`document.getElementById('labBoard').compareDocumentPosition(document.getElementById('labRace')) & Node.DOCUMENT_POSITION_FOLLOWING`)) > 0);
+await press('#labBoard [data-action="lab-kind"][data-v="loop"]');
+check('a board row name picks that list type', (await ev(`document.querySelector('[data-action="lab-kind"].on')?.dataset.v`)) === 'loop' && (await text('#labNote')).startsWith('Looping scan'), await text('#labNote'));
 await press('[data-action="lab-kind"][data-v="reused"]');
 check('lab headline is the main algorithm at this slot count', !(await ev(`document.getElementById('labHeadline').hidden`)) && (await text('#labHeadline')).startsWith('FIFO (main)') && (await text('#labHeadline')).includes('12.54') && (await text('#labHeadline')).includes('3 memory slots'), await text('#labHeadline'));
 const headText = await text('#labHeadline');

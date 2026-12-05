@@ -1,7 +1,7 @@
 //! Behaviour tests for the Lab experiment.
 use hyprpage_engine::*;
 
-const KINDS: [ListKind; 2] = [ListKind::Reused, ListKind::Equal];
+const KINDS: [ListKind; 4] = ListKind::ALL;
 
 // Every count the Lab reports must be what the step-by-step engine would show.
 #[test]
@@ -114,10 +114,22 @@ fn fast_counters_match_the_reference_engine() {
             let refs: Vec<u8> = list.iter().map(|&p| p as u8).collect();
             for frames in 1..=8 {
                 for policy in Policy::ALL {
-                    assert_eq!(fast_faults(policy, frames, &refs), count_faults(policy, frames, &list), "{policy:?} {frames} {list:?}");
+                    assert_eq!(
+                        fast_faults(policy, frames, &refs),
+                        count_faults(policy, frames, &list),
+                        "{policy:?} {frames} {list:?}"
+                    );
                 }
-                assert_eq!(fast_lru_all(&refs)[frames - 1], count_faults(Policy::Lru, frames, &list), "lru all {frames} {list:?}");
-                assert_eq!(fast_optimal(frames, &refs), optimal_faults(frames, &list), "opt {frames} {list:?}");
+                assert_eq!(
+                    fast_lru_all(&refs)[frames - 1],
+                    count_faults(Policy::Lru, frames, &list),
+                    "lru all {frames} {list:?}"
+                );
+                assert_eq!(
+                    fast_optimal(frames, &refs),
+                    optimal_faults(frames, &list),
+                    "opt {frames} {list:?}"
+                );
             }
         }
     }
@@ -131,7 +143,10 @@ fn slices_add_up_to_the_whole_run() {
         // An empty slice to merge into.
         let mut parts = lab_range(kind, 0, 0, 100_000);
         let cuts = [0, 1, 2, 700, 701, 1900, 3000];
-        let mut slices: Vec<_> = cuts.windows(2).map(|w| lab_range(kind, w[0], w[1], 100_000)).collect();
+        let mut slices: Vec<_> = cuts
+            .windows(2)
+            .map(|w| lab_range(kind, w[0], w[1], 100_000))
+            .collect();
         slices.reverse();
         slices.swap(1, 3);
         for slice in &slices {
@@ -152,5 +167,73 @@ fn a_list_depends_only_on_its_kind_and_position() {
 #[test]
 fn a_run_never_goes_past_its_target_or_the_limit() {
     assert_eq!(lab_range(ListKind::Equal, 0, 50, 10).lists, 10);
-    assert_eq!(LabRun::new(ListKind::Equal, u32::MAX).step(0).target, MAX_LISTS);
+    assert_eq!(
+        LabRun::new(ListKind::Equal, u32::MAX).step(0).target,
+        MAX_LISTS
+    );
+}
+
+// Average faults per list and frame count, per algorithm (FIFO, LRU, LFU, MFU, OPT), over the first `lists` lists.
+fn averages(kind: ListKind, lists: u32) -> [f64; 5] {
+    let totals = LabRun::new(kind, lists).step(lists).clone();
+    let mut sum = [0f64; 5];
+    for row in totals.faults {
+        for (s, f) in sum.iter_mut().zip(row) {
+            *s += f64::from(f) / f64::from(lists) / 5.0;
+        }
+    }
+    sum
+}
+
+#[test]
+fn hot_and_loop_lists_have_their_shape() {
+    let mut top = 0;
+    for index in 0..300 {
+        let hot = list_at(ListKind::Hot, index);
+        let mut counts = [0u32; 8];
+        for p in hot {
+            counts[p as usize] += 1;
+        }
+        counts.sort_unstable_by(|a, b| b.cmp(a));
+        top += counts[..3].iter().sum::<u32>();
+        let looped = list_at(ListKind::Loop, index);
+        assert!(looped.iter().all(|&p| p < 8));
+        let len = looped.iter().max().unwrap() + 1;
+        // Every step repeats the page or moves to the next one of the loop.
+        assert!(
+            looped
+                .windows(2)
+                .all(|w| w[1] == w[0] || w[1] == (w[0] + 1) % len),
+            "{looped:?}"
+        );
+    }
+}
+
+// What each list type is for: the policy that should win it does, by a clear margin; equal lists tell them apart not at all.
+#[test]
+fn each_list_type_favours_its_policy() {
+    // FIFO, LRU, LFU, MFU, OPT.
+    let reused = averages(ListKind::Reused, 5000);
+    assert!(
+        reused[1] < reused[0] && reused[1] < reused[2] && reused[1] < reused[3],
+        "{reused:?}"
+    );
+    let hot = averages(ListKind::Hot, 5000);
+    assert!(
+        hot[2] < hot[0] * 0.95 && hot[2] < hot[1] * 0.95 && hot[2] < hot[3] * 0.95,
+        "{hot:?}"
+    );
+    let looped = averages(ListKind::Loop, 5000);
+    assert!(
+        looped[2] < looped[0] * 0.95 && looped[2] < looped[1] * 0.95,
+        "{looped:?}"
+    );
+    let equal = averages(ListKind::Equal, 5000);
+    let (lo, hi) = equal[..4]
+        .iter()
+        .fold((f64::MAX, 0f64), |(lo, hi), &v| (lo.min(v), hi.max(v)));
+    assert!(hi < lo * 1.01, "{equal:?}");
+    for avg in [reused, hot, looped, equal] {
+        assert!(avg[4] < avg[..4].iter().cloned().fold(f64::MAX, f64::min));
+    }
 }

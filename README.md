@@ -141,8 +141,8 @@ all five algorithms at once (**Next list** shows another). Pick a **size** (10k,
 lists of each type; 100k by default) and press **Run**. Rust counts faults for FIFO, LRU, LFU, MFU and
 OPT on that many lists of 32 requests each (pages 0 to 7), with 2 to 6 frames, split over one
 background worker per spare core, so the page stays smooth. A note under the controls guesses the time
-on your computer; on a 12-thread machine 100k takes about a second and 100M (160 billion page
-requests) a minute or two. **Stop** keeps what was counted. While it runs, a chart shows each
+on your computer; on a 12-thread machine 100k takes about a second and 100M (320 billion page
+requests) a few minutes. **Stop** keeps what was counted. While it runs, a chart shows each
 algorithm's average settling as the lists pile up, and beside it six tiles (best so far, your main
 algorithm, its gap to OPT, whether the order has settled, speed in lists and page requests per second,
 workers) and a few plain sentences say what the numbers mean. After a run, a line gives the main
@@ -152,6 +152,18 @@ main algorithm first. The Lab generates its own lists and ignores your reference
 - **reused pages:** three pages are current at a time and 80% of requests ask for one of them, like
   a program working in one area. Here the policies separate.
 - **equally likely:** every request picks any of the eight pages. Here the four policies tie.
+- **hot pages + one-off scans:** three pages get 60% of the requests and the rest walk through the
+  other pages one after another, like a scan of a big file. LFU counts uses, so it keeps the busy
+  pages and wins at most slot counts.
+- **looping scan:** pages 0, 1, 2 ... in order and round again, in a loop of 7 or 8 pages (longer than
+  memory), with a page asked twice now and then. FIFO and LRU throw out the page needed next, so they
+  fault almost every time; LFU wins at 2 to 5 slots and MFU at 6.
+
+A board above the race shows, per list type, the average faults of each policy at the current slot
+count, the winner, and a sentence on the pattern ("No policy wins everywhere ... FIFO never wins on
+faults here"). Click a list type there to see its race, tiles and table. All four types run together
+in one Run, so a run takes about twice as long as with two. The numbers above are what this fixed seed
+gives; they say which policy suits which kind of workload, not how real programs behave.
 
 "show" switches between a table (the best policy filled, and any within 0.2% of it), bars for the
 frame count set in the top rows, and lines against the frame count. The seed is fixed, so every

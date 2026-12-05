@@ -180,6 +180,53 @@
   font-weight: 700;
 }
 
+/* Who wins where: the list type is a button, the winner column takes the winner's colour. */
+.lab-board th:first-child,
+.lab-board td:first-child {
+  width: 30%;
+  text-align: left;
+}
+
+.lab-board td.who {
+  background: none;
+  color: var(--c);
+  font-weight: 700;
+  text-align: center;
+}
+
+.lab-board td.who.muted {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.lab-board th[scope='col'].p-fifo,
+.lab-board th[scope='col'].p-lru,
+.lab-board th[scope='col'].p-lfu,
+.lab-board th[scope='col'].p-mfu {
+  color: var(--c);
+}
+
+.lab-board .link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lab-board .link.on {
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.lab-say-line {
+  margin-top: 6px;
+  max-width: 62ch;
+  line-height: 1.5;
+}
+
 .lab-hint {
   margin-top: 6px;
   font-size: 12px;

@@ -29,7 +29,7 @@ decisions and explanation strings are made there.
 | `eat_demand`    | demand paging access time in ns                                 |
 | `eat_tlb`       | TLB access time in ns                                           |
 | `default_policy`| the built-in policy name                                        |
-| `lab_range_totals` | the Lab's totals for lists `from` to `to` of one list type (`reused` or `equal`), with the run's `target` |
+| `lab_range_totals` | the Lab's totals for lists `from` to `to` of one list type (`reused`, `equal`, `hot` or `loop`), with the run's `target` |
 
 Objects cross the boundary through `serde-wasm-bindgen`. On an input change `solveAll()`
 (`src/core/solve.ts`) calls `solve_counts`, which is cheap because it builds no step snapshots, and
@@ -130,7 +130,7 @@ pass it until the next request has been answered.
 with the engine's own victim rules, without step snapshots or allocation. Tests check the counts
 against the step-by-step simulation.
 
-The worker alternates batches between the two list types, so both fill together, and only totals and
+The worker alternates batches between the four list types (`LIST_KINDS` in `core/lab.ts`), so all fill together, and only totals and
 one example per type cross back. A batch is as many lists as are already done, up to 1,000
 (`batchFor()` in `core/lab.ts`), so the first reports come after 1, 2, 4 ... lists; `lab.history` keeps
 the running totals after each, and `raceSeries()` turns them into the averages `views/lab.ts` draws
