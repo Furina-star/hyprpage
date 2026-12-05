@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- In Simulate, when a page flies back from OUT while another flies in, the page going in no longer lands one
+  cell too far and then snaps back. The gap the returning page leaves now closes the moment it lifts off, and the
+  page going to OUT aims straight at its final cell.
+
 ## 0.6.0
 
 ### Added

@@ -1597,22 +1597,40 @@ await key('l');
 await sleep(60);
 check('jumping back and forward again sends nothing stale', (await ghosts()) <= 1, `${await ghosts()}`);
 await sleep(1000);
-// A page that was swapped out and is asked for again flies back from OUT; IN sends no icon and OUT keeps its place empty.
+// A page that was swapped out and is asked for again flies back from OUT; IN sends no icon and OUT closes the gap.
 await fresh();
 await apply('1 2 3 4 1');
 for (let i = 0; i < 4; i++) await key('l');
 await sleep(1800);
-const outPages = () => ev(`[...document.querySelectorAll('#trayOutBody .swapped-item')].map((e) => e.dataset.page + (e.classList.contains('gone') ? 'g' : '')).join()`);
+const outPages = () => ev(`[...document.querySelectorAll('#trayOutBody .swapped-item')].map((e) => e.dataset.page).join()`);
 check('OUT holds the swapped page before it returns', (await outPages()) === '1', await outPages());
 await key('l');
 await sleep(500);
-const flyBack = JSON.parse(await ev(`(() => { const o = document.querySelector('#trayOutBody .swapped-item[data-page="1"]'); return JSON.stringify({ ghosts: document.querySelectorAll('.lane-ghost').length, gone: !!o?.classList.contains('gone'), out: document.getElementById('trayOutBody').children.length }); })()`));
-check('the returning page lifts out of OUT and flies', flyBack.ghosts >= 1 && flyBack.gone, JSON.stringify(flyBack));
+const flyBack = JSON.parse(await ev(`JSON.stringify({ ghosts: document.querySelectorAll('.lane-ghost').length, left: !document.querySelector('#trayOutBody .swapped-item[data-page="1"]') })`));
+check('the returning page lifts out of OUT and flies', flyBack.ghosts >= 1 && flyBack.left, JSON.stringify(flyBack));
 check('IN dims its copy while OUT hands the page over', await ev(`!!document.querySelector('#trayInBody .tray-item.served')`));
 await sleep(1800);
 const backOut = await outPages();
 check('the returning page has left OUT and the victim took its place', !backOut.split(',').some((p) => p.startsWith('1')) && backOut.includes('2'), backOut);
 check('nothing is left flying after the return', (await ghosts()) === 0 && (await arriving()) === 0, `${await ghosts()} ${await arriving()}`);
+// The victim lands straight in its final OUT cell: the gap the returning page leaves closes when that page lifts off,
+// so the victim never lands one cell too far and snaps back.
+await fresh();
+await apply('1 2 3 4 5 2');
+for (let i = 0; i < 5; i++) await key('l');
+await sleep(1800);
+check('OUT holds 1 and 2 before 2 returns', (await outPages()) === '1,2', await outPages());
+const cellOf = () => ev(`(() => { const r = document.querySelector('#trayOutBody .swapped-item[data-page="3"]')?.getBoundingClientRect(); return r ? Math.round(r.left) + ',' + Math.round(r.top) : 'none'; })()`);
+await key('l');
+await sleep(500);
+const cellEarly = await cellOf();
+await sleep(300);
+const cellLanded = await cellOf();
+await sleep(1500);
+const cellFinal = await cellOf();
+check('the victim sits in its final OUT cell while it flies', cellEarly === cellFinal, `${cellEarly} ${cellFinal}`);
+check('the victim never moves after it lands', cellLanded === cellFinal, `${cellLanded} ${cellFinal}`);
+check('OUT ends as 1 and 3', (await outPages()) === '1,3', await outPages());
 // At 4x the whole trip squeezes into the 300 ms step: the page still flies out while the next flies in.
 await fresh();
 await apply('7 0 1 2 0 3');

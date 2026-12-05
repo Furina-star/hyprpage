@@ -217,7 +217,8 @@ is CSS-zoomed (1.15), so `spot()` divides measured boxes by the lane's zoom; wit
 placed 15% too far right and the error grows with the distance from IN. It starts exactly on the mark it leaves and ends exactly on the mark it lands
 on (same place, same size, glow and shadow faded to nothing), and in the frame it ends the real mark
 (`.hand`) is shown again, so nothing pops. While it flies, IN still shows the page that is about to
-leave and OUT keeps the victim's place empty (`.landing`); the card's text fades in (`.settling`)
+leave and OUT hides the victim's own mark until it lands (`.landing`); the victim aims at its final cell, because a
+returning page leaves OUT at its lift-off and the gap closes then (the pages after it fade in); the card's text fades in (`.settling`)
 half way through. A page that is on the swap disk (`planMoves(st, prevDisk)` gives `from: 'swap'`) flies from its
 mark in OUT instead of IN: `shownDisk` keeps OUT showing the disk as it was plus the victim, the page's cell is
 hidden (`.gone`) so nothing jumps, IN sends no icon, and on landing OUT is redrawn without it, the cells after it
