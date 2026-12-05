@@ -38,6 +38,9 @@
   shown in the same frame, so nothing fades or pops on arrival. Cards now show the app icon big beside
   the page number; trays show bare icons with the page number small beside them, and IN keeps showing
   the page that is about to fly until it leaves.
+- The flying icon now shrinks to the size of the icon it lands on by 70% of the flight, instead of
+  staying large over the middle of the card and the OUT panel until the last moment, and the card
+  contents and tray items are centred, so the arrival is one smooth glide into the slot or the tray.
 - Clear colours instead of grey: IN is blue, OUT is red, a slot waiting for its page is cyan, the
   slot being emptied is orange, empty slots are darker than filled ones, and hit, loaded and kick-out
   tints are stronger.

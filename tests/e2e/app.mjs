@@ -1545,6 +1545,7 @@ const arriving = () => ev(`document.querySelectorAll('#frames .card.arriving').l
 check('trays frame the memory slots', await ev(`const l = document.getElementById('lane'); const a = document.getElementById('trayIn').getBoundingClientRect(), f = document.getElementById('frames').getBoundingClientRect(), o = document.getElementById('trayOut').getBoundingClientRect(); l.contains(document.getElementById('frames')) && a.right <= f.left + 1 && f.right <= o.left + 1`));
 check('IN shows the next request', (await text('#trayInBody')).startsWith('2'), await text('#trayInBody'));
 check('OUT is empty before a swap', (await text('#trayOutBody')).includes('empty'), await text('#trayOutBody'));
+await ev(`window.__fl = new Map(); const tick = () => { document.querySelectorAll('.lane-ghost').forEach((g) => { const l = window.__fl.get(g) || []; window.__fl.set(g, l); const b = g.getBoundingClientRect(); l.push([performance.now(), b.width]); }); requestAnimationFrame(tick); }; tick();`);
 await key('l');
 await sleep(60);
 check('a miss first marks the victim slot', (await ev(`document.querySelectorAll('#frames .card.leaving').length`)) === 1 && (await ghosts()) === 0);
@@ -1552,6 +1553,9 @@ await sleep(400);
 check('a miss sends a chip across', (await ghosts()) >= 1 && (await arriving()) === 1, `${await ghosts()} ${await arriving()}`);
 await sleep(1800);
 check('the chip lands and nothing is left over', (await ghosts()) === 0 && (await arriving()) === 0, `${await ghosts()} ${await arriving()}`);
+// By 85% of its flight the icon is already close to the mark's size, so it never hovers big over a card or the OUT tray.
+const flights = JSON.parse(await ev(`(() => { const r = []; window.__fl.forEach((l) => { const t0 = l[0][0], t1 = l.at(-1)[0]; const at = l.reduce((m, x) => Math.abs((x[0] - t0) / (t1 - t0) - 0.85) < Math.abs((m[0] - t0) / (t1 - t0) - 0.85) ? x : m); r.push([at[1], l.at(-1)[1]]); }); return JSON.stringify(r); })()`));
+check('both icons are near their final size by 85% of the flight', flights.length === 2 && flights.every(([w85, end]) => w85 <= end * 1.3), JSON.stringify(flights));
 check('OUT now holds the victim', (await text('#trayOutBody')).includes('7'), await text('#trayOutBody'));
 await key('l');
 await sleep(60);

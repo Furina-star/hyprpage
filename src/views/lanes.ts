@@ -28,6 +28,8 @@ let seen = { base: '', step: -1 };
 const PEAK = 64;
 const PEAK_TEXT = 56;
 const SAMPLES = 24;
+// The share of the flight after which the icon is already its final size, so it glides into place without a glow.
+const SETTLE = 0.7;
 
 // The mark of a page: its app icon, or its number without apps.
 const mark = (page: number): string =>
@@ -69,7 +71,8 @@ const smooth = (t: number): number => t * t * (3 - 2 * t);
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 
 // One icon flying along a gentle arc. It starts as the very mark it leaves and ends as the very mark it lands on
-// (same place, same size, no glow), so the real mark is shown in the same frame and nothing pops.
+// (same place, same size, no glow), so the real mark is shown in the same frame and nothing pops. It is big only in
+// the first part: by SETTLE it has shrunk to the mark's size, so it never hovers large over the card or the OUT tray.
 async function travel(page: number, a: Spot, b: Spot, ms: number, tint: string, gone: () => boolean, land: () => void): Promise<void> {
   const lane = $('lane');
   const apps = state.labels === 'apps';
@@ -90,8 +93,10 @@ async function travel(page: number, a: Spot, b: Spot, ms: number, tint: string, 
     const t = i / SAMPLES;
     const e = smooth(t);
     const arc = Math.sin(Math.PI * t);
-    const scale = lerp(a.size, b.size, e) / peak + (1 - (a.size + b.size) / 2 / peak) * arc;
-    const k = Math.min(1, arc * 1.8);
+    const u = Math.min(1, t / SETTLE);
+    const bump = Math.sin(Math.PI * u);
+    const scale = lerp(a.size, b.size, smooth(u)) / peak + (1 - (a.size + b.size) / 2 / peak) * bump;
+    const k = Math.min(1, bump * 1.8);
     frames.push({
       transform: `translate(${dx * e}px, ${dy * e - lift * arc}px) scale(${scale})`,
       filter: `drop-shadow(0 ${6 * k}px ${10 * k}px rgba(0, 0, 0, ${0.45 * k})) drop-shadow(0 0 ${18 * k}px color-mix(in srgb, ${glow} ${Math.round(85 * k)}%, transparent))`,

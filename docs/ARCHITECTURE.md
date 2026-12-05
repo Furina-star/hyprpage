@@ -184,7 +184,9 @@ forward, flies the page's icon (its number without apps) between the marks. The 
 the slot is orange (`.leaving`) for 0.14 s, the victim's icon lifts off (`.lifted`) and flies to OUT,
 and the new page leaves IN 0.22 s later while the slot is cyan (`.arriving`). The icon is drawn at
 its largest size and only scaled down, along one smooth arc sampled into 24 short linear pieces so
-the speed never dips. It starts exactly on the mark it leaves and ends exactly on the mark it lands
+the speed never dips. It is big only for the first 70% of the flight (`SETTLE`): by then it has shrunk
+to the mark's size, so it never hovers large over the card or the OUT tray before landing. The card
+row and the tray items are centred, so the landing spot sits in the middle of the slot or the tray. It starts exactly on the mark it leaves and ends exactly on the mark it lands
 on (same place, same size, glow and shadow faded to nothing), and in the frame it ends the real mark
 (`.hand`) is shown again, so nothing pops. While it flies, IN still shows the page that is about to
 leave and OUT keeps the victim's place empty (`.landing`); the card's text fades in (`.settling`)

@@ -235,6 +235,7 @@
 .card-id {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
   font-size: 28px;
   font-weight: 700;
@@ -254,6 +255,7 @@
 
 .card-app {
   color: var(--fg-dim);
+  text-align: center;
   /* One line, so a long app name never makes its card taller than the rest. */
   white-space: nowrap;
   overflow: hidden;
