@@ -192,7 +192,10 @@ placed 15% too far right and the error grows with the distance from IN. It start
 on (same place, same size, glow and shadow faded to nothing), and in the frame it ends the real mark
 (`.hand`) is shown again, so nothing pops. While it flies, IN still shows the page that is about to
 leave and OUT keeps the victim's place empty (`.landing`); the card's text fades in (`.settling`)
-half way through. Any redraw or other step cancels the flight and cleans up. Nothing runs under
+half way through. A page that is on the swap disk (`planMoves(st, prevDisk)` gives `from: 'swap'`) flies from its
+mark in OUT instead of IN: `shownDisk` keeps OUT showing the disk as it was plus the victim, the page's cell is
+hidden (`.gone`) so nothing jumps, IN sends no icon, and on landing OUT is redrawn without it, the cells after it
+fading in (`.shifted`). Any redraw or other step cancels the flight and cleans up. Nothing runs under
 reduced motion. At 1× a miss with a victim takes 1 s; `laneScale` shortens it for 2× and skips it
 at 4×.
 

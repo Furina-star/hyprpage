@@ -1,7 +1,7 @@
 // Page lanes: the IN and OUT trays beside the frame cards, and the bare icon that flies between them on each step.
 import { appIcon } from '../core/icons';
 import { appOf } from '../core/apps';
-import { IN_DELAY_MS, IN_MS, MARK_MS, OUT_MS, laneScale, planMoves } from '../core/lanes';
+import { IN_DELAY_MS, IN_MS, MARK_MS, OUT_MS, laneScale, planMoves, shownDisk } from '../core/lanes';
 import { state } from '../core/state';
 import type { Step } from '../core/types';
 import { $ } from './dom';
@@ -17,9 +17,19 @@ interface Spot {
   size: number;
 }
 
-// The step the motion belongs to, so a redraw of it keeps the card as it is until the page lands.
-let running: { key: string; slot: number; phase: Phase; page: number; left: boolean; stop: () => void } | null = null;
-let seen = { base: '', step: -1 };
+// The step the motion belongs to, so a redraw of it keeps the card as it is until the page lands. `shown` is the
+// swap disk drawn meanwhile and `gone` the page that has lifted off OUT, whose place stays empty.
+let running: {
+  key: string;
+  slot: number;
+  phase: Phase;
+  page: number;
+  left: boolean;
+  shown: number[];
+  gone: number | null;
+  stop: () => void;
+} | null = null;
+let seen = { base: '', step: -1, disk: [] as number[] };
 
 // The flying icon is drawn this big and only ever scaled down, so it stays sharp at its largest.
 const PEAK = 64;
@@ -36,14 +46,27 @@ const mark = (page: number): string =>
 const item = (page: number): string =>
   `<span class="tray-item">${mark(page)}${state.labels === 'apps' ? `<small>${page}</small>` : ''}</span>`;
 
-// A page in OUT: only its mark, the page number in the tooltip.
-const swapped = (page: number): string => `<span class="tray-item swapped-item" title="page ${page}">${mark(page)}</span>`;
+// A page in OUT: only its mark, the page number in the tooltip. `gone` is the page that is flying back out of OUT;
+// pages from `from` on (but not the newest) fade in, as the gap it left closes.
+const swapped = (page: number, gone: number | null, shift: boolean): string =>
+  `<span class="tray-item swapped-item${page === gone ? ' gone' : ''}${shift ? ' shifted' : ''}" data-page="${page}" title="page ${page}">${mark(page)}</span>`;
 
-// The next request waits in IN; every swapped page sits in OUT (a page that comes back leaves it), newest last.
-function renderTrays(next: number | undefined, disk: number[]): void {
+// The next request waits in IN.
+function renderIn(next: number | undefined): void {
   $('trayInBody').innerHTML = next === undefined ? '<span class="muted">done</span>' : item(next);
-  $('trayOutBody').innerHTML = disk.length ? disk.map(swapped).join('') : '<span class="muted">empty</span>';
+}
+
+// Every swapped page sits in OUT (a page that comes back leaves it), newest last.
+function renderOut(disk: number[], gone: number | null = null, from = Infinity): void {
+  $('trayOutBody').innerHTML = disk.length
+    ? disk.map((p, i) => swapped(p, gone, i >= from && i < disk.length - 1)).join('')
+    : '<span class="muted">empty</span>';
   $('trayOut').querySelector<HTMLElement>('.tray-label')!.dataset.count = String(disk.length);
+}
+
+function renderTrays(next: number | undefined, disk: number[], gone: number | null = null): void {
+  renderIn(next);
+  renderOut(disk, gone);
 }
 
 const reduced = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -117,8 +140,8 @@ async function travel(page: number, a: Spot, b: Spot, ms: number, tint: string, 
 }
 
 // Mark the victim, fly it out, and bring the new page in while it is still going; `scale` shortens all of it.
-function start(st: Step, key: string, scale: number, next: number | undefined, disk: number[]): void {
-  const moves = planMoves(st);
+function start(st: Step, key: string, scale: number, next: number | undefined, disk: number[], prev: number[]): void {
+  const moves = planMoves(st, prev);
   const out = moves.find((m) => m.to === 'out');
   const into = moves.find((m) => m.to !== 'out')!;
   const slot = st.hit_or_loaded_slot;
@@ -134,7 +157,7 @@ function start(st: Step, key: string, scale: number, next: number | undefined, d
     if (running) running.phase = p;
     hold(slot, p);
   };
-  running = { key, slot, phase: out ? 'leaving' : 'arriving', page: into.page, left: false, stop };
+  running = { key, slot, phase: out ? 'leaving' : 'arriving', page: into.page, left: false, shown: shownDisk(st, prev), gone: null, stop };
   hold(slot, running.phase);
   // The victim's place in OUT stays empty until the icon lands on it.
   if (out) $('trayOut').classList.add('landing');
@@ -155,15 +178,29 @@ function start(st: Step, key: string, scale: number, next: number | undefined, d
       await sleep((out ? MARK_MS + IN_DELAY_MS : 0) * scale, gone);
       if (dead) return;
       const box = $('lane');
-      const from = $('trayInBody').querySelector('.mark');
+      // A page that was swapped out earlier flies from OUT, leaving its place empty; any other comes from IN.
+      const back = into.from === 'swap';
+      const from = back ? $('trayOutBody').querySelector(`.swapped-item[data-page="${into.page}"] .mark`) : $('trayInBody').querySelector('.mark');
       const to = card(slot)?.querySelector('.hand');
       phase('arriving');
       if (!from || !to) return;
       const ms = IN_MS * scale;
-      const flight = travel(into.page, spot(from, box), spot(to, box), ms, '--cyan', gone, () => hold(slot, null));
+      // Back in memory it leaves the swap disk: the gap closes and the pages after it fade in once it has landed.
+      const landed = (): void => {
+        hold(slot, null);
+        if (!back) return;
+        running!.shown = disk;
+        running!.gone = null;
+        renderOut(disk, null, prev.indexOf(into.page));
+      };
+      const flight = travel(into.page, spot(from, box), spot(to, box), ms, '--cyan', gone, landed);
       // The icon has left IN: the next request takes its place, and the card's text fades in as the icon nears.
       running!.left = true;
-      renderTrays(next, disk);
+      if (back) {
+        running!.gone = into.page;
+        from.closest('.swapped-item')?.classList.add('gone');
+      }
+      renderIn(next);
       $('trayIn').classList.add('fresh');
       setTimeout(() => !dead && phase('settling'), ms * 0.5);
       await flight;
@@ -180,7 +217,7 @@ function start(st: Step, key: string, scale: number, next: number | undefined, d
 export function renderLanes(st: Step | null, next: number | undefined, disk: number[], key: string, changed: boolean): void {
   if (!changed) {
     // A redraw of the same step keeps the trip's look: the flying page still waits in IN, the card stays marked.
-    renderTrays(running && !running.left ? running.page : next, disk);
+    renderTrays(running && !running.left ? running.page : next, running ? running.shown : disk, running?.gone ?? null);
     if (running?.key === key) hold(running.slot, running.phase);
     return;
   }
@@ -189,9 +226,10 @@ export function renderLanes(st: Step | null, next: number | undefined, disk: num
   $('trayIn').classList.remove('fresh');
   const base = `${state.version}|${state.policy}|${state.frames}`;
   const forward = st !== null && seen.base === base && st.step === seen.step + 1;
-  seen = { base, step: st?.step ?? 0 };
+  const prev = forward ? seen.disk : disk;
+  seen = { base, step: st?.step ?? 0, disk };
   const scale = forward && st && !reduced() ? laneScale(planMoves(st), state.playing ? state.speedMs : Infinity) : 0;
   // While a page flies, IN still shows it where it waited; the next request comes in when it leaves.
-  renderTrays(scale && st ? st.page_ref : next, disk);
-  if (scale && st) start(st, key, scale, next, disk);
+  renderTrays(scale && st ? st.page_ref : next, scale && st ? shownDisk(st, prev) : disk);
+  if (scale && st) start(st, key, scale, next, disk, prev);
 }

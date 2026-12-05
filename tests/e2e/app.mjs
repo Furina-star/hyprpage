@@ -1567,6 +1567,21 @@ await key('l');
 await sleep(60);
 check('jumping back and forward again sends nothing stale', (await ghosts()) <= 1, `${await ghosts()}`);
 await sleep(1000);
+// A page that was swapped out and is asked for again flies back from OUT; IN sends no icon and OUT keeps its place empty.
+await fresh();
+await apply('1 2 3 4 1');
+for (let i = 0; i < 4; i++) await key('l');
+await sleep(1800);
+const outPages = () => ev(`[...document.querySelectorAll('#trayOutBody .swapped-item')].map((e) => e.dataset.page + (e.classList.contains('gone') ? 'g' : '')).join()`);
+check('OUT holds the swapped page before it returns', (await outPages()) === '1', await outPages());
+await key('l');
+await sleep(500);
+const flyBack = JSON.parse(await ev(`(() => { const o = document.querySelector('#trayOutBody .swapped-item[data-page="1"]'); return JSON.stringify({ ghosts: document.querySelectorAll('.lane-ghost').length, gone: !!o?.classList.contains('gone'), out: document.getElementById('trayOutBody').children.length }); })()`));
+check('the returning page lifts out of OUT and flies', flyBack.ghosts >= 1 && flyBack.gone, JSON.stringify(flyBack));
+await sleep(1800);
+const backOut = await outPages();
+check('the returning page has left OUT and the victim took its place', !backOut.split(',').some((p) => p.startsWith('1')) && backOut.includes('2'), backOut);
+check('nothing is left flying after the return', (await ghosts()) === 0 && (await arriving()) === 0, `${await ghosts()} ${await arriving()}`);
 // Ten slots stay on one tenRow (no scrolling) and OUT keeps every swapped page, with a count.
 await fresh();
 for (let i = 0; i < 7; i++) await click('[data-action="frames-inc"]');

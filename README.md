@@ -100,7 +100,8 @@ until the first Next. Numbers in this view only count the steps taken so far.
 
 Motion stays quiet, like a terminal redraw. As you step, the sentence fades in, and a slot that just
 loaded or hit starts a little brighter and settles. On a miss the kicked-out page moves from its slot to the
-OUT tray and the new page moves from IN into the slot, in straight lines. Nothing else slides, and it
+OUT tray and the new page moves from IN into the slot, in straight lines; a page that was swapped out
+earlier flies back from OUT instead. Nothing else slides, and it
 all stops when your system asks for reduced motion.
 
 Each page on the dock (the "open an app" drawer) stands for an app. "edit" opens one panel for the references and the apps:

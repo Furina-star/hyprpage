@@ -1,7 +1,7 @@
 // Unit test: which pages travel on a step, and the pace of the motion.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { IN_DELAY_MS, IN_MS, MARK_MS, OUT_MS, fullMs, laneScale, planMoves } from '../../src/core/lanes.ts';
+import { IN_DELAY_MS, IN_MS, MARK_MS, OUT_MS, fullMs, laneScale, planMoves, shownDisk } from '../../src/core/lanes.ts';
 import type { Step } from '../../src/core/types.ts';
 
 const step = (over: Partial<Step>): Step => ({
@@ -46,4 +46,17 @@ test('full pace by hand, shorter while playing, skipped when too fast', () => {
   assert.ok(laneScale(moves, 600) > 0);
   assert.equal(laneScale(moves, 300), 0);
   assert.equal(laneScale([], 1200), 0);
+});
+
+test('a page that was swapped out comes back from OUT, any other from IN', () => {
+  assert.equal(planMoves(step({}), [5]).at(-1)?.from, 'swap');
+  assert.equal(planMoves(step({}), [4]).at(-1)?.from, 'in');
+  assert.equal(planMoves(step({})).at(-1)?.from, 'in');
+});
+
+test('OUT keeps the returning page and gains the victim while they fly', () => {
+  const miss = step({ evicted_page: 2, evicted_from_slot: 0 });
+  assert.deepEqual(shownDisk(miss, [5, 3]), [5, 3, 2]);
+  assert.deepEqual(shownDisk(step({}), [5, 3]), [5, 3]);
+  assert.deepEqual(shownDisk(step({ is_hit: true }), [5]), [5]);
 });

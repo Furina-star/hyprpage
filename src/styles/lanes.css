@@ -91,6 +91,14 @@
   height: 18px;
 }
 
+.swapped-item.gone .mark {
+  visibility: hidden;
+}
+
+.swapped-item.shifted {
+  animation: fx-fade 360ms ease-out both;
+}
+
 .swapped-item:last-child .mark {
   filter: drop-shadow(0 0 4px var(--red));
 }

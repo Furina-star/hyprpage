@@ -43,6 +43,9 @@
   contents and tray items are centred, so the arrival is one smooth glide into the slot or the tray.
 - The OUT tray keeps every swapped page as a small icon in a grid (the newest glows, the page number is in
   the tooltip) with the count after its label, instead of showing only the last three.
+- A page that was swapped out and is asked for again now flies back from the OUT tray to its slot, instead of
+  coming from IN. Its cell in OUT stays empty during the flight, IN sends no icon (the next request just
+  fades in), and afterwards the gap closes. A first-time page still flies from IN.
 - Six or more slots no longer wrap to a second row that makes the page scroll: when roomy cards would not fit
   on one row they become slim columns (status bar on top, icon over the number) that stay on one row.
 - On screens 1800 px wide and up the flying icon no longer lands to the right of its slot or past the OUT

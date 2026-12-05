@@ -3,7 +3,7 @@ import type { Step } from './types';
 
 export interface Move {
   page: number;
-  from: 'in' | { slot: number };
+  from: 'in' | 'swap' | { slot: number };
   to: 'out' | { slot: number };
 }
 
@@ -17,16 +17,22 @@ export const IN_MS = 640;
 const SHARE = 0.85;
 const FLOOR = 0.35;
 
-// The pages that travel on a step: the victim out to swap, then the new page in. A hit moves nothing.
-export function planMoves(st: Step): Move[] {
+// The pages that travel on a step: the victim out to swap, then the new page in, from IN, or from OUT when the page
+// was swapped out earlier (`prevDisk` is the swap disk before the step). A hit moves nothing.
+export function planMoves(st: Step, prevDisk: number[] = []): Move[] {
   if (st.is_hit) return [];
   const moves: Move[] = [];
   if (st.evicted_page !== null && st.evicted_from_slot !== null) {
     moves.push({ page: st.evicted_page, from: { slot: st.evicted_from_slot }, to: 'out' });
   }
-  moves.push({ page: st.page_ref, from: 'in', to: { slot: st.hit_or_loaded_slot } });
+  moves.push({ page: st.page_ref, from: prevDisk.includes(st.page_ref) ? 'swap' : 'in', to: { slot: st.hit_or_loaded_slot } });
   return moves;
 }
+
+// What OUT shows while the step's pages fly: the disk as it was, plus the victim, so a page coming back is still
+// there to lift off and the victim lands at the end.
+export const shownDisk = (st: Step, prevDisk: number[]): number[] =>
+  st.evicted_page === null || st.is_hit ? prevDisk : [...prevDisk, st.evicted_page];
 
 // Whole length of a step's motion at full pace.
 export const fullMs = (moves: Move[]): number =>
