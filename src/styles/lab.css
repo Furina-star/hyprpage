@@ -313,12 +313,19 @@
   overflow-wrap: anywhere;
 }
 
-/* The words sit on top; below them the race on the left with number tiles beside it. */
+/* The race on the left; beside it number tiles and, below them, the same numbers in plain words. */
 .lab-race {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
+}
+
+.lab-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
 }
 
 .lab-tiles {
@@ -344,8 +351,9 @@
   overflow-wrap: anywhere;
 }
 
+/* The words take what height is left, so the panel ends level with the chart. */
 .lab-say {
-  margin-bottom: 16px;
+  flex: 1;
   padding: 10px 12px;
   background: var(--control);
   font-size: 13px;
@@ -356,19 +364,12 @@
   margin: 0 0 6px;
 }
 
-.lab-points {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px 16px;
-}
-
 .lab-say p {
   margin: 0 0 7px;
 }
 
 @media (max-width: 900px) {
-  .lab-race,
-  .lab-points {
+  .lab-race {
     grid-template-columns: 1fr;
   }
 }

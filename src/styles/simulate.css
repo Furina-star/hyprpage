@@ -213,7 +213,14 @@
   }
 }
 
+/* The slot's own name never wraps; the tags beside it take the narrowing instead. */
+.slot-name {
+  flex: none;
+  white-space: nowrap;
+}
+
 .tags {
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;

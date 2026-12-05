@@ -55,7 +55,7 @@ from a next-use table. The reference `count_faults` and `optimal_faults` stay, a
 time and in order, so the race starts with single lists and its early points are always the same;
 then equal chunks (`chunkFor`) that any free worker takes. `startLab` deals jobs to ready workers and
 `mergeTotals` adds each slice. Races record a point whenever a list type has grown by 12%, so even a
-100M run draws about a hundred points. The words above the race and the tiles beside it come from `labReadout`,
+100M run draws about a hundred points. The side panel's words and tiles come from `labReadout`,
 `labTiles` and `labPhase` in `src/core/lab.ts`, so they are unit tested without a browser.
 
 ## State and render flow

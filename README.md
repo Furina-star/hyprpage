@@ -159,7 +159,7 @@ main algorithm first. The Lab generates its own lists and ignores your reference
   memory), with a page asked twice now and then. FIFO and LRU throw out the page needed next, so they
   fault almost every time; LFU wins at 2 to 5 slots and MFU at 6.
 
-A board above the race shows, per list type, the average faults of each policy at the current slot
+A board below the race shows, per list type, the average faults of each policy at the current slot
 count, the winner, and a sentence on the pattern ("No policy wins everywhere ... FIFO never wins on
 faults here"). Click a list type there to see its race, tiles and table. All four types run together
 in one Run, so a run takes about twice as long as with two. The numbers above are what this fixed seed

@@ -5,7 +5,7 @@
 ### Added
 
 - The Lab has two more list types: **hot pages + one-off scans** (three busy pages among a scan of the
-  rest) and a **looping scan** (a loop longer than memory). A **who wins where** board above the race
+  rest) and a **looping scan** (a loop longer than memory). A **who wins where** board below the race
   shows each policy's average per list type at the current slot count, marks the winner, and says in
   words that no policy wins everywhere. FIFO never wins on faults in these lists, and the board says
   so. A run counts four types, so it takes about twice as long as before.
@@ -14,9 +14,9 @@
 - The Lab runs on every spare core. Each core is a background worker with its own copy of Rust, and
   every list is seeded by its own position, so the numbers are the same on any number of cores. On a
   12-thread machine 100M lists of each type (160 billion page requests) take a minute or two.
-- In the Lab, a plain-words read-out of who leads, how much it matters and why sits above the race, and
-  beside the chart are six tiles (best so far, your main algorithm, its gap to OPT, whether the order
-  has settled, speed in lists and page requests per second, workers).
+- Beside the Lab's race: six tiles (best so far, your main algorithm, its gap to OPT, whether the
+  order has settled, speed in lists and page requests per second, workers) and a plain-words read-out
+  of who leads, how much it matters and why.
 - In Simulate, when a page flies back from OUT, IN's copy of it dims while OUT hands it over, and the
   next request fades in afterwards.
 - About Us replaces About Me: the five people behind hyprpage, with GitHub profiles for three of
@@ -110,7 +110,8 @@
 ### Fixed
 
 - In Simulate, a card holding two tags (a hit that is also next to be kicked out) no longer pushes its
-  page below the other cards when the long tag wraps.
+  page below the other cards when the long tag wraps, and the slot's name ("slot 0") no longer breaks
+  onto two lines beside a long tag in a narrow card.
 - A slot whose page is evicted right after a hit no longer shows the incoming page before the OUT
   flight: its card keeps the evicted page while it is marked, empties as the icon lifts off, and the
   new page only appears as it arrives.

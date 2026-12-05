@@ -221,7 +221,7 @@ function renderFrames(sim: Simulation, st: Step | null, changed: boolean): void 
   $('frames').innerHTML = (frames as Step['frames'])
     .map((f, i) => {
       if (!f)
-        return `<div class="card empty" data-slot="${i}"><div class="card-head">${head(i)}</div><div class="card-id">—</div><div class="card-app">free</div><div class="card-meta">&nbsp;</div></div>`;
+        return `<div class="card empty" data-slot="${i}"><div class="card-head"><span class="slot-name">${head(i)}</span></div><div class="card-id">—</div><div class="card-app">free</div><div class="card-meta">&nbsp;</div></div>`;
       const cls: string[] = [];
       const tags: string[] = [];
       if (st && i === st.hit_or_loaded_slot) {
@@ -246,7 +246,7 @@ function renderFrames(sim: Simulation, st: Step | null, changed: boolean): void 
       // The in / used / freq line shows in Technical mode; the tooltip carries it otherwise.
       const meta = `in: t${f.loaded_at} · used: t${f.last_used_at} · freq: ${f.freq}`;
       return (
-        `<div class="card ${cls.join(' ')}" data-slot="${i}" title="${meta}"><div class="card-head">${head(i)}<span class="tags">${tags.join('')}</span></div>` +
+        `<div class="card ${cls.join(' ')}" data-slot="${i}" title="${meta}"><div class="card-head"><span class="slot-name">${head(i)}</span><span class="tags">${tags.join('')}</span></div>` +
         `<div class="card-id">${id}</div><div class="card-app">${app}</div>` +
         `<div class="card-meta">${meta}</div>${pick}</div>`
       );
