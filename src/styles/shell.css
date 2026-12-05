@@ -41,27 +41,27 @@
 }
 
 [data-wallpaper='wave'] .wallpaper::before {
-  background: url('../assets/wallpapers/wave.jpg') center / cover;
+  background: url('../assets/wallpapers/wave.avif') center / cover;
 }
 
 [data-wallpaper='rain'] .wallpaper::before {
-  background: url('../assets/wallpapers/rain.jpg') center / cover;
+  background: url('../assets/wallpapers/rain.avif') center / cover;
 }
 
 [data-wallpaper='redfuji'] .wallpaper::before {
-  background: url('../assets/wallpapers/redfuji.jpg') center / cover;
+  background: url('../assets/wallpapers/redfuji.avif') center / cover;
 }
 
 [data-wallpaper='snow'] .wallpaper::before {
-  background: url('../assets/wallpapers/snow.jpg') center / cover;
+  background: url('../assets/wallpapers/snow.avif') center / cover;
 }
 
 [data-wallpaper='wheat'] .wallpaper::before {
-  background: url('../assets/wallpapers/wheat.jpg') center / cover;
+  background: url('../assets/wallpapers/wheat.avif') center / cover;
 }
 
 [data-wallpaper='andes'] .wallpaper::before {
-  background: url('../assets/wallpapers/andes.jpg') center / cover;
+  background: url('../assets/wallpapers/andes.avif') center / cover;
 }
 
 /* White stars vanish on a pale sky. */

@@ -44,6 +44,8 @@
 
 ### Changed
 
+- The six picture wallpapers are AVIF instead of JPEG: 2.3 MB became 1.5 MB with the same colours and
+  almost the same detail. The small thumbnails in Settings stay JPEG. Every current browser reads AVIF.
 - Housekeeping before the project is marked done: removed `activePolicy()` from `prefs.ts` (only tests
   used it; `state.policy` is kept by `actions.ts`), renamed `policy-lock.test.ts` to
   `presets-order.test.ts` to match what it tests, and made the Lab's hot-list test add up the three

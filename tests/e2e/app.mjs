@@ -747,7 +747,7 @@ check('pane cannot run ahead on Analyze', ...(await paneHas('Step2 / 12')));
 // Wallpapers: ridges by default, each selectable, photographs fetched only when chosen.
 const wallpaper = () =>
   ev(`const el = document.querySelector('.wallpaper'); const art = [...(el?.querySelectorAll('svg') ?? [])].filter(s => getComputedStyle(s).display !== 'none').map(s => s.getAttribute('class')); [document.documentElement.dataset.wallpaper ?? '', art.join(), el ? getComputedStyle(el, '::before').backgroundImage : '']`);
-const photosFetched = () => ev(`performance.getEntriesByType('resource').map(r => r.name).filter(n => n.includes('.jpg'))`);
+const photosFetched = () => ev(`performance.getEntriesByType('resource').map(r => r.name).filter(n => n.includes('.avif'))`);
 await reload();
 const first = await wallpaper();
 check('ridges by default', first[0] === 'ridges' && first[1] === 'wp-ridges', JSON.stringify(first));

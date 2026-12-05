@@ -69,7 +69,7 @@ Verified 2026-12-05 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | `c` or `s` does nothing                                 | Settings is open, a field or drop-down has focus, or Ctrl, Alt or Meta is held.                       |
 | The opening does not play                               | Reduce motion is on (system or browser setting). On a very slow connection the window is shown after 3 s without it. |
 | Opening text is cut short or missing                    | It is limited to 40 characters; a narrow screen adds an ellipsis. Blank means `hyprpage`.             |
-| A wallpaper thumbnail is blank                          | Pictures need both `src/assets/wallpapers/<id>.jpg` and `thumb/<id>.jpg`, plus `.thumb-<id>` in `src/styles/settings.css`. |
+| A wallpaper thumbnail is blank                          | Pictures need both `src/assets/wallpapers/<id>.avif` and `thumb/<id>.jpg`, plus `.thumb-<id>` in `src/styles/settings.css`. |
 | Colours went back to Tokyo Night                        | `localStorage['hyprpage.palette']` or `['hyprpage.tune']` was invalid or cleared.                     |
 | A picture wallpaper keeps its colours                   | Expected: only the five drawn wallpapers follow the palette.                                          |
 | A palette shade differs from the published theme        | Faint shades are darkened or lightened until text reads on every fill (`src/styles/`).                |
