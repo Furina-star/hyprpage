@@ -1666,6 +1666,19 @@ for (let n = 2; n <= 10; n++) {
   sizes.push(await ev(`JSON.stringify((() => { const c = document.querySelector('#frames .card'); const f = (s) => getComputedStyle(c.querySelector(s)).fontSize; return [f('.card-head'), f('.card-id'), f('.card-app')].join(' '); })())`));
 }
 check('card text keeps one size from 2 to 10 slots', new Set(sizes).size === 1, [...new Set(sizes)].join(' | '));
+// A slot card is as wide as a tray and keeps that width while the row has room, so adding a slot only adds a card.
+await fresh();
+await apply('1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16');
+const cardWidths = [];
+const rowHeightSet = new Set();
+for (let n = 2; n <= 10; n++) {
+  for (let cur = Number(await text('#framesVal')); cur !== n; cur = Number(await text('#framesVal'))) await click(`[data-action="frames-${cur < n ? 'inc' : 'dec'}"]`);
+  const g = JSON.parse(await ev(`JSON.stringify((() => { const c = document.querySelector('#frames .card'); return { card: Math.round(c.getBoundingClientRect().width), tray: Math.round(document.getElementById('trayIn').getBoundingClientRect().width), row: Math.round(document.getElementById('lane').getBoundingClientRect().height) }; })())`));
+  cardWidths.push(g);
+  rowHeightSet.add(g.row);
+}
+check('slot cards keep the tray width while the row has room, then shrink together', cardWidths.slice(0, 3).every((g) => g.card === g.tray) && cardWidths.every((g) => g.card <= g.tray) && cardWidths[8].card < cardWidths[0].card, JSON.stringify(cardWidths));
+check('the card row keeps one height from 2 to 10 slots', rowHeightSet.size === 1, [...rowHeightSet].join(' '));
 // IN's icon sits level with a slot's icon, and is the same size.
 await fresh();
 await apply('7 0 1 2 0 3');

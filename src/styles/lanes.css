@@ -1,9 +1,10 @@
 /* Lanes: the IN and OUT trays beside the frame cards, and the icon that flies between them. */
 
 .lane {
+  --tray-w: 112px;
   position: relative;
   display: grid;
-  grid-template-columns: 112px 1fr 112px;
+  grid-template-columns: var(--tray-w) 1fr var(--tray-w);
   gap: 8px;
   align-items: stretch;
   /* Tall enough for a full OUT tray (16 pages), so the row never grows as swapped pages pile up. */

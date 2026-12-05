@@ -170,9 +170,12 @@
   gap: 8px;
 }
 
+/* A slot card is as wide as an IN or OUT tray and keeps that width whatever the slot count, sitting from the left, so
+   adding a slot only adds a card. Only when the row runs out of room do the cards shrink together to fit. */
 @media (min-width: 701px) {
   .frames:not(.many) {
-    grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+    grid-template-columns: repeat(var(--n, 4), minmax(0, var(--tray-w)));
+    justify-content: start;
   }
 }
 
@@ -313,8 +316,10 @@
 .card-meta {
   color: var(--muted);
   font-size: 11px;
-  /* Two lines kept (the page's 1.6 line height), because the numbers wrap in a narrow card and change length. */
-  min-height: 3.2em;
+  /* Two lines (the page's 1.6 line height) whatever the card's width, so a narrow card's wrapped numbers never make
+     the row taller; the tooltip has them all. */
+  height: 3.2em;
+  overflow: hidden;
 }
 
 /* A window too narrow for even the shrunk cards: slim columns on one row. The status tag stays for screen readers, the

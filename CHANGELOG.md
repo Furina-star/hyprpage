@@ -50,6 +50,10 @@
   for its words drops the word "slot" and the Technical details line, both at the same width, so the
   layout changes once and not at every count. The kick-out button always says just the slot, with the
   action in its tooltip. The window swaps to slim cards only when it is under 66 px per card.
+- Slot cards no longer resize when you add a slot. Each card is as wide as the IN and OUT trays and
+  keeps that width, sitting from the left, so a new slot only adds a card. The cards shrink together
+  only once the row is full (from the seventh slot at the default window size). The Technical details
+  line has a fixed two-line height, so a narrow card's wrapped numbers never make the row taller.
 - The IN tray is built like a slot card: same padding, same head height, same icon and number size, so
   the next request's icon sits level with the slots' icons and flies without changing size.
 - The flying icon has no coloured glow any more: it looked muddy on the light theme. A soft grey
