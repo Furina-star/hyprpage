@@ -15,7 +15,7 @@ export const GAP_MS = 200;
 
 // Slowest share of a playback step the motion may take, and the pace below which it is skipped.
 const SHARE = 0.85;
-const FLOOR = 0.45;
+const FLOOR = 0.35;
 
 // The pages that travel on a step: the victim out to swap, then the new page in. A hit moves nothing.
 export function planMoves(st: Step): Move[] {
