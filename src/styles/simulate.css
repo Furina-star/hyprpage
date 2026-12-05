@@ -166,10 +166,12 @@
 .frames {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-auto-rows: 1fr;
   gap: 8px;
 }
 
 .card {
+  container-type: inline-size;
   background: var(--panel);
   padding: 10px 14px;
   min-height: 100px;
@@ -198,6 +200,15 @@
   gap: 6px;
   color: var(--muted);
   font-size: 12px;
+  /* Room for two tags on two lines, so a card never grows when it gets a second one. */
+  min-height: 39px;
+}
+
+/* In a narrow card the long victim tag wraps too, so the head keeps room for it. */
+@container (max-width: 205px) {
+  .card-head {
+    min-height: 64px;
+  }
 }
 
 .tags {
@@ -228,11 +239,19 @@
 
 .card-app {
   color: var(--fg-dim);
+  /* One line, so a long app name never makes its card taller than the rest. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* The icon makes a filled line taller than the text of a free one. */
+  min-height: 26px;
 }
 
 .card-meta {
   color: var(--muted);
   font-size: 11px;
+  /* Two lines kept, because the numbers wrap in a narrow card and change length. */
+  min-height: 2.8em;
 }
 
 /* Plain cards keep to label, status, page and app; the details are in Technical mode and the tooltip. */

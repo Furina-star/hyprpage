@@ -84,24 +84,25 @@ function renderTimeline(sim: Simulation): void {
 }
 
 // The sentence saying what happened, or what to press at step 0.
-function renderExplain(sim: Simulation, st: Step | null, changed: boolean): void {
+function explainHtml(sim: Simulation, st: Step | null): string {
   const plain = state.explain === 'plain';
-  let html: string;
   if (!st) {
-    html = plain
+    return plain
       ? `<p>${sim.reference.length} requests, ${sim.frame_count} memory slots, ${upper(state.policy)}. ${state.predict && state.cursor === state.revealed ? 'Decide what the first request does.' : 'Press Next ▶ to see the first decision.'}</p>`
       : `<pre>READY policy=${state.policy} frames=${sim.frame_count} refs=[${sim.reference.join(',')}]</pre>`;
-  } else if (plain) {
-    html = `<p><b class="verdict">${st.is_hit ? 'HIT.' : 'MISS.'}</b> ${termHtml(plainWithApps(st.plain_reason, state.labels), state.hints)}</p>`;
-  } else {
-    // The queue line names the next victim, so Predict mode leaves it out.
-    const next = st.next_evict_slot === null ? '-' : `f${st.next_evict_slot}`;
-    const queue = state.predict ? '' : `\nqueue=[${st.order_queue.join(',')}] next_evict=${next}`;
-    html = `<pre>[t${String(st.step).padStart(2, '0')}] ${termHtml(st.tech_reason, state.hints)}${queue}</pre>`;
   }
+  if (plain) return `<p><b class="verdict">${st.is_hit ? 'HIT.' : 'MISS.'}</b> ${termHtml(plainWithApps(st.plain_reason, state.labels), state.hints)}</p>`;
+  // The queue line names the next victim, so Predict mode leaves it out.
+  const next = st.next_evict_slot === null ? '-' : `f${st.next_evict_slot}`;
+  const queue = state.predict ? '' : `\nqueue=[${st.order_queue.join(',')}] next_evict=${next}`;
+  return `<pre>[t${String(st.step).padStart(2, '0')}] ${termHtml(st.tech_reason, state.hints)}${queue}</pre>`;
+}
+
+// Draw the sentence; a redraw of the same step is not written again, so it is not announced twice.
+function renderExplain(sim: Simulation, st: Step | null, changed: boolean): void {
+  const html = explainHtml(sim, st);
   const right = st && state.predict ? state.score.get(st.step) : undefined;
   const feedback = right === undefined ? '' : `<span class="judge ${right ? 'ok' : 'no'}">${right ? 'Right.' : 'Wrong.'}</span> `;
-  // A redraw of the same step is not written again, so it is not announced twice; a new step always is.
   if (changed || feedback + html !== shownExplain) {
     hideTip();
     $('explain').innerHTML = shownExplain = feedback + html;
@@ -110,16 +111,47 @@ function renderExplain(sim: Simulation, st: Step | null, changed: boolean): void
   markOn('explain', state.explain);
 }
 
-// What the following request asks for, and whether it is already in a frame.
+// What the request at `cursor` asks for, and whether it is already in a frame.
+function nextUpText(sim: Simulation, st: Step | null, cursor: number): string {
+  const page = sim.reference[cursor];
+  if (page === undefined) return 'Run complete. Open Analyze for the results.';
+  const loaded = st?.frames.some((f) => f?.page_id === page);
+  return `Next: ${spokenName(page, state.labels)}, ${loaded ? 'already loaded' : 'not loaded'}.`;
+}
+
+// What the following request asks for.
 function renderNextUp(sim: Simulation, st: Step | null): void {
-  const page = sim.reference[state.cursor];
-  let text = 'Run complete. Open Analyze for the results.';
-  if (page !== undefined) {
-    const name = spokenName(page, state.labels);
-    const loaded = st?.frames.some((f) => f?.page_id === page);
-    text = `Next: ${name}, ${loaded ? 'already loaded' : 'not loaded'}.`;
+  $('nextUp').textContent = nextUpText(sim, st, state.cursor);
+}
+
+// The explanation box is as tall as its longest step, so nothing below it moves while a run plays.
+let fitKey = '';
+function fitSay(sim: Simulation): void {
+  const say = $('say');
+  const width = say.offsetWidth;
+  if (!width) return;
+  const key = `${state.version}|${state.policy}|${sim.frame_count}|${state.explain}|${state.predict}|${state.labels}|${state.hints}|${width}`;
+  if (key === fitKey) return;
+  fitKey = key;
+  // A hidden copy of the box takes each step's text in turn; the tallest wins.
+  const probe = say.cloneNode(true) as HTMLElement;
+  probe.removeAttribute('id');
+  probe.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+  probe.setAttribute('aria-hidden', 'true');
+  probe.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;min-height:0;width:${width}px`;
+  const text = probe.querySelector<HTMLElement>('.explain')!;
+  const next = probe.querySelector<HTMLElement>('.next-up')!;
+  say.after(probe);
+  const judged = state.predict ? '<span class="judge ok">Right.</span> ' : '';
+  let tallest = 0;
+  for (let i = -1; i < sim.steps.length; i++) {
+    const st = i < 0 ? null : sim.steps[i];
+    text.innerHTML = judged + explainHtml(sim, st);
+    next.textContent = nextUpText(sim, st, i + 1);
+    tallest = Math.max(tallest, probe.getBoundingClientRect().height);
   }
-  $('nextUp').textContent = text;
+  probe.remove();
+  say.style.minHeight = `${Math.ceil(tallest)}px`;
 }
 
 // Predict mode swaps Next for Hit/Miss on the newest step and hides every give-away.
@@ -189,7 +221,7 @@ function renderFrames(sim: Simulation, st: Step | null, changed: boolean): void 
   $('frames').innerHTML = (frames as Step['frames'])
     .map((f, i) => {
       if (!f)
-        return `<div class="card empty" data-slot="${i}"><div class="card-head">${head(i)}</div><div class="card-id">—</div><div class="card-app">free</div></div>`;
+        return `<div class="card empty" data-slot="${i}"><div class="card-head">${head(i)}</div><div class="card-id">—</div><div class="card-app">free</div><div class="card-meta">&nbsp;</div></div>`;
       const cls: string[] = [];
       const tags: string[] = [];
       if (st && i === st.hit_or_loaded_slot) {
@@ -248,6 +280,11 @@ function renderCounts(): void {
   $('liveAll').textContent = orderedPolicies(state.defaultPolicy).map((p) => `${upper(p)} ${k - counts[p].hit_prefix[k]}M`).join(' · ');
 }
 
+// A new window width can re-wrap the text, so the box is measured again.
+window.addEventListener('resize', () => {
+  if (state.solved && $('say').offsetWidth) fitSay(currentSim());
+});
+
 // Draw the whole Simulate view for the current cursor.
 export function renderSimulate(): void {
   const sim = currentSim();
@@ -258,6 +295,7 @@ export function renderSimulate(): void {
   renderDock();
   renderTimeline(sim);
   $('stepLbl').textContent = `step ${state.cursor} / ${sim.reference.length}`;
+  fitSay(sim);
   renderExplain(sim, st, changed);
   renderNextUp(sim, st);
   renderPredict(sim);

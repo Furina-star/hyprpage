@@ -90,7 +90,7 @@
 }
 
 .tray-body > * {
-  transition: opacity 160ms ease-out;
+  transition: opacity 300ms ease-out;
 }
 
 /* Phones: IN above the cards, OUT below, both as one row. */
@@ -108,5 +108,13 @@
 
   .tray-label {
     flex: 0 0 auto;
+  }
+
+  /* One row the height of a chip, so a tray filling or emptying moves nothing. */
+  .tray-body {
+    flex-wrap: nowrap;
+    min-height: 37px;
+    padding-top: 0;
+    overflow: hidden;
   }
 }
