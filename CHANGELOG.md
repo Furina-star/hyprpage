@@ -14,9 +14,9 @@
 - The Lab runs on every spare core. Each core is a background worker with its own copy of Rust, and
   every list is seeded by its own position, so the numbers are the same on any number of cores. On a
   12-thread machine 100M lists of each type (160 billion page requests) take a minute or two.
-- Beside the Lab's race: six tiles (best so far, your main algorithm, its gap to OPT, whether the
-  order has settled, speed in lists and page requests per second, workers) and a plain-words read-out
-  of who leads, how much it matters and why.
+- In the Lab, a plain-words read-out of who leads, how much it matters and why sits above the race, and
+  beside the chart are six tiles (best so far, your main algorithm, its gap to OPT, whether the order
+  has settled, speed in lists and page requests per second, workers).
 - In Simulate, when a page flies back from OUT, IN's copy of it dims while OUT hands it over, and the
   next request fades in afterwards.
 - About Us replaces About Me: the five people behind hyprpage, with GitHub profiles for three of
@@ -109,6 +109,8 @@
 
 ### Fixed
 
+- In Simulate, a card holding two tags (a hit that is also next to be kicked out) no longer pushes its
+  page below the other cards when the long tag wraps.
 - A slot whose page is evicted right after a hit no longer shows the incoming page before the OUT
   flight: its card keeps the evicted page while it is marked, empties as the icon lifts off, and the
   new page only appears as it arrives.

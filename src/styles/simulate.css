@@ -201,8 +201,9 @@
   gap: 6px;
   color: var(--muted);
   font-size: 12px;
-  /* Room for two tags on two lines, so a card never grows when it gets a second one. */
-  min-height: 39px;
+  /* Room for a status tag plus the victim tag wrapped onto two lines, so a card never grows (and its page never
+     moves down) when it gets a second tag. */
+  min-height: 49px;
 }
 
 /* In a narrow card the long victim tag wraps too, so the head keeps room for it. */

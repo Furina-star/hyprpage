@@ -201,26 +201,34 @@ function race(): string {
     `${grid}${ticks}<text x="186" y="199" text-anchor="middle">lists run</text>${lines}</svg>` +
     `<div class="lab-legend">${legend}</div>` +
     `<p class="lab-hint muted">After ${count(last?.lists ?? 0)} of ${count(target)} lists. A few lists zigzag and cross; after thousands each line is steady, so the order you see is not luck.</p></div>`;
-  return `<div class="lab-race">${chart}${t ? side(t, col) : ''}</div>`;
+  return t ? `${said(t, col)}<div class="lab-race">${chart}${tiles(t, col)}</div>` : `<div class="lab-race">${chart}</div>`;
 }
 
-// Beside the race: number tiles on top, and below them what the numbers mean in plain words.
-function side(t: LabTotals, col: number): string {
+// Above the race: what the numbers mean in plain words, three short points side by side.
+function said(t: LabTotals, col: number): string {
   const row = averages(t)[col];
   const phase = labPhase(lab.status, lab.history[lab.kind], col);
-  const tiles = labTiles(state.defaultPolicy, row, phase, speed(), lab.cores)
+  const say = labReadout(state.defaultPolicy, row, lab.kind);
+  const note = { moving: 'Still running: this can change until the lines go flat.', settled: 'The order has held for the last few points of the race.', final: `Final after ${count(t.lists)} lists.` }[phase];
+  return (
+    `<div class="lab-say"><h3>what this says</h3><div class="lab-points"><p><b>Who leads:</b> ${say.who}</p><p><b>How much it matters:</b> ${say.much}</p><p><b>Why:</b> ${say.why}</p></div>` +
+    `<p class="muted">${note}</p></div>`
+  );
+}
+
+// Beside the chart: the number tiles.
+function tiles(t: LabTotals, col: number): string {
+  const row = averages(t)[col];
+  const phase = labPhase(lab.status, lab.history[lab.kind], col);
+  const cells = labTiles(state.defaultPolicy, row, phase, speed(), lab.cores)
     .map(
       (tile) =>
         `<div class="lab-tile"><span class="muted">${tile.label}</span><b${tile.col === undefined ? '' : ` class="${colour(tile.col)}"`}>${tile.value}</b><small class="muted">${tile.hint}</small></div>`,
     )
     .join('');
-  const say = labReadout(state.defaultPolicy, row, lab.kind);
-  const note = { moving: 'Still running: this can change until the lines go flat.', settled: 'The order has held for the last few points of the race.', final: `Final after ${count(t.lists)} lists.` }[phase];
-  return (
-    `<div class="lab-side"><div class="lab-tiles">${tiles}</div>` +
-    `<div class="lab-say"><h3>what this says</h3><p><b>Who leads:</b> ${say.who}</p><p><b>How much it matters:</b> ${say.much}</p><p><b>Why:</b> ${say.why}</p><p class="muted">${note}</p></div></div>`
-  );
+  return `<div class="lab-tiles">${cells}</div>`;
 }
+
 // Share of lists with the anomaly and the clearest one found.
 function belady(t: LabTotals | null): [string, string] {
   if (!t) return ['<p class="muted">With FIFO, adding a memory slot can strangely make things worse. Run shows how often that happens.</p>', ''];

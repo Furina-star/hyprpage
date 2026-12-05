@@ -291,6 +291,17 @@ await click('#timeline [data-step="4"]');
 check('next-up names a loaded page', (await next()) === 'Next: kitty (0), already loaded.', await next());
 const victims = await ev(`[...document.querySelectorAll('.card.victim')].map(c => c.dataset.slot + ':' + c.querySelector('.tag.victim')?.textContent).join()`);
 check('next eviction candidate marked', victims === '1:next to be kicked out', victims);
+// A card with two tags (a hit that is also next to go) must not push its page below its neighbours.
+await send('Emulation.setDeviceMetricsOverride', { width: 1060, height: 900, deviceScaleFactor: 1, mobile: false });
+const unevenCards = [];
+for (let n = 1; n <= 12; n++) {
+  await click(`#timeline [data-step="${n}"]`);
+  const tops = await ev(`[...document.querySelectorAll('#frames .card')].map((c) => Math.round(c.querySelector('.card-id').getBoundingClientRect().top - c.getBoundingClientRect().top))`);
+  if (new Set(tops).size > 1) unevenCards.push(n + ':' + tops.join('/'));
+}
+await send('Emulation.clearDeviceMetricsOverride');
+await click('#timeline [data-step="4"]');
+check('cards keep their page level when a tag wraps', unevenCards.length === 0, unevenCards.join(' '));
 await click('[data-action="labels"][data-v="raw"]');
 check('next-up in raw mode', (await next()) === 'Next: page 0, already loaded.', await next());
 await click('[data-action="labels"][data-v="apps"]');
@@ -1821,10 +1832,10 @@ check('the race chart shows five lines with a legend', race.shown && race.n === 
 check('each line has many points and they end together', race.pts.every((n) => n >= 5) && new Set(race.lastX.map(Math.round)).size === 1, JSON.stringify(race));
 check('OPT ends lowest, below every real algorithm', race.lastY.slice(0, 4).every((y) => y < race.lastY[4]), JSON.stringify(race.lastY));
 // Beside the race: six tiles and the plain-words read-out, filling the panel down to the chart's foot.
-const sidePanel = await ev(`(() => { const r = document.getElementById('labRace'); const side = r.querySelector('.lab-side'); const plot = r.querySelector('.lab-plot'); const b = (e) => e.getBoundingClientRect(); return { tiles: [...r.querySelectorAll('.lab-tile')].map((t) => t.querySelector('span').textContent + '=' + t.querySelector('b').textContent), say: r.querySelector('.lab-say')?.textContent ?? '', beside: b(side).left >= b(plot).right - 1, level: Math.abs(b(side).bottom - b(plot).bottom) <= 2, filled: b(r.querySelector('.lab-say')).bottom >= b(side).bottom - 2 }; })()`);
+const sidePanel = await ev(`(() => { const r = document.getElementById('labRace'); const tiles = r.querySelector('.lab-tiles'); const plot = r.querySelector('.lab-plot'); const say = r.querySelector('.lab-say'); const b = (e) => e.getBoundingClientRect(); return { tiles: [...r.querySelectorAll('.lab-tile')].map((t) => t.querySelector('span').textContent + '=' + t.querySelector('b').textContent), say: say?.textContent ?? '', beside: b(tiles).left >= b(plot).right - 1, above: b(say).bottom <= b(plot).top + 1 && b(say).bottom <= b(tiles).top + 1 }; })()`);
 check('the side panel has six tiles: best, main, gap, order, speed, workers', sidePanel.tiles.length === 6 && sidePanel.tiles[0] === 'best so far=LRU 11.74' && sidePanel.tiles[1] === 'your main (FIFO)=12.54' && sidePanel.tiles[2] === 'gap to OPT=+40%' && sidePanel.tiles[3] === 'order=final' && /^speed=[\d.]+[kM] lists\/s$/.test(sidePanel.tiles[4]) && /^Rust workers=\d+$/.test(sidePanel.tiles[5]), JSON.stringify(sidePanel.tiles));
 check('the read-out says who leads, how much it matters and why', sidePanel.say.includes('Who leads: LRU leads with 11.74') && sidePanel.say.includes('How much it matters: About 6.4% fewer faults than FIFO (your main)') && sidePanel.say.includes('Why: LRU keeps') && sidePanel.say.includes('Final after 100,000 lists.'), sidePanel.say);
-check('the side panel sits beside the chart and ends level with it', sidePanel.beside && sidePanel.level && sidePanel.filled, JSON.stringify(sidePanel));
+check('the words sit above the chart, and the tiles beside it', sidePanel.beside && sidePanel.above, JSON.stringify(sidePanel));
 check('the race chart stays inside its panel', await ev(`const s = document.querySelector('#labRace svg'); s.getBoundingClientRect().right <= s.parentElement.getBoundingClientRect().right + 1`));
 const heads = () => ev(`[...document.querySelectorAll('#labResult thead th')].map((t) => t.textContent + (t.classList.contains('main') ? '#' : '')).join()`);
 check('first lab column is the main algorithm, marked', (await heads()) === 'slots,FIFO#,LRU,LFU,MFU,OPT', await heads());
