@@ -48,7 +48,7 @@ export const PRESETS: Preset[] = [
 ];
 
 export const MIN_FRAMES = 2;
-export const MAX_FRAMES = 6;
+export const MAX_FRAMES = 10;
 export const MAX_PAGE_ID = 99;
 export const MAX_REFS = 64;
 

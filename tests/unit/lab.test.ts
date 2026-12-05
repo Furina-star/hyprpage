@@ -1,7 +1,7 @@
 // Unit test: the Lab's averages, tie marking and the run/stop controller with a fake worker.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { averages, batchFor, faultCounts, fewestFaults, raceSeries, bestCells, lab, labHeadline, labOrder, progress, startLab, stopLab } from '../../src/core/lab.ts';
+import { averages, batchFor, faultCounts, fewestFaults, raceSeries, bestCells, lab, labFrames, labHeadline, labOrder, progress, startLab, stopLab } from '../../src/core/lab.ts';
 import type { LabMessage, LabTotals, LabWorker } from '../../src/core/lab.ts';
 
 // A worker that only records whether it was terminated; the test sends its messages.
@@ -126,4 +126,8 @@ test('faults are the requests that did not hit, and the fewest is every real alg
   assert.deepEqual(counts, [2, 1, 1, 3, 0]);
   assert.deepEqual(fewestFaults(counts), [1, 2]);
   assert.deepEqual(fewestFaults([2, 1, 3, 1, 0]), [1, 3]);
+});
+
+test('labFrames keeps a Simulate slot count inside what the Lab counts', () => {
+  assert.deepEqual([2, 4, 6, 7, 10].map(labFrames), [2, 4, 6, 6, 6]);
 });

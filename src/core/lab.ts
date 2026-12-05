@@ -45,6 +45,9 @@ export interface LabWorker {
 
 // Rows and columns of the totals.
 export const LAB_FRAMES = [2, 3, 4, 5, 6];
+
+// The Lab counts 2 to 6 slots; a larger Simulate setting shows its last column.
+export const labFrames = (frames: number): number => Math.max(LAB_FRAMES[0], Math.min(LAB_FRAMES[LAB_FRAMES.length - 1], frames));
 export const LAB_NAMES = ['FIFO', 'LRU', 'LFU', 'MFU', 'OPT'];
 const TARGET = 100_000;
 

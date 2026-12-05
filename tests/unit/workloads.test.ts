@@ -22,7 +22,7 @@ test('parseWorkloads gives a stored entry apps for every page it uses', () => {
 test('parseWorkloads keeps good entries and skips bad ones', () => {
   const stored = [
     make('good'),
-    make('frames', { frames: 9 }),
+    make('frames', { frames: 11 }),
     make('empty', { refs: [] }),
     make('page', { refs: [100] }),
     make('apps', { apps: [1, 1] }),
@@ -33,6 +33,11 @@ test('parseWorkloads keeps good entries and skips bad ones', () => {
   ];
   assert.deepEqual(parseWorkloads(JSON.stringify(stored)), [make('good')]);
   assert.equal(parseWorkloads(JSON.stringify([...full, make('extra')])).length, MAX_WORKLOADS);
+});
+
+test('a workload may use 2 to 10 slots', () => {
+  const kept = (frames: number) => parseWorkloads(JSON.stringify([make('w', { frames })])).length;
+  assert.deepEqual([1, 2, 10, 11].map(kept), [0, 1, 1, 0]);
 });
 
 test('saveWorkload trims the name, refuses a blank one and replaces in place', () => {

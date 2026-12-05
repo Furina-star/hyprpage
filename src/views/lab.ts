@@ -1,6 +1,6 @@
 // Lab view: the worked example, run controls, the main-algorithm headline, three result displays and the Belady box.
 
-import { LAB_FRAMES, LAB_NAMES, averages, bestCells, lab, labHeadline, labOrder, progress, raceSeries, startLab, stopLab } from '../core/lab';
+import { LAB_FRAMES, LAB_NAMES, labFrames, averages, bestCells, lab, labHeadline, labOrder, progress, raceSeries, startLab, stopLab } from '../core/lab';
 import type { LabTotals, LabWorker, ListKind } from '../core/lab';
 import { upper } from '../core/presets';
 import { state } from '../core/state';
@@ -28,13 +28,13 @@ function put(id: string, html: string): void {
 
 // The main algorithm's number at the current frame count, the others in one dim line.
 function headline(avg: number[][]): string {
-  const row = avg[LAB_FRAMES.indexOf(state.frames)];
+  const row = avg[LAB_FRAMES.indexOf(labFrames(state.frames))];
   const rec = { fifo: row[0], lru: row[1], lfu: row[2], mfu: row[3], opt: row[4] };
   const main = state.defaultPolicy;
   const h = labHeadline(main, rec);
   const others = h.others.map((o) => `${o.policy.toUpperCase()} ${o.value.toFixed(2)}`).join(' · ');
   return (
-    `<p class="lab-big"><b>${upper(main)} (main)</b>: <b>${h.main.toFixed(2)}</b> page faults per list of 32 requests with ${state.frames} memory slots</p>` +
+    `<p class="lab-big"><b>${upper(main)} (main)</b>: <b>${h.main.toFixed(2)}</b> page faults per list of 32 requests with ${labFrames(state.frames)} memory slots</p>` +
     `<p class="lab-hint muted">${others} (OPT knows the future)</p>`
   );
 }
@@ -59,7 +59,7 @@ function table(avg: number[][]): string {
 
 // The five averages at one frame count, drawn from zero.
 function bars(avg: number[][]): string {
-  const row = avg[LAB_FRAMES.indexOf(state.frames)];
+  const row = avg[LAB_FRAMES.indexOf(labFrames(state.frames))];
   const max = Math.max(...row);
   const lines = labOrder(state.defaultPolicy)
     .map(
@@ -69,7 +69,7 @@ function bars(avg: number[][]): string {
         `<span>${row[i].toFixed(2)}</span></div>`,
     )
     .join('');
-  return `<h3>average page faults per list with ${state.frames} memory slots</h3>${lines}`;
+  return `<h3>average page faults per list with ${labFrames(state.frames)} memory slots</h3>${lines}`;
 }
 
 // Faults against frame count, one line per policy.
@@ -103,7 +103,7 @@ function lines(avg: number[][]): string {
 // The averages after every batch of lists, one line per algorithm: rough at first, then settled. The lists axis is logarithmic.
 function race(): string {
   const history = lab.history[lab.kind];
-  const col = LAB_FRAMES.indexOf(state.frames);
+  const col = LAB_FRAMES.indexOf(labFrames(state.frames));
   const series = raceSeries(history, col);
   const target = progress().target;
   const decades = Math.round(Math.log10(target));
@@ -127,7 +127,7 @@ function race(): string {
     .join('');
   const last = history[history.length - 1];
   return (
-    `<h3>how the averages settled, ${state.frames} memory slots</h3>` +
+    `<h3>how the averages settled, ${labFrames(state.frames)} memory slots</h3>` +
     `<svg class="lab-chart" viewBox="0 0 360 202" role="img" aria-label="Average faults per list as more lists are run; the lines settle, and the table shows the final numbers">` +
     `${grid}${ticks}<text x="186" y="199" text-anchor="middle">lists run</text>${lines}</svg>` +
     `<div class="lab-legend">${legend}</div>` +
@@ -165,7 +165,7 @@ const rested = (e: Event) => (e.currentTarget as Element).classList.remove('fx')
 // Restart the rise on the parts a new choice changed; redraws and progress updates leave them still.
 // The first draw rides on the view's own slide.
 function enter(found: boolean): void {
-  const now = { kind: lab.kind, drawing: lab.show === 'bars' ? `bars ${state.frames}` : lab.show, found };
+  const now = { kind: lab.kind, drawing: lab.show === 'bars' ? `bars ${labFrames(state.frames)}` : lab.show, found };
   const was = seen;
   seen = now;
   if (!was || state.view !== 'lab') return;
