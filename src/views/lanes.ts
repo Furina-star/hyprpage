@@ -60,11 +60,14 @@ function hold(slot: number, phase: Phase | null): void {
   el?.classList.toggle('settling', phase === 'settling');
 }
 
-// Centre and size of a mark, relative to the lane; text is sized by its font.
-function spot(el: Element, lane: DOMRect): Spot {
+// Centre and size of a mark in the lane's own pixels. The window is zoomed on wide screens, so measured boxes are
+// divided by that zoom: the flying icon is placed and moved in the same zoomed space it is drawn in.
+function spot(el: Element, lane: HTMLElement): Spot {
   const r = el.getBoundingClientRect();
-  const size = state.labels === 'apps' ? r.height : parseFloat(getComputedStyle(el).fontSize);
-  return { x: r.left + r.width / 2 - lane.left, y: r.top + r.height / 2 - lane.top, size };
+  const box = lane.getBoundingClientRect();
+  const zoom = box.width / lane.offsetWidth || 1;
+  const size = state.labels === 'apps' ? r.height / zoom : parseFloat(getComputedStyle(el).fontSize);
+  return { x: (r.left + r.width / 2 - box.left) / zoom, y: (r.top + r.height / 2 - box.top) / zoom, size };
 }
 
 const smooth = (t: number): number => t * t * (3 - 2 * t);
@@ -140,7 +143,7 @@ function start(st: Step, key: string, scale: number, next: number | undefined, d
       ? (async () => {
           await sleep(MARK_MS * scale, gone);
           if (dead) return;
-          const box = $('lane').getBoundingClientRect();
+          const box = $('lane');
           const from = card(slot)?.querySelector('.hand');
           const to = $('trayOutBody').querySelector('.swapped-item:last-child .mark');
           phase('lifted');
@@ -151,7 +154,7 @@ function start(st: Step, key: string, scale: number, next: number | undefined, d
     const inLeg = (async () => {
       await sleep((out ? MARK_MS + IN_DELAY_MS : 0) * scale, gone);
       if (dead) return;
-      const box = $('lane').getBoundingClientRect();
+      const box = $('lane');
       const from = $('trayInBody').querySelector('.mark');
       const to = card(slot)?.querySelector('.hand');
       phase('arriving');

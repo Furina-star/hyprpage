@@ -1567,6 +1567,19 @@ await key('l');
 await sleep(60);
 check('jumping back and forward again sends nothing stale', (await ghosts()) <= 1, `${await ghosts()}`);
 await sleep(1000);
+// On a wide screen the window is zoomed; the icon must still land on the mark of the slot, and OUT's mark, not beside them.
+await screen(1920, 900);
+await fresh();
+await apply('7 0 1 2 0 3');
+await ev(`const R = (e) => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }; const tick = () => { document.querySelectorAll('.lane-ghost').forEach((g) => { window.__last = R(g); }); requestAnimationFrame(tick); }; tick();`);
+for (const n of [3, 1]) {
+  for (let i = 0; i < n; i++) await key('l');
+  await sleep(1800);
+}
+const landed = JSON.parse(await ev(`const R = (e) => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }; JSON.stringify({ghost: window.__last, hand: [...document.querySelectorAll('#frames .card')].map((c) => c.querySelector('.hand')).map((e) => (e ? R(e) : null))})`));
+const slotsHand = landed.hand.filter(Boolean);
+check('wide screen: the icon lands on its slot mark', slotsHand.some((h) => Math.abs(h[0] - landed.ghost[0]) < 3 && Math.abs(h[1] - landed.ghost[1]) < 3), JSON.stringify(landed));
+await screen(1280, 900);
 await motion('reduce');
 await fresh();
 await apply('7 0 1 2 0 3');

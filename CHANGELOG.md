@@ -41,6 +41,8 @@
 - The flying icon now shrinks to the size of the icon it lands on by 70% of the flight, instead of
   staying large over the middle of the card and the OUT panel until the last moment, and the card
   contents and tray items are centred, so the arrival is one smooth glide into the slot or the tray.
+- On screens 1800 px wide and up the flying icon no longer lands to the right of its slot or past the OUT
+  panel: the window is zoomed there and the icon's position now accounts for it.
 - Clear colours instead of grey: IN is blue, OUT is red, a slot waiting for its page is cyan, the
   slot being emptied is orange, empty slots are darker than filled ones, and hit, loaded and kick-out
   tints are stronger.
