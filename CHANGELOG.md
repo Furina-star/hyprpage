@@ -111,7 +111,8 @@
 
 - In Simulate, a card holding two tags (a hit that is also next to be kicked out) no longer pushes its
   page below the other cards when the long tag wraps, and the slot's name ("slot 0") no longer breaks
-  onto two lines beside a long tag in a narrow card.
+  onto two lines beside a long tag in a narrow card. Tags are right-aligned, so a wrapped
+  "next to be kicked out" lines up with the card's right edge like LOADED and HIT do.
 - A slot whose page is evicted right after a hit no longer shows the incoming page before the OUT
   flight: its card keeps the evicted page while it is marked, empties as the icon lifts off, and the
   new page only appears as it arrives.

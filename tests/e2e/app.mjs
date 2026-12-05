@@ -305,8 +305,10 @@ check('cards keep their page level when a tag wraps', unevenCards.length === 0, 
 // The slot's name stays on one line even when a long tag shares the head in a narrow card.
 await send('Emulation.setDeviceMetricsOverride', { width: 660, height: 900, deviceScaleFactor: 1, mobile: false });
 const wrappedNames = await ev(`[...document.querySelectorAll('#frames .slot-name')].filter((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().height > 20; }).length`);
+const tagEdges = await ev(`[...document.querySelectorAll('#frames .tag')].map((e) => { const r = document.createRange(); r.selectNodeContents(e); const edge = e.closest('.card').getBoundingClientRect().right - 14; return [...r.getClientRects()].map((q) => Math.round(edge - q.right)).join(','); })`);
 await send('Emulation.clearDeviceMetricsOverride');
 check('a slot name never wraps beside a tag', wrappedNames === 0, String(wrappedNames));
+check('every line of a tag ends at the card edge, a wrapped victim tag too', tagEdges.length >= 2 && tagEdges.every((e) => e.split(',').every((d) => Math.abs(Number(d)) <= 2)), tagEdges.join(' '));
 
 await click('[data-action="labels"][data-v="raw"]');
 check('next-up in raw mode', (await next()) === 'Next: page 0, already loaded.', await next());
