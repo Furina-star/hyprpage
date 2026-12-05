@@ -237,12 +237,17 @@ function renderFrames(sim: Simulation, st: Step | null, changed: boolean): void 
       const verb = state.explain === 'plain' ? 'kick out' : 'evict';
       const pick = state.pendingMiss ? `<button class="btn pick" data-action="victim" data-v="${i}">${verb} ${head(i)}</button>` : '';
       // The icon is trusted markup; only the label text is escaped.
-      const app = state.labels === 'apps' ? `${appIcon(appOf(f.page_id))} ${esc(appName(f.page_id))}` : `page ${f.page_id}`;
+      const apps = state.labels === 'apps';
+      const app = apps ? esc(appName(f.page_id)) : `page ${f.page_id}`;
+      // The icon (or the number, without apps) is the part that flies in and out; see views/lanes.ts.
+      const id = apps
+        ? `<span class="mark hand">${appIcon(appOf(f.page_id))}</span><span class="num">${f.page_id}</span>`
+        : `<span class="num hand">${f.page_id}</span>`;
       // The in / used / freq line shows in Technical mode; the tooltip carries it otherwise.
       const meta = `in: t${f.loaded_at} · used: t${f.last_used_at} · freq: ${f.freq}`;
       return (
         `<div class="card ${cls.join(' ')}" data-slot="${i}" title="${meta}"><div class="card-head">${head(i)}<span class="tags">${tags.join('')}</span></div>` +
-        `<div class="card-id">${f.page_id}</div><div class="card-app">${app}</div>` +
+        `<div class="card-id">${id}</div><div class="card-app">${app}</div>` +
         `<div class="card-meta">${meta}</div>${pick}</div>`
       );
     })

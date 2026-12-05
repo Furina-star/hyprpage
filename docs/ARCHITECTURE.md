@@ -180,14 +180,17 @@ results change.
 The one motion that travels is the lane on Simulate. `core/lanes.ts` plans the moves of a step (a
 hit has none; a miss with a victim is out first, then in) and scales their pace to the playback
 speed, or returns 0 to skip. `views/lanes.ts` draws the IN and OUT trays and, on a plain step
-forward, runs the moves as Web Animations ghosts between tray and slot rectangles. The two legs
-overlap: the slot is marked orange (`.leaving`) for 0.14 s, the victim shrinks out of the card
-(`.lifted`) and flies to OUT while the new page leaves IN 0.24 s later, and the slot is cyan
-(`.arriving`) and empty until the incoming ghost, grown to the card number's size, fades into the real
-card. Ghosts follow a short arc and carry a soft shadow instead of a border. Any redraw or other
-step cancels and cleans up the ghosts, so a rebuilt card is never left hidden. Nothing runs under
-reduced motion. At 1× a miss with a victim takes about 0.94 s; `laneScale` shortens it for 2× and
-skips it at 4×.
+forward, flies the page's icon (its number without apps) between the marks. The two legs overlap:
+the slot is orange (`.leaving`) for 0.14 s, the victim's icon lifts off (`.lifted`) and flies to OUT,
+and the new page leaves IN 0.22 s later while the slot is cyan (`.arriving`). The icon is drawn at
+its largest size and only scaled down, along one smooth arc sampled into 24 short linear pieces so
+the speed never dips. It starts exactly on the mark it leaves and ends exactly on the mark it lands
+on (same place, same size, glow and shadow faded to nothing), and in the frame it ends the real mark
+(`.hand`) is shown again, so nothing pops. While it flies, IN still shows the page that is about to
+leave and OUT keeps the victim's place empty (`.landing`); the card's text fades in (`.settling`)
+half way through. Any redraw or other step cancels the flight and cleans up. Nothing runs under
+reduced motion. At 1× a miss with a victim takes 1 s; `laneScale` shortens it for 2× and skips it
+at 4×.
 
 The explanation box (`#say`) is as tall as its longest step: `fitSay` in `views/simulate.ts` measures a
 hidden copy against every step's text and the Next line, and sets `min-height`, again on a change of

@@ -31,10 +31,13 @@
 
 - Playback speeds are 1× one step every 1.2 s (0.5× 2.4 s, 2× 0.6 s, 4× 0.3 s), snappy but still
   readable. The fades and the hit wash last about 0.25 to 0.3 s. The lane motion is skipped at 4×.
-- The page that travels between IN, a slot and OUT now behaves like a page. The victim's slot turns
-  orange, its page shrinks out of the card and flies to OUT on a gentle arc, and the new page leaves
-  IN while the first is still on its way, grows to the size of the card number and fades into the
-  real card. Before, a flat square slid in a straight line and popped out.
+- The page that travels between IN, a slot and OUT is now only its icon (its number without apps),
+  large, with a glow and a soft shadow, and no box. The victim's slot turns orange, its icon lifts
+  out of the card and flies to OUT on a gentle arc, and the new page leaves IN while the first is
+  still on its way. The icon ends at exactly the size and place of the icon on the card, which is
+  shown in the same frame, so nothing fades or pops on arrival. Cards now show the app icon big beside
+  the page number; trays show bare icons with the page number small beside them, and IN keeps showing
+  the page that is about to fly until it leaves.
 - Clear colours instead of grey: IN is blue, OUT is red, a slot waiting for its page is cyan, the
   slot being emptied is orange, empty slots are darker than filled ones, and hit, loaded and kick-out
   tints are stronger.

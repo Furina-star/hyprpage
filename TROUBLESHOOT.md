@@ -19,7 +19,7 @@ Verified 2026-12-05 (Rust 1.99, wasm-pack 0.15.1, Node 24, Vite 6).
 | Lab lists FIFO first (or another algorithm)             | Expected: the main algorithm comes first and says `main`. Change it in Settings → Main algorithm.    |
 | Lab "How it works" shows a different list after a setting | Expected: a new list type or main algorithm redraws it; it plays only while the drawer is open. **Next list** shows another. |
 | Race chart is empty or jagged at first                  | Expected: the first points are 1, 2, 4 ... lists, so early lines zigzag; it settles after thousands. It appears once Run starts. |
-| IN / OUT trays but no chip travels on Simulate          | Expected when stepping back, jumping, playing fast, or with reduced motion; only a plain Next on a miss animates. |
+| IN / OUT trays but no icon flies on Simulate          | Expected when stepping back, jumping, playing fast, or with reduced motion; only a plain Next on a miss animates. |
 | A slot stays orange or cyan and empty after a step | The lane marks it with `.leaving`, `.lifted` or `.arriving` (`src/views/lanes.ts`, `src/styles/lanes.css`); `hold(slot, null)` clears them when the trip ends or a redraw cancels it. |
 | A slot card stays blank on Simulate                     | A ghost was interrupted; press Next or Reset (any redraw clears `.arriving`). Report it with the step number. |
 | E2E                                                     | `npm run build && npm run preview -- --port 4173 --strictPort`, then `npm run e2e` (`tests/e2e/app.mjs`; browser setup in `tests/e2e/harness.mjs`, headless Brave, CDP port 9333). |

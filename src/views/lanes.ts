@@ -1,160 +1,189 @@
-// Page lanes: the IN and OUT trays beside the frame cards, and the chips that travel between them on each step.
+// Page lanes: the IN and OUT trays beside the frame cards, and the bare icon that flies between them on each step.
 import { appIcon } from '../core/icons';
 import { appOf } from '../core/apps';
 import { IN_DELAY_MS, IN_MS, MARK_MS, OUT_MS, laneScale, planMoves } from '../core/lanes';
-import type { Move } from '../core/lanes';
 import { state } from '../core/state';
 import type { Step } from '../core/types';
-import { $, esc } from './dom';
+import { $ } from './dom';
 
 // How many swapped pages the OUT tray shows; the status line has the whole list.
 const OUT_SHOWN = 3;
 
-// The step the motion belongs to, so a redraw of it keeps the card hidden until the page lands.
-let running: { key: string; slot: number; phase: Phase; stop: () => void } | null = null;
+// The slot's card is orange while its victim is picked, empty once the victim lifts off, cyan while it waits for the
+// new page, and settles (its text fades in) just before the page lands.
+type Phase = 'leaving' | 'lifted' | 'arriving' | 'settling';
+
+// A flight's start or end: where the icon is (relative to the lane) and how big it is there.
+interface Spot {
+  x: number;
+  y: number;
+  size: number;
+}
+
+// The step the motion belongs to, so a redraw of it keeps the card as it is until the page lands.
+let running: { key: string; slot: number; phase: Phase; page: number; left: boolean; stop: () => void } | null = null;
 let seen = { base: '', step: -1 };
 
-// The slot is marked orange while its victim is picked, empty and orange while it flies out, then cyan while it waits.
-type Phase = 'leaving' | 'lifted' | 'arriving';
+// The flying icon is drawn this big and only ever scaled down, so it stays sharp at its largest.
+const PEAK = 64;
+const PEAK_TEXT = 56;
+const SAMPLES = 24;
 
-// A page as a small chip: its number, and the app icon in Apps+ID mode.
-const chip = (page: number): string =>
-  `<span class="lane-chip"><b>${page}</b>${state.labels === 'apps' ? appIcon(appOf(page)) : ''}</span>`;
+// The mark of a page: its app icon, or its number without apps.
+const mark = (page: number): string =>
+  `<span class="mark">${state.labels === 'apps' ? appIcon(appOf(page)) : page}</span>`;
+
+// A page in a tray: the mark, plus its number small beside an icon.
+const item = (page: number, cls = ''): string =>
+  `<span class="tray-item ${cls}">${mark(page)}${state.labels === 'apps' ? `<small>${page}</small>` : ''}</span>`;
 
 // The next request waits in IN; the last swapped pages sit in OUT.
 function renderTrays(next: number | undefined, disk: number[]): void {
-  $('trayInBody').innerHTML = next === undefined ? '<span class="muted">done</span>' : chip(next);
-  $('trayOutBody').innerHTML = disk.length
-    ? disk.slice(-OUT_SHOWN).map((p) => `<span class="lane-chip swapped-chip">${esc(String(p))}</span>`).join('')
-    : '<span class="muted">empty</span>';
+  $('trayInBody').innerHTML = next === undefined ? '<span class="muted">done</span>' : item(next);
+  $('trayOutBody').innerHTML = disk.length ? disk.slice(-OUT_SHOWN).map((p) => item(p, 'swapped-item')).join('') : '<span class="muted">empty</span>';
   $('trayOut').dataset.count = String(disk.length);
 }
 
 const reduced = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const card = (slot: number): HTMLElement | null => $('frames').querySelector<HTMLElement>(`[data-slot="${slot}"]`);
 const wait = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
+const sleep = (ms: number, gone: () => boolean): Promise<void> => (gone() ? Promise.resolve() : wait(ms));
 
 // Mark the slot's card for the phase of its page's trip; null puts the plain card back.
 function hold(slot: number, phase: Phase | null): void {
   const el = card(slot);
   el?.classList.toggle('leaving', phase === 'leaving' || phase === 'lifted');
   el?.classList.toggle('lifted', phase === 'lifted');
-  el?.classList.toggle('arriving', phase === 'arriving');
+  el?.classList.toggle('arriving', phase === 'arriving' || phase === 'settling');
+  el?.classList.toggle('settling', phase === 'settling');
 }
 
-// Centre of an element relative to the lane.
-function centre(el: Element, lane: DOMRect): { x: number; y: number } {
+// Centre and size of a mark, relative to the lane; text is sized by its font.
+function spot(el: Element, lane: DOMRect): Spot {
   const r = el.getBoundingClientRect();
-  return { x: r.left + r.width / 2 - lane.left, y: r.top + r.height / 2 - lane.top };
+  const size = state.labels === 'apps' ? r.height : parseFloat(getComputedStyle(el).fontSize);
+  return { x: r.left + r.width / 2 - lane.left, y: r.top + r.height / 2 - lane.top, size };
 }
 
-// One chip crossing the lane on a gentle arc. A page leaving a slot starts as large as the card's number and
-// shrinks to a chip; a page coming in grows to the card's number and fades into the real card.
-async function travel(move: Move, ms: number): Promise<void> {
+const smooth = (t: number): number => t * t * (3 - 2 * t);
+const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+
+// One icon flying along a gentle arc. It starts as the very mark it leaves and ends as the very mark it lands on
+// (same place, same size, no glow), so the real mark is shown in the same frame and nothing pops.
+async function travel(page: number, a: Spot, b: Spot, ms: number, tint: string, gone: () => boolean, land: () => void): Promise<void> {
   const lane = $('lane');
-  const box = lane.getBoundingClientRect();
-  const leaving = move.to === 'out';
-  const end = leaving ? move.from : move.to;
-  const slotCard = typeof end === 'object' ? card(end.slot) : null;
-  const from = leaving ? slotCard?.querySelector('.card-id') ?? null : $('trayIn');
-  const to = leaving ? $('trayOut') : slotCard?.querySelector('.card-id') ?? slotCard;
-  if (!from || !to) return;
-  const a = centre(from, box);
-  const b = centre(to, box);
-  const ghost = document.createElement('div');
-  ghost.className = `lane-ghost ${leaving ? 'out' : 'in'}`;
-  ghost.innerHTML = chip(move.page);
+  const apps = state.labels === 'apps';
+  const peak = apps ? PEAK : PEAK_TEXT;
+  const ghost = document.createElement('span');
+  ghost.className = `lane-ghost ${apps ? 'apps' : 'ids'}`;
+  ghost.innerHTML = apps ? appIcon(appOf(page)) : String(page);
   lane.append(ghost);
-  const w = ghost.offsetWidth / 2;
-  const h = ghost.offsetHeight / 2;
-  ghost.style.left = `${a.x - w}px`;
-  ghost.style.top = `${a.y - h}px`;
+  ghost.style.left = `${a.x - ghost.offsetWidth / 2}px`;
+  ghost.style.top = `${a.y - ghost.offsetHeight / 2}px`;
   const dx = b.x - a.x;
   const dy = b.y - a.y;
-  // The lift is a fraction of the distance, so a short hop and a long one both curve.
-  const lift = Math.min(36, Math.hypot(dx, dy) * 0.12);
-  const [s0, s1] = leaving ? [1.5, 1] : [1, 1.5];
+  const lift = Math.min(48, Math.hypot(dx, dy) * 0.16);
+  const glow = getComputedStyle(lane).getPropertyValue(tint).trim();
+  // Many short straight pieces of one smooth curve: the speed never dips at the top of the arc.
+  const frames: Keyframe[] = [];
+  for (let i = 0; i <= SAMPLES; i++) {
+    const t = i / SAMPLES;
+    const e = smooth(t);
+    const arc = Math.sin(Math.PI * t);
+    const scale = lerp(a.size, b.size, e) / peak + (1 - (a.size + b.size) / 2 / peak) * arc;
+    const k = Math.min(1, arc * 1.8);
+    frames.push({
+      transform: `translate(${dx * e}px, ${dy * e - lift * arc}px) scale(${scale})`,
+      filter: `drop-shadow(0 ${6 * k}px ${10 * k}px rgba(0, 0, 0, ${0.45 * k})) drop-shadow(0 0 ${18 * k}px color-mix(in srgb, ${glow} ${Math.round(85 * k)}%, transparent))`,
+      offset: t,
+    });
+  }
   try {
-    const fly = ghost.animate(
-      [
-        { transform: `translate(0, 0) scale(${s0})`, opacity: 1 },
-        { transform: `translate(${dx / 2}px, ${dy / 2 - lift}px) scale(${(s0 + s1) / 2 + 0.12})`, opacity: 1, offset: 0.5 },
-        { transform: `translate(${dx}px, ${dy}px) scale(${s1})`, opacity: 1, offset: 0.82 },
-        { transform: `translate(${dx}px, ${dy}px) scale(${s1})`, opacity: 0 },
-      ],
-      { duration: ms, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' },
-    );
-    await fly.finished;
+    await ghost.animate(frames, { duration: ms, easing: 'linear', fill: 'forwards' }).finished;
+    if (!gone()) land();
   } catch {
-    // Stopped half way: the ghost is removed below.
+    // Cancelled half way: the ghost is removed below.
   } finally {
     ghost.remove();
   }
 }
 
-const sleep = (ms: number, gone: () => boolean): Promise<void> => (gone() ? Promise.resolve() : wait(ms));
-// Mark the victim, send it out, and bring the new page in while it is still going; `scale` shortens all of it.
-function start(st: Step, key: string, scale: number): void {
+// Mark the victim, fly it out, and bring the new page in while it is still going; `scale` shortens all of it.
+function start(st: Step, key: string, scale: number, next: number | undefined, disk: number[]): void {
   const moves = planMoves(st);
   const out = moves.find((m) => m.to === 'out');
   const into = moves.find((m) => m.to !== 'out')!;
-  let dead = false;
   const slot = st.hit_or_loaded_slot;
+  let dead = false;
+  const gone = (): boolean => dead;
   const stop = (): void => {
     dead = true;
     hold(slot, null);
     $('trayOut').classList.remove('landing');
-    $('trayIn').classList.remove('sending');
     $('lane').querySelectorAll('.lane-ghost').forEach((g) => g.remove());
   };
-  const gone = (): boolean => dead;
   const phase = (p: Phase): void => {
     if (running) running.phase = p;
     hold(slot, p);
   };
-  running = { key, slot, phase: out ? 'leaving' : 'arriving', stop };
-  phase(running.phase);
-  $('trayIn').classList.add('sending');
+  running = { key, slot, phase: out ? 'leaving' : 'arriving', page: into.page, left: false, stop };
+  hold(slot, running.phase);
+  // The victim's place in OUT stays empty until the icon lands on it.
+  if (out) $('trayOut').classList.add('landing');
   void (async () => {
-    // The victim leaves first; its slot turns cyan the moment the page is off the card.
     const outLeg = out
       ? (async () => {
           await sleep(MARK_MS * scale, gone);
           if (dead) return;
-          $('trayOut').classList.add('landing');
+          const box = $('lane').getBoundingClientRect();
+          const from = card(slot)?.querySelector('.hand');
+          const to = $('trayOutBody').querySelector('.swapped-item:last-child .mark');
           phase('lifted');
-          await travel(out, OUT_MS * scale);
-          if (dead) return;
-          $('trayOut').classList.remove('landing');
+          if (!from || !to) return $('trayOut').classList.remove('landing');
+          await travel(out.page, spot(from, box), spot(to, box), OUT_MS * scale, '--red', gone, () => $('trayOut').classList.remove('landing'));
         })()
       : Promise.resolve();
     const inLeg = (async () => {
       await sleep((out ? MARK_MS + IN_DELAY_MS : 0) * scale, gone);
       if (dead) return;
+      const box = $('lane').getBoundingClientRect();
+      const from = $('trayInBody').querySelector('.mark');
+      const to = card(slot)?.querySelector('.hand');
       phase('arriving');
-      await travel(into, IN_MS * scale);
+      if (!from || !to) return;
+      const ms = IN_MS * scale;
+      const flight = travel(into.page, spot(from, box), spot(to, box), ms, '--cyan', gone, () => hold(slot, null));
+      // The icon has left IN: the next request takes its place, and the card's text fades in as the icon nears.
+      running!.left = true;
+      renderTrays(next, disk);
+      $('trayIn').classList.add('fresh');
+      setTimeout(() => !dead && phase('settling'), ms * 0.5);
+      await flight;
     })();
     await Promise.all([outLeg, inLeg]);
     if (dead) return;
     stop();
+    $('trayIn').classList.remove('fresh');
     if (running?.key === key) running = null;
   })();
 }
 
 // Draw the trays for this step and, when the cursor moved on by one, play the page's trip.
 export function renderLanes(st: Step | null, next: number | undefined, disk: number[], key: string, changed: boolean): void {
-  renderTrays(next, disk);
   if (!changed) {
-    // A redraw of the same step puts back the hidden card.
+    // A redraw of the same step keeps the trip's look: the flying page still waits in IN, the card stays marked.
+    renderTrays(running && !running.left ? running.page : next, disk);
     if (running?.key === key) hold(running.slot, running.phase);
     return;
   }
   running?.stop();
   running = null;
+  $('trayIn').classList.remove('fresh');
   const base = `${state.version}|${state.policy}|${state.frames}`;
   const forward = st !== null && seen.base === base && st.step === seen.step + 1;
   seen = { base, step: st?.step ?? 0 };
-  if (!forward || !st || reduced()) return;
-  const scale = laneScale(planMoves(st), state.playing ? state.speedMs : Infinity);
-  if (scale) start(st, key, scale);
+  const scale = forward && st && !reduced() ? laneScale(planMoves(st), state.playing ? state.speedMs : Infinity) : 0;
+  // While a page flies, IN still shows it where it waited; the next request comes in when it leaves.
+  renderTrays(scale && st ? st.page_ref : next, disk);
+  if (scale && st) start(st, key, scale, next, disk);
 }

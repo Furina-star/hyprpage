@@ -1,4 +1,4 @@
-/* Lanes: the IN and OUT trays beside the frame cards, and the chips that travel between them. */
+/* Lanes: the IN and OUT trays beside the frame cards, and the icon that flies between them. */
 
 .lane {
   position: relative;
@@ -33,57 +33,72 @@
   font-size: 12px;
 }
 
-/* A page as a chip: the same in a tray and while it travels. */
-.lane-chip {
+/* A page in a tray: just its mark (the app icon, or the number), and its number small beside an icon. */
+.tray-item {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  background: var(--tint-on);
+  gap: 4px;
   color: var(--fg);
 }
 
-.lane-chip b {
-  font-size: 18px;
+.mark {
+  display: inline-flex;
+  font-weight: 700;
 }
 
-.lane-chip .icon {
-  color: var(--cyan);
+.tray-item .mark {
+  font-size: 20px;
+  line-height: 1.3;
 }
 
-/* A page that went out to the swap disk. */
-.swapped-chip {
-  background: var(--tint-miss);
-  padding: 2px 8px;
+.tray-item .icon {
+  display: block;
+  width: 24px;
+  height: 24px;
 }
 
+.tray-item small {
+  color: var(--muted);
+  font-size: 11px;
+  transition: opacity 240ms ease-out;
+}
+
+/* The flying icon: no box, only the icon with a glow and a soft shadow that fade out as it lands. It is drawn at its
+   largest size and scaled down by the animation. */
 .lane-ghost {
   position: absolute;
   z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg);
   pointer-events: none;
-  will-change: transform, opacity;
+  will-change: transform, filter;
+  transform-origin: center;
 }
 
-/* A travelling page is a card-sized chip that lifts off the page with a soft shadow, not a flat square. */
-.lane-ghost .lane-chip {
-  padding: 8px 14px;
-  background: color-mix(in srgb, var(--blue) 30%, var(--bg));
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--blue) 45%, transparent);
+.lane-ghost.apps,
+.lane-ghost.apps .icon {
+  width: 64px;
+  height: 64px;
 }
 
-.lane-ghost.out .lane-chip {
-  background: color-mix(in srgb, var(--red) 32%, var(--bg));
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--red) 45%, transparent);
+.lane-ghost .icon {
+  display: block;
 }
 
-/* Its card is picked orange, shows empty while the page flies out, then waits cyan for the new one. */
+.lane-ghost.ids {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Its card is picked orange, empties while the icon flies out, then waits cyan for the new one and settles. */
 .card.leaving {
   background: color-mix(in srgb, var(--orange) 30%, var(--bg));
 }
 
-.card.lifted .card-id,
-.card.lifted .card-app,
-.card.lifted .card-meta {
+.card.lifted > * {
   opacity: 0;
 }
 
@@ -95,6 +110,16 @@
   opacity: 0;
 }
 
+.card.arriving.settling > * {
+  opacity: 1;
+}
+
+/* The mark itself is shown by the flying icon, then handed back in the same frame, so it never fades. */
+.card.lifted .hand,
+.card.arriving .hand {
+  visibility: hidden;
+}
+
 .card,
 .card > * {
   transition:
@@ -102,17 +127,17 @@
     background-color 240ms ease-out;
 }
 
-/* The page on its way is not drawn twice: out of IN once it leaves, out of OUT until it lands. */
-.tray.sending .tray-body > * {
+/* A victim's place in OUT stays empty until the icon lands; the next request rises into IN as the page leaves. */
+.tray.landing .swapped-item:last-child .mark {
+  visibility: hidden;
+}
+
+.tray.landing .swapped-item:last-child small {
   opacity: 0;
 }
 
-.tray.landing .swapped-chip:last-child {
-  opacity: 0;
-}
-
-.tray-body > * {
-  transition: opacity 240ms ease-out;
+.tray.fresh .tray-item {
+  animation: fx-fade 360ms ease-out both;
 }
 
 /* IN waits blue, OUT is the red swap disk, so the lane reads at a glance. */
@@ -149,7 +174,7 @@
     flex: 0 0 auto;
   }
 
-  /* One row the height of a chip, so a tray filling or emptying moves nothing. */
+  /* One row the height of a tray item, so a tray filling or emptying moves nothing. */
   .tray-body {
     flex-wrap: nowrap;
     min-height: 37px;

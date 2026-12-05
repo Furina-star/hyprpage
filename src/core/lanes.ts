@@ -10,9 +10,9 @@ export interface Move {
 // Milliseconds at full pace: the victim is marked first, the page out and the page in overlap, and the
 // page in leaves a little after the one out.
 export const MARK_MS = 140;
-export const OUT_MS = 420;
-export const IN_DELAY_MS = 240;
-export const IN_MS = 560;
+export const OUT_MS = 520;
+export const IN_DELAY_MS = 220;
+export const IN_MS = 640;
 // Slowest share of a playback step the motion may take, and the pace below which it is skipped.
 const SHARE = 0.85;
 const FLOOR = 0.35;
