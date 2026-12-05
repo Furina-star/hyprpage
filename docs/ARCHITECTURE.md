@@ -51,6 +51,12 @@ from a next-use table. The reference `count_faults` and `optimal_faults` stay, a
 `engine/tests/lab.rs` checks the fast counters equal them for 1 to 8 frames. A run is limited to
 100,000,000 lists (`MAX_LISTS`) so the 32-bit sums cannot overflow.
 
+Measured natively in release mode (one core, 32 requests, pages 0 to 7, five frame counts), one list costs
+about 4 µs: FIFO 0.6, LFU 1.1, MFU 1.1, LRU 0.3 and OPT 1.1 µs, and generating the list under 0.2. That is
+about 6 ns per request, so the counters are near the floor for this design. Masking pages with `& 7` to drop
+the bounds checks gave nothing, and the release profile already has `opt-level = 3`, LTO, one codegen unit
+and `wasm-opt -O3`. More speed would come from cores (the workers), not from these loops.
+
 `labJobs(size)` yields the jobs: the first 1,024 lists in growing pieces (1, 1, 2, 4 ...) one at a
 time and in order, so the race starts with single lists and its early points are always the same;
 then equal chunks (`chunkFor`) that any free worker takes. `startLab` deals jobs to ready workers and
