@@ -865,11 +865,11 @@ const creditCounts = await ev(`[document.querySelectorAll('#creditPalettes a').l
 check('every credit is a link', creditCounts === '12,6', creditCounts);
 await click('[data-action="settings-tab"][data-v="us"]');
 const [usText, usLinks] = await panel('tab-us');
-const team = ['Furina-star', 'RoK-Kyu', 'hannndesu-bot', 'gorg_ciela', 'deyapei'];
-const usMissing = ['About Us', 'team of five', 'No GitHub account', ...team].filter((w) => !usText.includes(w));
-const usProfiles = ['Furina-star', 'RoK-Kyu', 'hannndesu-bot'].map((u) => `https://github.com/${u}`);
+const team = ['Furina-star', 'RoK-Kyu', 'hannndesu-bot', 'Rinlean', 'gorg_ciela', 'deyapei'];
+const usMissing = ['About Us', 'team of six', 'No GitHub account', ...team].filter((w) => !usText.includes(w));
+const usProfiles = ['Furina-star', 'RoK-Kyu', 'hannndesu-bot', 'Rinlean'].map((u) => `https://github.com/${u}`);
 check('about us', usMissing.length === 0 && usProfiles.every((l) => usLinks.includes(l)) && usLinks.includes(REPO), `missing ${usMissing.join()} ${usLinks.join()}`);
-check('about us lists five people, two without a link', (await ev(`document.querySelectorAll('#tab-us .team li').length + ',' + document.querySelectorAll('#tab-us .team li a').length`)) === '5,3');
+check('about us lists six people, two without a link', (await ev(`document.querySelectorAll('#tab-us .team li').length + ',' + document.querySelectorAll('#tab-us .team li a').length`)) === '6,4');
 await sleep(600);
 check('about us avatars are bundled and loaded', (await ev(`[...document.querySelectorAll('#tab-us img')].every((i) => i.naturalWidth > 0 && new URL(i.src).origin === location.origin)`)) === true);
 await shot('about-us');

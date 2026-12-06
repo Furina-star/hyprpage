@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- About Us lists Rinlean (github.com/Rinlean) as a sixth member, with a bundled avatar.
+
 ### Fixed
 
 - In Simulate, when a page flies back from OUT while another flies in, the page going in no longer lands one
